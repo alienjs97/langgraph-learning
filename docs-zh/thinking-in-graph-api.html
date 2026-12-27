@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图 API 设计思维 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a class="active" href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>图 API 设计思维</span></div>
+<article><h1 id="图-api-设计思维">图 API 设计思维</h1>
+<div class="callout callout-note"><div class="callout-body">学习如何使用 LangGraph 图 API，通过节点、边和共享状态设计智能体。</div></div>
+<p>用 <a href="graph-api.html">图 API</a> 构建智能体时，你要把流程拆成称为<strong>节点</strong>的离散步骤，然后描述每个节点的决策与转移，最后通过每个节点都能读写的共享<strong>状态</strong>把它们连接起来。</p>
+<p>本讲解使用图 API 构建一个客服邮件智能体。</p>
+<h2 id="从想要自动化的流程出发">从想要自动化的流程出发</h2>
+<p>假设你要构建一个处理客户支持邮件的 AI 智能体。产品团队给出了如下需求：</p>
+<div class="code-wrap"><div class="code-head"><span>txt</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-txt">The agent should:
+
+- Read incoming customer emails
+- Classify them by urgency and topic
+- Search relevant documentation to answer questions
+- Draft appropriate responses
+- Escalate complex issues to human agents
+
+Example scenarios to handle:
+
+1. Simple product question: &quot;How do I reset my password?&quot;
+2. Bug report: &quot;The export feature crashes when I select PDF format&quot;
+3. Urgent billing issue: &quot;I was charged twice for my subscription!&quot;
+4. Feature request: &quot;Can you add dark mode to the mobile app?&quot;
+5. Complex technical issue: &quot;Our API integration fails intermittently with 504 errors&quot;</code></pre></div>
+<p>要用图 API 实现这个智能体，本指南分五步。第 1、2 步是规划；第 3 至 5 步把规划转化为状态、节点和可运行的编译图。</p>
+<h2 id="第-1-步把工作流拆成离散步骤">第 1 步：把工作流拆成离散步骤</h2>
+<p>先找出流程中各个不同的步骤，每一步成为一个<strong>节点</strong>（完成某一项具体任务的函数），再勾勒这些步骤如何连接。写代码之前先做这件事。</p>
+<p><img src="https://mintcdn.com/langchain-5e9cc07a/Qoc0xOqHDxzJ1Y7I/images/langgraph-graph-thinking-flow.svg?fit=max&amp;amp;auto=format&amp;amp;n=Qoc0xOqHDxzJ1Y7I&amp;amp;q=85&amp;amp;s=29a754636767259958e3e791bd472b3e" alt="Graph API control flow: START through classify and draft, then human review or send, to END" loading="lazy"></p>
+<p>实线箭头是固定边：建图时就要声明，因为运行前已知下一个节点。虚线箭头是运行时在节点内用 <a href="https://reference.langchain.com/python/langgraph/types/Command" target="_blank" rel="noopener noreferrer"><code>Command</code></a> 选择的路由。</p>
+<p>组件确定后，明确每个节点要做什么：</p>
+<ul>
+<li><code>Read Email</code>：提取并解析邮件内容</li>
+<li><code>Classify Intent</code>：用 LLM 判断紧急程度与主题，再路由到检索、缺陷跟踪或起草回复</li>
+<li><code>Doc Search</code>：查询知识库获取相关信息</li>
+<li><code>Bug Track</code>：在跟踪系统中创建或更新工单</li>
+<li><code>Draft Reply</code>：生成合适的回复，再路由到人工审核或发送</li>
+<li><code>Human Review</code>：升级给人工客服审批或处理</li>
+<li><code>Send Reply</code>：发出邮件回复</li>
+</ul>
+<div class="callout callout-tip"><div class="callout-title">TIP</div>
+<div class="callout-body">有些节点始终沿固定边继续（<code>Read Email</code> 到 <code>Classify Intent</code>），另一些则用 <code>Command</code> 选择下一节点（<code>Classify Intent</code>、<code>Draft Reply</code>、<code>Human Review</code>）。</div>
+</div>
+<h2 id="第-2-步明确每一步需要做什么">第 2 步：明确每一步需要做什么</h2>
+<p>针对第 1 步中的每个节点，判断它属于哪类工作、需要哪些上下文。可使用下面的分类，再展开邮件智能体示例查看具体字段与重试选择。</p>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="#llm-步骤">LLM steps</a><br>需要理解、分析、生成文本或进行推理决策时使用</div></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="#数据步骤">Data steps</a><br>需要从外部来源检索信息时使用</div></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="#动作步骤">Action steps</a><br>需要执行外部动作时使用</div></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="#用户输入步骤">User input steps</a><br>需要人工介入时使用</div></div>
+<h3 id="llm-步骤">LLM 步骤</h3>
+<p>当某一步需要理解、分析、生成文本或做推理决策时：</p>
+<details class="accordion" open><summary>意图分类</summary>
+<div class="accordion-body">* 静态上下文（提示词）：分类类别、紧急程度定义、回复格式<br>* 动态上下文（来自状态）：邮件内容、发件人信息<br>* 期望结果：决定路由的结构化分类结果</div>
+</details>
+<details class="accordion" open><summary>起草回复</summary>
+<div class="accordion-body">* 静态上下文（提示词）：语气规范、公司政策、回复模板<br>* 动态上下文（来自状态）：分类结果、检索结果<br>* 期望结果：可供审核的专业邮件回复</div>
+</details>
+<h3 id="数据步骤">数据步骤</h3>
+<p>当某一步需要从外部来源检索信息时：</p>
+<details class="accordion" open><summary>文档检索</summary>
+<div class="accordion-body">* 参数：由意图与主题构造的查询<br>* 重试策略：需要，对瞬时故障采用指数退避<br>* 缓存：可缓存常见查询以减少 API 调用</div>
+</details>
+<h3 id="动作步骤">动作步骤</h3>
+<p>当某一步需要执行外部动作时：</p>
+<details class="accordion" open><summary>发送回复</summary>
+<div class="accordion-body">* 执行时机：获得批准（人工或自动）之后<br>* 重试策略：需要，针对网络问题采用指数退避<br>* 不应缓存：每次发送都是唯一动作</div>
+</details>
+<details class="accordion" open><summary>记录缺陷</summary>
+<div class="accordion-body">* 执行时机：意图为「bug」时总是执行<br>* 重试策略：需要，绝不能丢失缺陷报告<br>* 返回：写入回复的工单 ID</div>
+</details>
+<h3 id="用户输入步骤">用户输入步骤</h3>
+<p>当某一步需要人工介入时：</p>
+<details class="accordion" open><summary>人工审核</summary>
+<div class="accordion-body">* 决策上下文：原始邮件、回复草稿、紧急程度、分类结果<br>* 期望输入格式：批准布尔值，以及可选的修改后回复<br>* 触发条件：高紧急度、账单问题或复杂问题<br>* 拒绝时：不发送，直接结束运行（由人工在图外处理邮件）</div>
+</details>
+<h2 id="第-3-步设计状态">第 3 步：设计状态</h2>
+<p>状态是智能体中所有节点都可访问的共享 <a href="https://docs.langchain.com/oss/python/concepts/memory.md" target="_blank" rel="noopener noreferrer">记忆</a>。可以把它想象成智能体的笔记本，用来记录执行过程中学到的和决定过的一切。</p>
+<h3 id="哪些内容应放入状态">哪些内容应放入状态？</h3>
+<p>对每一份数据问自己以下问题：</p>
+<div class="callout callout-note"><div class="callout-body">[card] 放入状态<br>是否需要跨步骤保留？需要，就放进状态。</div></div>
+<div class="callout callout-note"><div class="callout-body">[card] 不要存储<br>能否由其他数据推导出来？能，就在需要时计算，而不是存入状态。</div></div>
+<p>对于邮件智能体，需要跟踪：</p>
+<ul>
+<li>原始邮件及发件人信息（之后无法重建）</li>
+<li>分类结果（后续节点需要）</li>
+<li>检索结果或工单上下文（重新获取成本高）</li>
+<li>回复草稿（需跨审核保留）</li>
+<li>执行元数据（用于调试与恢复）</li>
+</ul>
+<h3 id="状态保持原始数据提示词按需格式化">状态保持原始数据，提示词按需格式化</h3>
+<div class="callout callout-tip"><div class="callout-title">TIP</div>
+<div class="callout-body">在状态中存原始数据，而不是格式化好的提示词文本。需要时再在节点内部格式化提示词。</div>
+</div>
+<p>这种分离意味着：</p>
+<ul>
+<li>不同节点可以用不同方式格式化同一份数据</li>
+<li>修改提示词模板无需改动状态模式</li>
+<li>调试时看到的是每个节点收到的数据，而不是写死的提示词字符串</li>
+</ul>
+<p>现在定义状态，后续步骤中的节点将使用这些字段。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import Literal, TypedDict
+
+
+class EmailClassification(TypedDict):
+    intent: Literal[&quot;question&quot;, &quot;bug&quot;, &quot;billing&quot;, &quot;feature&quot;, &quot;complex&quot;]
+    urgency: Literal[&quot;low&quot;, &quot;medium&quot;, &quot;high&quot;, &quot;critical&quot;]
+    topic: str
+    summary: str
+
+
+class EmailAgentState(TypedDict):
+    email_content: str
+    sender_email: str
+    email_id: str
+    classification: EmailClassification | None
+    search_results: list[str] | None  # Docs or ticket context
+    draft_response: str | None</code></pre></div>
+<h2 id="第-4-步构建节点">第 4 步：构建节点</h2>
+<p>节点是接收当前状态并返回状态更新的 Python 函数。当节点还要选择下一步时，返回 <a href="https://reference.langchain.com/python/langgraph/types/Command" target="_blank" rel="noopener noreferrer"><code>Command</code></a>。</p>
+<h3 id="妥善处理错误">妥善处理错误</h3>
+<p>填充节点实现之前，先考虑每个节点可能如何失败。对调用外部 API 的节点附加重试策略，用 <code>interrupt()</code> 获取人工输入。可参考下表：</p>
+<div class="table-wrap"><table><thead><tr><th>错误类型</th><th>谁来修复</th><th>策略</th><th>适用时机</th></tr></thead><tbody>
+<tr><td>瞬时错误（网络问题、限流）</td><td>系统（自动）</td><td>节点上的重试策略</td><td>通常重试即可恢复的临时故障</td></tr>
+<tr><td>LLM 可恢复错误（工具失败、解析问题）</td><td>LLM</td><td>把错误写入状态并路由回退</td><td>模型可通过更多上下文自行调整</td></tr>
+<tr><td>用户可修复错误（信息缺失、指令不清）</td><td>人工</td><td>使用 <code>interrupt()</code> 暂停</td><td>需要用户输入才能继续</td></tr>
+<tr><td>重试后仍失败的故障</td><td>开发者</td><td><code>error_handler</code>（Python）/ <code>errorHandler</code>（TypeScript）</td><td>重试耗尽后执行补偿分支</td></tr>
+<tr><td>意外错误</td><td>开发者</td><td>让运行失败</td><td>需要修复代码的缺陷</td></tr>
+</tbody></table></div>
+<p>关于重试策略、超时、补偿处理器、LLM 可恢复循环、何时让错误冒泡以及图级默认配置，见 <a href="fault-tolerance.html#recovery-strategies">容错</a>。</p>
+<p>在本示例中，给可能遭遇瞬时故障的节点附加重试策略：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.types import RetryPolicy
+
+workflow.add_node(
+    &quot;search_documentation&quot;,
+    search_documentation,
+    retry_policy=RetryPolicy(max_attempts=3),
+)</code></pre></div>
+<h3 id="实现邮件智能体节点">实现邮件智能体节点</h3>
+<p>把每个工作单元变成一个节点。每个节点读取共享状态，完成一项工作并返回更新。当下一步取决于结果时，返回同时包含更新与目标节点的 <code>Command</code>。人工审核同样是节点：它在函数内部调用 <code>interrupt()</code>，而非单独的图原语。</p>
+<p>下面的桩代码展示了邮件智能体的函数签名、状态更新与路由。把占位实现替换为真实的 LLM 调用与 API 集成，并将这些节点与第 3 步的状态放在同一文件中。</p>
+<p><code>read_email</code> 在本讲解中只是透传节点。把它保留为独立节点，仍能在分类前获得一个检查点，也便于日后加入真正的 MIME 解析。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import Literal
+
+from langgraph.graph import END
+from langgraph.types import Command, interrupt
+
+
+def read_email(state: EmailAgentState) -&gt; dict:
+    &quot;&quot;&quot;Parse and normalize the incoming email.&quot;&quot;&quot;
+    return {}
+
+
+def classify_intent(
+    state: EmailAgentState,
+) -&gt; Command[Literal[&quot;search_documentation&quot;, &quot;bug_tracking&quot;, &quot;draft_response&quot;]]:
+    &quot;&quot;&quot;Classify intent and urgency, then route to gather context or draft.&quot;&quot;&quot;
+    # Placeholder: replace with a real LLM call.
+    # This heuristic matches the try-out sample so interrupt() runs.
+    lowered = state[&quot;email_content&quot;].lower()
+    if &quot;charged&quot; in lowered or &quot;billing&quot; in lowered:
+        classification: EmailClassification = {
+            &quot;intent&quot;: &quot;billing&quot;,
+            &quot;urgency&quot;: &quot;high&quot;,
+            &quot;topic&quot;: &quot;billing&quot;,
+            &quot;summary&quot;: &quot;Customer reports a billing problem&quot;,
+        }
+    elif &quot;crash&quot; in lowered or &quot;bug&quot; in lowered:
+        classification = {
+            &quot;intent&quot;: &quot;bug&quot;,
+            &quot;urgency&quot;: &quot;medium&quot;,
+            &quot;topic&quot;: &quot;product bug&quot;,
+            &quot;summary&quot;: &quot;Customer reports a bug&quot;,
+        }
+    else:
+        classification = {
+            &quot;intent&quot;: &quot;question&quot;,
+            &quot;urgency&quot;: &quot;low&quot;,
+            &quot;topic&quot;: &quot;general&quot;,
+            &quot;summary&quot;: &quot;Customer question&quot;,
+        }
+
+    if classification[&quot;intent&quot;] in (&quot;question&quot;, &quot;feature&quot;):
+        goto = &quot;search_documentation&quot;
+    elif classification[&quot;intent&quot;] == &quot;bug&quot;:
+        goto = &quot;bug_tracking&quot;
+    else:
+        goto = &quot;draft_response&quot;
+
+    return Command(update={&quot;classification&quot;: classification}, goto=goto)
+
+
+def search_documentation(
+    state: EmailAgentState,
+) -&gt; Command[Literal[&quot;draft_response&quot;]]:
+    &quot;&quot;&quot;Search knowledge base for relevant information.&quot;&quot;&quot;
+    classification = state.get(&quot;classification&quot;) or {}
+    topic = classification.get(&quot;topic&quot;, &quot;general&quot;)
+    return Command(
+        update={&quot;search_results&quot;: [f&quot;Docs related to {topic}&quot;]},
+        goto=&quot;draft_response&quot;,
+    )
+
+
+def bug_tracking(state: EmailAgentState) -&gt; Command[Literal[&quot;draft_response&quot;]]:
+    &quot;&quot;&quot;Create or update a bug tracking ticket.&quot;&quot;&quot;
+    ticket_id = &quot;BUG-12345&quot;
+    return Command(
+        update={&quot;search_results&quot;: [f&quot;Bug ticket {ticket_id} created&quot;]},
+        goto=&quot;draft_response&quot;,
+    )
+
+
+def draft_response(
+    state: EmailAgentState,
+) -&gt; Command[Literal[&quot;human_review&quot;, &quot;send_reply&quot;]]:
+    &quot;&quot;&quot;Draft a reply, then route to review or send.&quot;&quot;&quot;
+    classification = state.get(&quot;classification&quot;) or {}
+    context = state.get(&quot;search_results&quot;) or []
+    draft = f&quot;Thanks for your email about {classification.get(&#x27;topic&#x27;, &#x27;your request&#x27;)}.&quot;
+    if context:
+        draft += f&quot; Context: {context[0]}&quot;
+
+    needs_review = (
+        classification.get(&quot;intent&quot;) in (&quot;billing&quot;, &quot;complex&quot;)
+        or classification.get(&quot;urgency&quot;) in (&quot;high&quot;, &quot;critical&quot;)
+    )
+    goto = &quot;human_review&quot; if needs_review else &quot;send_reply&quot;
+    return Command(update={&quot;draft_response&quot;: draft}, goto=goto)
+
+
+def human_review(
+    state: EmailAgentState,
+) -&gt; Command[Literal[&quot;send_reply&quot;, END]]:
+    &quot;&quot;&quot;Pause for human review, then send or end.&quot;&quot;&quot;
+    classification = state.get(&quot;classification&quot;) or {}
+
+    # Nodes re-run from the start on resume. Keep work before interrupt() idempotent.
+    human_decision = interrupt(
+        {
+            &quot;email_id&quot;: state.get(&quot;email_id&quot;, &quot;&quot;),
+            &quot;original_email&quot;: state.get(&quot;email_content&quot;, &quot;&quot;),
+            &quot;draft_response&quot;: state.get(&quot;draft_response&quot;, &quot;&quot;),
+            &quot;urgency&quot;: classification.get(&quot;urgency&quot;),
+            &quot;intent&quot;: classification.get(&quot;intent&quot;),
+            &quot;action&quot;: &quot;Please review and approve/edit this response&quot;,
+        }
+    )
+
+    if human_decision.get(&quot;approved&quot;):
+        return Command(
+            update={
+                &quot;draft_response&quot;: human_decision.get(
+                    &quot;edited_response&quot;, state.get(&quot;draft_response&quot;, &quot;&quot;)
+                )
+            },
+            goto=&quot;send_reply&quot;,
+        )
+    # Rejection: human handles the email outside the graph
+    return Command(update={}, goto=END)
+
+
+def send_reply(state: EmailAgentState) -&gt; dict:
+    &quot;&quot;&quot;Send the email response.&quot;&quot;&quot;
+    return {}</code></pre></div>
+<p>现在你有了节点函数，接下来把它们组装成编译图。</p>
+<h2 id="第-5-步连接组装">第 5 步：连接组装</h2>
+<p>把节点连接成图。由于路由逻辑位于 <code>Command</code> 节点内部，你只需要少量固定边。编译时传入 <a href="persistence.html">检查点保存器</a>，它是 <code>interrupt()</code> 暂停与恢复所必需的。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import RetryPolicy
+
+workflow = StateGraph(EmailAgentState)
+
+workflow.add_node(&quot;read_email&quot;, read_email)
+workflow.add_node(&quot;classify_intent&quot;, classify_intent)
+workflow.add_node(
+    &quot;search_documentation&quot;,
+    search_documentation,
+    retry_policy=RetryPolicy(max_attempts=3),
+)
+workflow.add_node(
+    &quot;bug_tracking&quot;,
+    bug_tracking,
+    retry_policy=RetryPolicy(max_attempts=3),
+)
+workflow.add_node(&quot;draft_response&quot;, draft_response)
+workflow.add_node(&quot;human_review&quot;, human_review)
+workflow.add_node(&quot;send_reply&quot;, send_reply)
+
+workflow.add_edge(START, &quot;read_email&quot;)
+workflow.add_edge(&quot;read_email&quot;, &quot;classify_intent&quot;)
+workflow.add_edge(&quot;send_reply&quot;, END)
+
+checkpointer = InMemorySaver()
+app = workflow.compile(checkpointer=checkpointer)</code></pre></div>
+<p>返回 <code>Command[Literal[...]]</code> 的 Python 节点要在类型注解中声明目标节点，LangGraph 据此确定合法边。</p>
+<h3 id="试运行智能体">试运行智能体</h3>
+<p>图编译完成后，用一封示例邮件调用它。使用上面的占位分类器时，这封紧急账单邮件会被判为高紧急度，于是运行会起草回复、命中 <code>interrupt()</code>，你可以练习恢复流程。首次调用与恢复调用使用同一个 <code>thread_id</code>。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.types import Command
+
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;customer_123&quot;}}
+
+result = app.invoke(
+    {
+        &quot;email_content&quot;: &quot;I was charged twice for my subscription! This is urgent!&quot;,
+        &quot;sender_email&quot;: &quot;customer@example.com&quot;,
+        &quot;email_id&quot;: &quot;email_123&quot;,
+    },
+    config,
+)
+# The graph pauses at human_review when urgency is high
+
+app.invoke(
+    Command(
+        resume={
+            &quot;approved&quot;: True,
+            &quot;edited_response&quot;: &quot;We sincerely apologize for the double charge. I&#x27;ve initiated an immediate refund...&quot;,
+        }
+    ),
+    config,
+)</code></pre></div>
+<p>图在 <code>interrupt()</code> 处暂停，把状态保存到检查点保存器并等待。用 <code>Command(resume=...)</code> 恢复时，<code>human_review</code> 节点从头重跑，<code>interrupt()</code> 返回你的恢复值，图继续运行。<code>thread_id</code> 将本次对话的状态维系在一起。</p>
+<h2 id="总结与下一步">总结与下一步</h2>
+<h3 id="核心要点">核心要点</h3>
+<p>构建这个邮件智能体体现了图 API 的思维方式：</p>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="#第-1-步把工作流拆成离散步骤">Break into discrete steps</a><br>每个节点专注做好一件事。节点边界就是图的检查点，失败与恢复时重复的工作更少。</div></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="#第-3-步设计状态">State is shared memory</a><br>存原始数据，不存格式化文本。不同节点可以用不同方式使用同一信息。</div></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="#第-4-步构建节点">Nodes are functions</a><br>节点接收状态、执行工作并返回更新。需要路由时，用 <code>Command</code> 同时返回更新与下一目标。</div></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="#妥善处理错误">Errors are part of the flow</a><br>瞬时故障使用节点重试策略，用户可修复的问题用 <code>interrupt()</code> 暂停，意外错误则直接让运行失败。</div></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="interrupts.html">Human input is first-class</a><br><code>interrupt()</code> 暂停执行并保存状态。恢复时节点从头重跑，因此 <code>interrupt()</code> 之前的工作要保持幂等。</div></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="#第-5-步连接组装">Graph structure stays minimal</a><br>你只需声明必要的边；需要动态路由的节点返回 <code>Command</code>，让控制流保持显式且可追踪。</div></div>
+<h3 id="节点粒度的权衡">节点粒度的权衡</h3>
+<p>大多数应用可以直接采用上面的拆分方式。当你在犹豫是合并还是拆分节点时，再阅读本节。</p>
+<p>LangGraph 在<strong>节点</strong>边界保存检查点。运行因中断或故障恢复时，会从停止所在节点的开头重新开始。节点越小，检查点越频繁，需要重复的工作越少。</p>
+<p>为什么这种拆分适合邮件智能体：</p>
+<ul>
+<li><strong>外部服务隔离</strong>：文档检索与缺陷跟踪是独立节点，重试范围仅限这些 API 调用。</li>
+<li><strong>可见性</strong>：分类是独立节点，可在执行下一步前检查结构化结果。</li>
+<li><strong>不同失败模式</strong>：LLM 调用、查询和邮件发送可配置不同重试策略。</li>
+<li><strong>可测试性</strong>：小节点更容易做单元测试与复用。</li>
+</ul>
+<p>把 <code>Read Email</code> 与 <code>Classify Intent</code> 合并成一个节点也是可行的，代价是失去两者之间的检查点，失败时两者都要重跑。对大多数智能体而言，独立节点带来的可观测性是值得的。</p>
+<p>缓存检索结果属于节点函数内部的应用级选择，LangGraph 不规定缓存 API。节点更多不一定更慢：默认情况下检查点在后台写入（<a href="checkpointers.html#durability-modes">async durability mode</a>）。</p>
+<h3 id="接下来去哪里">接下来去哪里</h3>
+<p>本讲解介绍了图 API 设计，可通过以下操作指南与相关文档继续扩展：</p>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="use-graph-api.html">构建清单</a><br>状态、控制流、Send、Command 与节点的决策指南</div></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="graph-api-state.html">定义与更新状态</a><br>模式、归约器、消息与私有通道</div></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="graph-api-control-flow.html">控制流</a><br>顺序、分支、循环与递归限制</div></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="graph-api-send-command.html">Send 与 Command</a><br>map-reduce 扇出与一步完成更新加路由</div></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="graph-api-nodes.html">配置节点</a><br>重试、超时、运行时上下文与缓存</div></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="interrupts.html">Human-in-the-loop patterns</a><br>工具审批、批量审批及其他中断模式</div></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="add-memory.html">Add memory</a><br>短期检查点保存器与长期存储</div></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="fault-tolerance.html">容错</a><br>重试、超时、错误处理器与图级默认配置</div></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="use-subgraphs.html">子图</a><br>用于复杂多步操作的嵌套图</div></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="streaming.html">流式输出</a><br>向用户实时推送进度更新</div></div></article>
+<div class="pager"><a class="pager-link" href="workflows-agents.html"><span>← 上一篇</span><strong>Workflows + agents</strong></a><a class="pager-link next" href="use-graph-api.html"><span>下一篇 →</span><strong>Build checklist</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#从想要自动化的流程出发">从想要自动化的流程出发</a></li><li class="toc-l2"><a href="#第-1-步把工作流拆成离散步骤">第 1 步：把工作流拆成离散步骤</a></li><li class="toc-l2"><a href="#第-2-步明确每一步需要做什么">第 2 步：明确每一步需要做什么</a></li><li class="toc-l3"><a href="#llm-步骤">LLM 步骤</a></li><li class="toc-l3"><a href="#数据步骤">数据步骤</a></li><li class="toc-l3"><a href="#动作步骤">动作步骤</a></li><li class="toc-l3"><a href="#用户输入步骤">用户输入步骤</a></li><li class="toc-l2"><a href="#第-3-步设计状态">第 3 步：设计状态</a></li><li class="toc-l3"><a href="#哪些内容应放入状态">哪些内容应放入状态？</a></li><li class="toc-l3"><a href="#状态保持原始数据提示词按需格式化">状态保持原始数据，提示词按需格式化</a></li><li class="toc-l2"><a href="#第-4-步构建节点">第 4 步：构建节点</a></li><li class="toc-l3"><a href="#妥善处理错误">妥善处理错误</a></li><li class="toc-l3"><a href="#实现邮件智能体节点">实现邮件智能体节点</a></li><li class="toc-l2"><a href="#第-5-步连接组装">第 5 步：连接组装</a></li><li class="toc-l3"><a href="#试运行智能体">试运行智能体</a></li><li class="toc-l2"><a href="#总结与下一步">总结与下一步</a></li><li class="toc-l3"><a href="#核心要点">核心要点</a></li><li class="toc-l3"><a href="#节点粒度的权衡">节点粒度的权衡</a></li><li class="toc-l3"><a href="#接下来去哪里">接下来去哪里</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

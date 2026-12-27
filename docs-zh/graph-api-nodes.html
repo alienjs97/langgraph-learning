@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配置节点 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a class="active" href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>配置节点</span></div>
+<article><h1 id="配置节点">配置节点</h1>
+<div class="callout callout-note"><div class="callout-body">为 LangGraph 节点添加运行时配置、重试策略、超时、错误处理、默认设置和缓存。</div></div>
+<p><a href="graph-api.html#nodes">节点</a> 是图 API 图中一个个步骤。本页介绍添加节点时如何附加运行时配置、重试、超时、错误处理器、默认设置与缓存。把节点连接成顺序、分支和循环见 <a href="graph-api-control-flow.html">控制流</a>；完整的重试、超时与错误生命周期见 <a href="fault-tolerance.html">容错</a>。</p>
+<h2 id="添加运行时配置">添加运行时配置</h2>
+<p>把值（例如使用哪个 LLM 或系统提示词）传入一次运行，而无需放进图状态。</p>
+<p>添加运行时配置：</p>
+<ol>
+<li>为配置指定一个模式（schema）</li>
+<li>把配置加入节点或条件边的函数签名</li>
+<li>调用图时传入配置</li>
+</ol>
+<p>下面是一个简单示例：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import END, StateGraph, START
+from langgraph.runtime import Runtime
+from typing_extensions import TypedDict
+
+# 1. Specify config schema
+class ContextSchema(TypedDict):
+    my_runtime_value: str
+
+# 2. Define a graph that accesses the config in a node
+class State(TypedDict):
+    my_state_value: int
+
+def node(state: State, runtime: Runtime[ContextSchema]):  # [!code highlight]
+    if runtime.context[&quot;my_runtime_value&quot;] == &quot;a&quot;:  # [!code highlight]
+        return {&quot;my_state_value&quot;: 1}
+    elif runtime.context[&quot;my_runtime_value&quot;] == &quot;b&quot;:  # [!code highlight]
+        return {&quot;my_state_value&quot;: 2}
+    else:
+        raise ValueError(&quot;Unknown values.&quot;)
+
+builder = StateGraph(State, context_schema=ContextSchema)  # [!code highlight]
+builder.add_node(node)
+builder.add_edge(START, &quot;node&quot;)
+builder.add_edge(&quot;node&quot;, END)
+
+graph = builder.compile()
+
+# 3. Pass in configuration at runtime:
+print(graph.invoke({}, context={&quot;my_runtime_value&quot;: &quot;a&quot;}))  # [!code highlight]
+print(graph.invoke({}, context={&quot;my_runtime_value&quot;: &quot;b&quot;}))  # [!code highlight]</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">{&#x27;my_state_value&#x27;: 1}
+{&#x27;my_state_value&#x27;: 2}</code></pre></div>
+<details class="accordion" open><summary>扩展示例：运行时指定 LLM</summary>
+<div class="accordion-body">在调用时选择 OpenAI 或 Anthropic。这些示例会调用真实服务，需要 API 密钥。</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from dataclasses import dataclass
+
+from langchain.chat_models import init_chat_model
+from langgraph.graph import MessagesState, END, StateGraph, START
+from langgraph.runtime import Runtime
+
+@dataclass
+class ContextSchema:
+model_provider: str = &quot;anthropic&quot;
+
+MODELS = {
+&quot;anthropic&quot;: init_chat_model(&quot;claude-haiku-4-5-20251001&quot;),
+&quot;openai&quot;: init_chat_model(&quot;gpt-5.4-mini&quot;),
+}
+
+def call_model(state: MessagesState, runtime: Runtime[ContextSchema]):
+model = MODELS[runtime.context.model_provider]
+response = model.invoke(state[&quot;messages&quot;])
+return {&quot;messages&quot;: [response]}
+
+builder = StateGraph(MessagesState, context_schema=ContextSchema)
+builder.add_node(&quot;model&quot;, call_model)
+builder.add_edge(START, &quot;model&quot;)
+builder.add_edge(&quot;model&quot;, END)
+
+graph = builder.compile()
+
+# Usage
+input_message = {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;hi&quot;}
+# With no configuration, uses default (Anthropic)
+response_1 = graph.invoke({&quot;messages&quot;: [input_message]}, context=ContextSchema())[&quot;messages&quot;][-1]
+# Or, can set OpenAI
+response_2 = graph.invoke({&quot;messages&quot;: [input_message]}, context={&quot;model_provider&quot;: &quot;openai&quot;})[&quot;messages&quot;][-1]
+
+print(response_1.response_metadata[&quot;model_name&quot;])
+print(response_2.response_metadata[&quot;model_name&quot;])</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">claude-haiku-4-5-20251001
+gpt-5.4-mini</code></pre></div>
+</details>
+<details class="accordion" open><summary>扩展示例：运行时指定模型与系统消息</summary>
+<div class="accordion-body">在调用时同时配置模型提供方与系统消息。这些示例会调用真实服务，需要 API 密钥。</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from dataclasses import dataclass
+from langchain.chat_models import init_chat_model
+from langchain.messages import SystemMessage
+from langgraph.graph import END, MessagesState, StateGraph, START
+from langgraph.runtime import Runtime
+
+@dataclass
+class ContextSchema:
+model_provider: str = &quot;anthropic&quot;
+system_message: str | None = None
+
+MODELS = {
+&quot;anthropic&quot;: init_chat_model(&quot;claude-haiku-4-5-20251001&quot;),
+&quot;openai&quot;: init_chat_model(&quot;gpt-5.4-mini&quot;),
+}
+
+def call_model(state: MessagesState, runtime: Runtime[ContextSchema]):
+model = MODELS[runtime.context.model_provider]
+messages = state[&quot;messages&quot;]
+if (system_message := runtime.context.system_message):
+messages = [SystemMessage(system_message)] + messages
+response = model.invoke(messages)
+return {&quot;messages&quot;: [response]}
+
+builder = StateGraph(MessagesState, context_schema=ContextSchema)
+builder.add_node(&quot;model&quot;, call_model)
+builder.add_edge(START, &quot;model&quot;)
+builder.add_edge(&quot;model&quot;, END)
+
+graph = builder.compile()
+
+# Usage
+input_message = {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;hi&quot;}
+response = graph.invoke({&quot;messages&quot;: [input_message]}, context={&quot;model_provider&quot;: &quot;openai&quot;, &quot;system_message&quot;: &quot;Respond in Italian.&quot;})
+for message in response[&quot;messages&quot;]:
+message.pretty_print()</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">================================ Human Message ================================
+
+hi
+================================== Ai Message ==================================
+
+Ciao! Come posso aiutarti oggi?</code></pre></div>
+</details>
+<h2 id="添加重试策略">添加重试策略</h2>
+<p>当节点调用可能瞬时失败的 API、数据库或 LLM 时，附加重试策略。</p>
+<p>向 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_node" target="_blank" rel="noopener noreferrer"><code>add_node</code></a> 传入 <code>retry_policy</code>，其值是一个 <code>RetryPolicy</code> 命名元组。本例使用默认配置：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.types import RetryPolicy
+
+builder.add_node(
+    &quot;node_name&quot;,
+    node_function,
+    retry_policy=RetryPolicy(),
+)</code></pre></div>
+<p>默认情况下，<code>retry_on</code> 使用 <code>default_retry_on</code>，它会重试除以下之外的任意异常：</p>
+<ul>
+<li><code>ValueError</code></li>
+<li><code>TypeError</code></li>
+<li><code>ArithmeticError</code></li>
+<li><code>ImportError</code></li>
+<li><code>LookupError</code></li>
+<li><code>NameError</code></li>
+<li><code>SyntaxError</code></li>
+<li><code>RuntimeError</code></li>
+<li><code>ReferenceError</code></li>
+<li><code>StopIteration</code></li>
+<li><code>StopAsyncIteration</code></li>
+<li><code>OSError</code></li>
+</ul>
+<p>对于 <code>requests</code>、<code>httpx</code> 等常见 HTTP 库的异常，仅在 5xx 状态码时重试。完整默认列表与参数见 <a href="fault-tolerance.html#retries">容错</a>。</p>
+<details class="accordion" open><summary>扩展示例：自定义重试策略</summary>
+<div class="accordion-body">这些片段展示如何附加不同的重试策略，不会创建数据库表或调用图。<br>给模型节点和 SQL 节点分别传入不同重试策略：</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import sqlite3
+from langchain.chat_models import init_chat_model
+from langgraph.graph import END, MessagesState, StateGraph, START
+from langgraph.types import RetryPolicy
+from langchain.messages import AIMessage
+
+con = sqlite3.connect(&quot;:memory:&quot;)
+model = init_chat_model(&quot;claude-haiku-4-5-20251001&quot;)
+
+def query_database(state: MessagesState):
+cursor = con.cursor()
+cursor.execute(&quot;SELECT * FROM Artist LIMIT 10;&quot;)
+query_result = str(cursor.fetchall())
+return {&quot;messages&quot;: [AIMessage(content=query_result)]}
+
+def call_model(state: MessagesState):
+response = model.invoke(state[&quot;messages&quot;])
+return {&quot;messages&quot;: [response]}
+
+# Define a new graph
+builder = StateGraph(MessagesState)
+builder.add_node(
+&quot;query_database&quot;,
+query_database,
+retry_policy=RetryPolicy(retry_on=sqlite3.OperationalError),
+)
+builder.add_node(&quot;model&quot;, call_model, retry_policy=RetryPolicy(max_attempts=5))
+builder.add_edge(START, &quot;model&quot;)
+builder.add_edge(&quot;model&quot;, &quot;query_database&quot;)
+builder.add_edge(&quot;query_database&quot;, END)
+graph = builder.compile()</code></pre></div>
+</details>
+<h2 id="设置节点超时">设置节点超时</h2>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">需要 <code>langgraph&gt;=1.2</code>。</div>
+</div>
+<p>向 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_node" target="_blank" rel="noopener noreferrer"><code>add_node</code></a> 传入 <code>timeout</code>，限制单次异步节点尝试可执行多久。可传数字（秒）、<code>datetime.timedelta</code> 或 <a href="https://reference.langchain.com/python/langgraph/types/TimeoutPolicy" target="_blank" rel="noopener noreferrer"><code>TimeoutPolicy</code></a> 以分别设置运行与空闲限制：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import asyncio
+from typing_extensions import TypedDict
+
+from langgraph.errors import NodeTimeoutError
+from langgraph.graph import END, START, StateGraph
+
+
+class State(TypedDict):
+    value: str
+
+
+async def call_model(state: State) -&gt; State:
+    await asyncio.sleep(2)
+    return {&quot;value&quot;: &quot;done&quot;}
+
+
+builder = StateGraph(State)
+builder.add_node(&quot;model&quot;, call_model, timeout=1.0)
+# Or: timeout=TimeoutPolicy(run_timeout=120, idle_timeout=30)
+builder.add_edge(START, &quot;model&quot;)
+builder.add_edge(&quot;model&quot;, END)
+graph = builder.compile()
+
+
+async def main():
+    try:
+        await graph.ainvoke({&quot;value&quot;: &quot;start&quot;})
+    except NodeTimeoutError:
+        print(&quot;Node timed out&quot;)
+
+
+asyncio.run(main())</code></pre></div>
+<p>节点超时仅适用于<strong>异步</strong>节点。在同步节点上设置 <code>timeout</code> 会在编译时失败，因为 Python 同步执行无法安全地在进程内取消。若要分别设置运行与空闲限制，请传入 <a href="https://reference.langchain.com/python/langgraph/types/TimeoutPolicy" target="_blank" rel="noopener noreferrer"><code>TimeoutPolicy</code></a>。</p>
+<p>节点超时后，LangGraph 抛出 <a href="https://reference.langchain.com/python/langgraph/errors/NodeTimeoutError" target="_blank" rel="noopener noreferrer"><code>NodeTimeoutError</code></a>。它<strong>不是</strong>内置 <code>TimeoutError</code>（<code>OSError</code> 子类）的子类，因此在设置了 <code>retry_policy</code> 时默认重试策略会把它视为可重试。超时对每次尝试独立生效，每次重试都会重置计时器。超时的尝试不会提交缓冲写入。</p>
+<p>完整的超时生命周期、空闲超时刷新来源与 <code>runtime.heartbeat()</code> 见 <a href="fault-tolerance.html#timeouts">容错</a>。</p>
+<h2 id="处理节点错误">处理节点错误</h2>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">需要 <code>langgraph&gt;=1.2</code>。</div>
+</div>
+<p>向 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_node" target="_blank" rel="noopener noreferrer"><code>add_node</code></a> 传入 <code>error_handler</code>，在节点失败且所有重试耗尽后运行一个函数。处理器接收当前状态和带类型的 <a href="https://reference.langchain.com/python/langgraph/errors/NodeError" target="_blank" rel="noopener noreferrer"><code>NodeError</code></a>，并可通过 <a href="https://reference.langchain.com/python/langgraph/types/Command" target="_blank" rel="noopener noreferrer"><code>Command</code></a> 路由到恢复分支：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.errors import NodeError
+from langgraph.types import Command, RetryPolicy
+
+def payment_error_handler(state: State, error: NodeError) -&gt; Command:
+    return Command(
+        update={&quot;status&quot;: f&quot;compensated: {error.error}&quot;},
+        goto=&quot;finalize&quot;,
+    )
+
+builder.add_node(
+    &quot;charge_payment&quot;,
+    charge_payment,
+    retry_policy=RetryPolicy(max_attempts=3, retry_on=ConnectionError),
+    error_handler=payment_error_handler,
+)</code></pre></div>
+<p>完整可运行示例、补偿模式与 <code>Command</code> 路由见 <a href="fault-tolerance.html#error-handling">容错</a>。</p>
+<h2 id="设置图级节点默认配置">设置图级节点默认配置</h2>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">需要 <code>langgraph&gt;=1.2</code>。</div>
+</div>
+<p>使用 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph/set_node_defaults" target="_blank" rel="noopener noreferrer"><code>set_node_defaults</code></a> 为图中每个节点统一设置 <code>retry_policy</code>、<code>timeout</code>、<code>cache_policy</code> 或 <code>error_handler</code>，无需在每次 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_node" target="_blank" rel="noopener noreferrer"><code>add_node</code></a> 调用中重复。节点级设置始终优先；默认配置在 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph/compile" target="_blank" rel="noopener noreferrer"><code>StateGraph.compile</code></a> 时应用：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.types import RetryPolicy, TimeoutPolicy
+
+graph = (
+    StateGraph(State)
+    .set_node_defaults(
+        retry_policy=RetryPolicy(max_attempts=3),
+        timeout=TimeoutPolicy(run_timeout=30),
+        error_handler=fallback_handler,
+    )
+    .add_node(&quot;a&quot;, node_a)
+    .add_node(&quot;b&quot;, node_b, retry_policy=RetryPolicy(max_attempts=5))  # overrides default
+    .add_edge(START, &quot;a&quot;)
+    .compile()
+)</code></pre></div>
+<p><code>retry_policy</code> 和 <code>timeout</code> 的默认配置适用于所有节点（包括错误处理器节点）；<code>cache_policy</code> 和 <code>error_handler</code> 的默认配置只适用于普通节点——处理器不会捕获自己，缓存处理器结果也不安全。默认配置不会被子图继承。</p>
+<p>完整优先级规则与适用性表见 <a href="fault-tolerance.html#graph-defaults">容错</a>。</p>
+<h2 id="在节点内访问执行信息">在节点内访问执行信息</h2>
+<p>通过 <code>runtime.execution_info</code> 访问执行标识与重试信息，无需直接读取 <code>config</code> 即可获得线程、运行、检查点标识以及重试状态。</p>
+<div class="table-wrap"><table><thead><tr><th>属性</th><th>类型</th><th>说明</th></tr></thead><tbody>
+<tr><td><code>thread_id</code></td><td>`str \</td><td>None`</td><td>当前执行的线程 ID；没有检查点保存器时为 <code>None</code>。</td></tr>
+<tr><td><code>run_id</code></td><td>`str \</td><td>None`</td><td>当前执行的运行 ID；配置中未提供时为 <code>None</code>。</td></tr>
+<tr><td><code>checkpoint_id</code></td><td><code>str</code></td><td>当前执行的检查点 ID。</td></tr>
+<tr><td><code>checkpoint_ns</code></td><td><code>str</code></td><td>当前执行的检查点命名空间。</td></tr>
+<tr><td><code>task_id</code></td><td><code>str</code></td><td>当前执行的任务 ID。</td></tr>
+<tr><td><code>node_attempt</code></td><td><code>int</code></td><td>当前执行尝试次数（从 1 开始）：首次为 <code>1</code>、第一次重试为 <code>2</code>，依此类推。</td></tr>
+<tr><td><code>node_first_attempt_time</code></td><td>`float \</td><td>None`</td><td>首次尝试开始的 Unix 时间戳（秒），重试之间保持不变。</td></tr>
+</tbody></table></div>
+<h4 id="访问线程-id-与运行-id">访问线程 ID 与运行 ID</h4>
+<p>在节点内使用 <code>execution_info</code> 访问线程 ID、运行 ID 及其他标识字段：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import StateGraph, START, END
+from langgraph.runtime import Runtime
+from typing_extensions import TypedDict
+
+class State(TypedDict):
+    result: str
+
+def my_node(state: State, runtime: Runtime):
+    info = runtime.execution_info
+    if info is None:
+        return {&quot;result&quot;: &quot;done&quot;}
+    print(f&quot;Thread: {info.thread_id}, Run: {info.run_id}&quot;)  # [!code highlight]
+    return {&quot;result&quot;: &quot;done&quot;}
+
+builder = StateGraph(State)
+builder.add_node(&quot;my_node&quot;, my_node)
+builder.add_edge(START, &quot;my_node&quot;)
+builder.add_edge(&quot;my_node&quot;, END)
+graph = builder.compile()</code></pre></div>
+<h4 id="根据重试状态调整行为">根据重试状态调整行为</h4>
+<p>节点带有重试策略时，可用 <code>execution_info</code> 查看当前尝试次数，在首次失败后切换到备选方案：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import StateGraph, START, END
+from langgraph.runtime import Runtime
+from langgraph.types import RetryPolicy
+from typing_extensions import TypedDict
+
+class State(TypedDict):
+    result: str
+
+def my_node(state: State, runtime: Runtime):
+    info = runtime.execution_info
+    if info is not None and info.node_attempt &gt; 1:  # [!code highlight]
+        # use a fallback on retries
+        return {&quot;result&quot;: call_fallback_api()}
+    return {&quot;result&quot;: call_primary_api()}
+
+builder = StateGraph(State)
+builder.add_node(&quot;my_node&quot;, my_node, retry_policy=RetryPolicy(max_attempts=3))
+builder.add_edge(START, &quot;my_node&quot;)
+builder.add_edge(&quot;my_node&quot;, END)
+graph = builder.compile()</code></pre></div>
+<p><code>execution_info</code> 在节点任务准备就绪时设置。即使没有重试策略，<code>node_attempt</code> 也默认为 <code>1</code>，而 <code>node_first_attempt_time</code> 在节点开始执行时设置。</p>
+<h2 id="在节点内访问服务器信息">在节点内访问服务器信息</h2>
+<p>当图运行在 LangSmith Agent Server 上时，可通过 <code>runtime.server_info</code> 访问服务器专用元数据，无需直接读取配置元数据或可配置键即可获得助手 ID、图 ID 和已认证用户。</p>
+<div class="table-wrap"><table><thead><tr><th>属性</th><th>类型</th><th>说明</th></tr></thead><tbody>
+<tr><td><code>assistant_id</code></td><td><code>str</code></td><td>当前部署的助手 ID。</td></tr>
+<tr><td><code>graph_id</code></td><td><code>str</code></td><td>当前部署的图 ID。</td></tr>
+<tr><td><code>user</code></td><td>`BaseUser \</td><td>None`</td><td>若 <a href="https://docs.langchain.com/langsmith/custom-auth.md" target="_blank" rel="noopener noreferrer">custom auth</a> 已配置，则为已认证用户。</td></tr>
+</tbody></table></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import StateGraph, START, END
+from langgraph.runtime import Runtime
+from typing_extensions import TypedDict
+
+class State(TypedDict):
+    result: str
+
+def my_node(state: State, runtime: Runtime):
+    server = runtime.server_info
+    if server is not None:
+        print(f&quot;Assistant: {server.assistant_id}, Graph: {server.graph_id}&quot;)  # [!code highlight]
+        if server.user is not None:
+            print(f&quot;User: {server.user.identity}&quot;)
+    return {&quot;result&quot;: &quot;done&quot;}
+
+builder = StateGraph(State)
+builder.add_node(&quot;my_node&quot;, my_node)
+builder.add_edge(START, &quot;my_node&quot;)
+builder.add_edge(&quot;my_node&quot;, END)
+graph = builder.compile()</code></pre></div>
+<p>图未运行在 Agent Server 上时（例如本地开发或测试），<code>server_info</code> 为 <code>None</code>。</p>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">需要 <code>langgraph&gt;=1.1.5</code>。</div>
+</div>
+<h2 id="在节点内访问排空drain状态">在节点内访问排空（drain）状态</h2>
+<p>当已请求 <a href="fault-tolerance.html#graceful-shutdown">graceful shutdown</a> 时，<code>runtime.drain_requested</code> 为 <code>True</code>。在节点内读取它，可在下一个超步边界之前跳过开销大的工作：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.runtime import Runtime
+
+def my_node(state: State, runtime: Runtime) -&gt; State:
+    if runtime.drain_requested:  # [!code highlight]
+        return {&quot;status&quot;: &quot;skipped&quot;, &quot;reason&quot;: runtime.drain_reason}
+    return {&quot;status&quot;: do_work()}</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>属性</th><th>类型</th><th>说明</th></tr></thead><tbody>
+<tr><td><code>drain_requested</code></td><td><code>bool</code></td><td>若已对本次运行调用 <code>RunControl.request_drain()</code>，则为 <code>True</code>。</td></tr>
+<tr><td><code>drain_reason</code></td><td>`str \</td><td>None`</td><td>传给 <code>request_drain()</code> 的原因字符串；若未请求排空则为 <code>None</code>。</td></tr>
+</tbody></table></div>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">需要 <code>langgraph&gt;=1.2</code>。完整 <code>RunControl</code> API 见 <a href="fault-tolerance.html#graceful-shutdown">优雅关闭</a>。</div>
+</div>
+<h2 id="添加节点缓存">添加节点缓存</h2>
+<p>当某一步开销较大且希望相同输入复用结果时，使用节点缓存。</p>
+<p>启用缓存：</p>
+<ol>
+<li>编译图时传入缓存（例如 <code>InMemoryCache</code>）。Python 中还有 <code>SqliteCache</code> 可用。</li>
+<li>在节点上附加 <a href="https://reference.langchain.com/python/langgraph/types/CachePolicy" target="_blank" rel="noopener noreferrer"><code>CachePolicy</code></a>。</li>
+</ol>
+<p><a href="https://reference.langchain.com/python/langgraph/types/CachePolicy" target="_blank" rel="noopener noreferrer"><code>CachePolicy</code></a> 选项：</p>
+<ul>
+<li><strong><code>key_func</code></strong>：根据节点输入构造缓存键的函数，默认为输入的哈希（通过 pickle）。</li>
+<li><strong><code>ttl</code></strong>：存活时间（秒）。省略时缓存条目永不过期。</li>
+</ul>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import time
+
+from typing_extensions import TypedDict
+
+from langgraph.cache.memory import InMemoryCache
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import CachePolicy
+
+
+class State(TypedDict):
+    x: int
+    result: int
+
+
+def expensive_node(state: State) -&gt; dict[str, int]:
+    # Expensive computation
+    time.sleep(2)
+    return {&quot;result&quot;: state[&quot;x&quot;] * 2}
+
+
+builder = StateGraph(State)
+builder.add_node(&quot;expensive_node&quot;, expensive_node, cache_policy=CachePolicy(ttl=3))
+builder.add_edge(START, &quot;expensive_node&quot;)
+builder.add_edge(&quot;expensive_node&quot;, END)
+
+graph = builder.compile(cache=InMemoryCache())
+
+print(graph.invoke({&quot;x&quot;: 5}, stream_mode=&quot;updates&quot;))  # [!code highlight]
+# [{&#x27;expensive_node&#x27;: {&#x27;result&#x27;: 10}}]
+print(graph.invoke({&quot;x&quot;: 5}, stream_mode=&quot;updates&quot;))  # [!code highlight]
+# [{&#x27;expensive_node&#x27;: {&#x27;result&#x27;: 10}, &#x27;__metadata__&#x27;: {&#x27;cached&#x27;: True}}]</code></pre></div>
+<p>首次运行因模拟耗时约两秒，第二次运行直接从缓存返回结果。</p>
+<p>也可以用 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph/set_node_defaults" target="_blank" rel="noopener noreferrer"><code>set_node_defaults</code></a> 一次性为图设置 <code>cache_policy</code>（及其他节点选项），见 <a href="#设置图级节点默认配置">Set graph-wide node defaults</a>。</p>
+<h2 id="另见">另见</h2>
+<ul>
+<li><a href="graph-api.html#nodes">图 API</a></li>
+<li><a href="graph-api-control-flow.html">控制流</a></li>
+<li><a href="fault-tolerance.html">容错</a></li>
+<li><a href="graph-api-state.html">定义与更新状态</a></li>
+</ul></article>
+<div class="pager"><a class="pager-link" href="graph-api-send-command.html"><span>← 上一篇</span><strong>Send and Command</strong></a><a class="pager-link next" href="graph-api-visualize.html"><span>下一篇 →</span><strong>Visualize your graph</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#添加运行时配置">添加运行时配置</a></li><li class="toc-l2"><a href="#添加重试策略">添加重试策略</a></li><li class="toc-l2"><a href="#设置节点超时">设置节点超时</a></li><li class="toc-l2"><a href="#处理节点错误">处理节点错误</a></li><li class="toc-l2"><a href="#设置图级节点默认配置">设置图级节点默认配置</a></li><li class="toc-l2"><a href="#在节点内访问执行信息">在节点内访问执行信息</a></li><li class="toc-l2"><a href="#在节点内访问服务器信息">在节点内访问服务器信息</a></li><li class="toc-l2"><a href="#在节点内访问排空drain状态">在节点内访问排空（drain）状态</a></li><li class="toc-l2"><a href="#添加节点缓存">添加节点缓存</a></li><li class="toc-l2"><a href="#另见">另见</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

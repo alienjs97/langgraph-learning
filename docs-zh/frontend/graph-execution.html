@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图执行 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="../index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="../quickstart.html">Quickstart</a></li>
+<li><a href="../changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="../persistence.html">Persistence</a></li>
+<li><a href="../checkpointers.html">Checkpointers</a></li>
+<li><a href="../stores.html">Stores</a></li>
+<li><a href="../fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="../streaming.html">Streaming</a></li>
+<li><a href="../interrupts.html">Interrupts</a></li>
+<li><a href="../use-time-travel.html">Time travel</a></li>
+<li><a href="../add-memory.html">Memory</a></li>
+<li><a href="../use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="../workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="../thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="../use-graph-api.html">Build checklist</a></li>
+<li><a href="../graph-api.html">Graph API</a></li>
+<li><a href="../graph-api-state.html">Define and update state</a></li>
+<li><a href="../graph-api-control-flow.html">Control flow</a></li>
+<li><a href="../graph-api-send-command.html">Send and Command</a></li>
+<li><a href="../graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="../graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="../local-server.html">Local server</a></li>
+<li><a href="../application-structure.html">Application structure</a></li>
+<li><a href="../test.html">Test</a></li>
+<li><a href="../backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="../studio.html">LangSmith Studio</a></li>
+<li><a href="../ui.html">Build a chat UI</a></li>
+<li><a href="../deploy.html">Deployment</a></li>
+<li><a href="../observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="../frontend/overview.html">Overview</a></li>
+<li><a class="active" href="../frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="../frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="../functional-api.html">Functional API</a></li>
+<li><a href="../pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="../agentic-rag.html">agentic-rag</a></li>
+<li><a href="../case-studies.html">case-studies</a></li>
+<li><a href="../choosing-apis.html">choosing-apis</a></li>
+<li><a href="../errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="../errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="../errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="../errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="../errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="../errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="../event-streaming.html">event-streaming</a></li>
+<li><a href="../install.html">install</a></li>
+<li><a href="../overview.html">overview</a></li>
+<li><a href="../sql-agent.html">sql-agent</a></li>
+<li><a href="../thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="../use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="../index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="../index.html">首页</a> / <span>图执行</span></div>
+<article><h1 id="图执行">图执行</h1>
+<div class="callout callout-note"><div class="callout-body">可视化多步图流水线，展示每个节点的状态与流式内容</div></div>
+<p>LangGraph 智能体不是黑盒。每张图都由<strong>命名节点</strong>组成， 它们顺序或并行执行：分类、检索、分析、 综合。图执行卡片通过为每个节点渲染一张卡片、展示其状态、实时流式输出内容， 并跟踪整个工作流的完成情况，让这条流水线变得可见。用户能准确看到智能体 正在做什么、进行到哪一步、 每一步产出什么。</p>
+<p>这种模式对生产环境智能体尤其有用，因为它把图结构转化成了产品体验。 你不必把一次运行当成单条助手回复，而可以直接暴露 LangGraph 内部使用的 检查点、节点名、状态键与 流元数据。</p>
+<h2 id="图节点如何映射到-ui-卡片">图节点如何映射到 UI 卡片</h2>
+<p>LangGraph 图定义了一系列节点，每个节点负责一项特定 任务。例如，一个研究流水线可能包含：</p>
+<ol>
+<li><strong>分类</strong>：对用户查询进行分类</li>
+<li><strong>检索</strong>：收集相关信息</li>
+<li><strong>分析</strong>：从检索结果得出结论</li>
+<li><strong>综合</strong>：产出最终、润色后的回复</li>
+</ol>
+<p>每个节点把输出写入图状态中的特定键。在 前端，你无需硬编码这种映射，<a href="https://reference.langchain.com/javascript/langchain-react/index/useStream" target="_blank" rel="noopener noreferrer"><code>useStream</code></a> 会在运行时 通过 <code>stream.subgraphs</code> 发现每个节点，并为每个观测到的步骤暴露一个 <a href="https://reference.langchain.com/javascript/langchain-react/SubgraphDiscoverySnapshot" target="_blank" rel="noopener noreferrer"><code>SubgraphDiscoverySnapshot</code></a>：</p>
+<div class="code-wrap"><div class="code-head"><span>ts</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-ts">// Nodes are discovered automatically — no hardcoded list needed
+const graphNodes = [...stream.subgraphs.values()];
+
+// Each snapshot carries the node name and current status
+graphNodes.forEach((node) =&gt; {
+  console.log(node.nodeName, node.status); // &quot;classify&quot;, &quot;running&quot;
+});</code></pre></div>
+<p>用 <code>node.nodeName</code> 作为进度条和卡片标题的标签。把每个 快照传给 <code>useMessages(stream, node)</code>，以渲染该节点范围内的流式内容， 从而让 UI 与图状态键名解耦。</p>
+<p>这种映射成为图与 UI 之间的契约。后端 作者可以有意识地增改、重命名或重排节点，而前端作者 决定每个状态键应如何可视化：状态徽章、Markdown 面板、 表格、图表、追踪视图或审批卡片。</p>
+<h2 id="配置-usestream">配置 <code>useStream</code></h2>
+<p>照常接入 <a href="https://reference.langchain.com/javascript/langchain-react/index/useStream" target="_blank" rel="noopener noreferrer"><code>useStream</code></a>。会用到的关键属性是 <code>messages</code> （用于对话）与 <code>subgraphs</code>（用于当前运行发现的图节点）。 把每个发现的子图快照传给选择器，以读取限定于 该节点的消息。</p>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">代码示例使用 <code>useStream&lt;typeof myAgent&gt;</code> 实现类型安全的流状态。关于 <a href="../overview.html#type-inference">Python</a> 或 <a href="../overview.html#type-inference">JavaScript</a> 后端的类型推断参见 Type inference。</div>
+</div>
+<div class="code-wrap"><div class="code-head"><span>tsx</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-tsx">import { useStream } from &quot;@langchain/react&quot;;
+
+const AGENT_URL = &quot;http://localhost:2024&quot;;
+
+export function PipelineChat() {
+  const stream = useStream&lt;typeof myAgent&gt;({
+    apiUrl: AGENT_URL,
+    assistantId: &quot;graph_execution_cards&quot;,
+  });
+  const graphNodes = [...stream.subgraphs.values()];
+
+  return (
+    &lt;div&gt;
+      &lt;PipelineProgress nodes={graphNodes} isLoading={stream.isLoading} /&gt;
+      &lt;NodeCardList nodes={graphNodes} stream={stream} isLoading={stream.isLoading} /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre></div>
+<h2 id="将流式-token-路由到节点">将流式 token 路由到节点</h2>
+<p>图流式输出时，每个发现的子图快照都标识了它所属的 节点。把该快照传给选择器 hook，读取限定于 该节点的消息：</p>
+<div class="code-wrap"><div class="code-head"><span>tsx</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-tsx">import { AIMessage } from &quot;langchain&quot;;
+import { useMessages, type AnyStream, type SubgraphDiscoverySnapshot } from &quot;@langchain/react&quot;;
+
+function NodeCard({
+  node,
+  stream,
+}: {
+  node: SubgraphDiscoverySnapshot;
+  stream: AnyStream;
+}) {
+  const messages = useMessages(stream, node);
+  const lastAIMessage = messages.find(AIMessage.isInstance);
+  const streamingContent = lastAIMessage?.text ?? &quot;&quot;;
+
+  return &lt;NodeCardBody node={node} content={streamingContent} /&gt;;
+}</code></pre></div>
+<p>第一个挂载的选择器会为该节点命名空间开启限定订阅。 节点卡片卸载时，订阅会自动释放。</p>
+<h2 id="判定节点状态">判定节点状态</h2>
+<p>每个发现的节点都带有当前状态，直接使用 <code>node.status</code>。 发现快照会报告 <code>"running"</code>、<code>"complete"</code> 或 <code>"error"</code>：</p>
+<div class="code-wrap"><div class="code-head"><span>ts</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-ts">type NodeStatus = SubgraphDiscoverySnapshot[&quot;status&quot;];
+
+const status: NodeStatus = node.status;</code></pre></div>
+<h2 id="构建流水线进度条">构建流水线进度条</h2>
+<p>顶部的水平进度条让用户纵览整个 流水线。每一步都是带标签的分段，随节点完成而填充：</p>
+<div class="code-wrap"><div class="code-head"><span>tsx</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-tsx">function PipelineProgress({
+  nodes,
+  isLoading,
+}: {
+  nodes: SubgraphDiscoverySnapshot[];
+  isLoading: boolean;
+}) {
+  const firstIncompleteIdx = nodes.findIndex((node) =&gt; node.status !== &quot;complete&quot;);
+
+  return (
+    &lt;div className=&quot;flex items-center gap-1&quot;&gt;
+      {nodes.map((node, i) =&gt; {
+        const isRunning =
+          isLoading &amp;&amp; node.status !== &quot;complete&quot; &amp;&amp; firstIncompleteIdx === i;
+        const colors = {
+          running: &quot;bg-blue-400 text-white animate-pulse&quot;,
+          complete: &quot;bg-green-500 text-white&quot;,
+          error: &quot;bg-red-500 text-white&quot;,
+        };
+        const status = isRunning ? &quot;running&quot; : node.status;
+
+        return (
+          &lt;div key={node.id} className=&quot;flex items-center&quot;&gt;
+            &lt;div
+              className={`rounded-full px-3 py-1 text-xs font-medium ${colors[status]}`}
+            &gt;
+              {node.nodeName}
+            &lt;/div&gt;
+            {i &lt; nodes.length - 1 &amp;&amp; (
+              &lt;div
+                className={`mx-1 h-0.5 w-6 ${
+                  status === &quot;complete&quot; ? &quot;bg-green-500&quot; : &quot;bg-gray-200&quot;
+                }`}
+              /&gt;
+            )}
+          &lt;/div&gt;
+        );
+      })}
+    &lt;/div&gt;
+  );
+}</code></pre></div>
+<h2 id="构建可折叠的-nodecard-组件">构建可折叠的 NodeCard 组件</h2>
+<p>每个节点都有自己的卡片，显示状态徽章、内容（流式或 最终内容），以及用于长输出的可折叠正文：</p>
+<div class="code-wrap"><div class="code-head"><span>tsx</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-tsx">function NodeCard({
+  node,
+  stream,
+}: {
+  node: SubgraphDiscoverySnapshot;
+  stream: AnyStream;
+}) {
+  const [open, setOpen] = useState(node.status === &quot;running&quot;);
+  const messages = useMessages(stream, node);
+  const lastAIMessage = messages.find(AIMessage.isInstance);
+
+  useEffect(() =&gt; {
+    if (node.status === &quot;running&quot;) setOpen(true);
+    if (node.status === &quot;complete&quot;) setOpen(false);
+  }, [node.status]);
+
+  return (
+    &lt;div className=&quot;rounded-lg border bg-white shadow-sm&quot;&gt;
+      &lt;button
+        onClick={() =&gt; setOpen(!open)}
+        className=&quot;flex w-full items-center justify-between p-4&quot;
+      &gt;
+        &lt;div className=&quot;flex items-center gap-3&quot;&gt;
+          &lt;h3 className=&quot;font-semibold&quot;&gt;{node.nodeName}&lt;/h3&gt;
+          &lt;StatusBadge status={node.status} /&gt;
+        &lt;/div&gt;
+        &lt;span className={open ? &quot;rotate-90&quot; : &quot;&quot;}&gt;▶&lt;/span&gt;
+      &lt;/button&gt;
+
+      {open &amp;&amp; (
+        &lt;div className=&quot;border-t px-4 py-3&quot;&gt;
+          &lt;div className=&quot;prose prose-sm max-w-none&quot;&gt;
+            {lastAIMessage?.text?.trim()
+              ? &lt;Markdown&gt;{lastAIMessage.text}&lt;/Markdown&gt;
+              : &lt;p className=&quot;italic text-gray-500&quot;&gt;Processing...&lt;/p&gt;}
+          &lt;/div&gt;
+        &lt;/div&gt;
+      )}
+    &lt;/div&gt;
+  );
+}</code></pre></div>
+<h2 id="流式内容与已完成内容">流式内容与已完成内容</h2>
+<p>节点卡片读取限定范围的消息，同时覆盖流式与最终内容。这 避免了假设图节点名与它写入的状态键一致（例如 在 playground 图中，<code>do_research</code> 写入 <code>research</code>）：</p>
+<div class="table-wrap"><table><thead><tr><th>来源</th><th>何时使用</th></tr></thead><tbody>
+<tr><td><code>useMessages(stream, node)</code></td><td>渲染节点范围内的流式消息与最终消息</td></tr>
+<tr><td><code>stream.values</code></td><td>使用实际状态键读取整图状态，如最终的 <code>synthesis</code> 字段</td></tr>
+</tbody></table></div>
+<p>模式是：在节点卡片中显示最新的限定范围 AI 消息， 仅在确实需要某个图状态字段时才使用 <code>stream.values</code>。</p>
+<p>由于限定范围的消息与产出节点绑定，UI 可以支持 并行图路径而无需根据消息顺序猜测。每张卡片只根据 属于其节点的流事件更新，已完成的值仍可通过 <code>stream.values</code> 获取。</p>
+<div class="code-wrap"><div class="code-head"><span>ts</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-ts">function NodeContent({ stream, node }: { stream: AnyStream; node: SubgraphDiscoverySnapshot }) {
+  const messages = useMessages(stream, node);
+  const content = messages.find(AIMessage.isInstance)?.text ?? &quot;&quot;;
+
+  return &lt;Markdown&gt;{content}&lt;/Markdown&gt;;
+}</code></pre></div>
+<div class="callout callout-tip"><div class="callout-title">TIP</div>
+<div class="callout-body">流式内容可能包含不完整的 token 或尚未成形的 markdown。<br>如果渲染 markdown，请确保渲染器能优雅处理<br>不完整的语法（例如未闭合的粗体标记 <code>**</code>）。</div>
+</div>
+<h2 id="整合所有部分">整合所有部分</h2>
+<p>下面是结合路由、状态检测与卡片渲染的完整 卡片列表：</p>
+<div class="code-wrap"><div class="code-head"><span>tsx</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-tsx">function NodeCardList({
+  nodes,
+  stream,
+  isLoading,
+}: {
+  nodes: SubgraphDiscoverySnapshot[];
+  stream: AnyStream;
+  isLoading: boolean;
+}) {
+  const firstIncompleteIdx = nodes.findIndex((node) =&gt; node.status !== &quot;complete&quot;);
+
+  return (
+    &lt;div className=&quot;space-y-3&quot;&gt;
+      {nodes.map((node, i) =&gt; {
+        const isComplete = node.status === &quot;complete&quot;;
+        const isRunning = isLoading &amp;&amp; !isComplete &amp;&amp; firstIncompleteIdx === i;
+        if (!isComplete &amp;&amp; !isRunning) return null;
+
+        return &lt;NodeCard key={node.id} node={node} stream={stream} /&gt;;
+      })}
+    &lt;/div&gt;
+  );
+}</code></pre></div>
+<h2 id="使用场景">使用场景</h2>
+<p>图执行卡片适用于任何需要可视化的多步流水线： matters:</p>
+<ul>
+<li><strong>研究流水线</strong>：分类 → 收集来源 → 分析 → 综合生成</li>
+</ul>
+<p>报告</p>
+<ul>
+<li><strong>内容生成</strong>：提纲 → 起草 → 事实核查 → 编辑 → 发布</li>
+<li><strong>数据处理</strong>：摄取 → 校验 → 转换 → 聚合 → 导出</li>
+<li><strong>代码生成</strong>：理解需求 → 规划架构 → 编写</li>
+</ul>
+<p>代码 → 审查 → 测试</p>
+<ul>
+<li><strong>决策工作流</strong>：收集上下文 → 评估选项 → 为备选方案</li>
+</ul>
+<p>打分 → 推荐</p>
+<h2 id="处理动态流水线">处理动态流水线</h2>
+<p>并非所有图都有固定的节点集合。有些流水线会依据输入 添加或跳过节点。发现映射只包含当前线程中观测到的节点。 页面加载线程时它从空开始，并随着运行流式输出而逐渐填充： stream:</p>
+<div class="code-wrap"><div class="code-head"><span>ts</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-ts">const activeNodes = [...stream.subgraphs.values()];</code></pre></div>
+<p>这确保 UI 只展示与当前执行相关的节点卡片， 避免出现空的占位卡片。</p>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">如果图包含条件分支（例如对简单事实查询跳过「检索」），<br>被跳过的节点不会出现在 <code>stream.subgraphs</code> 中。你的<br>流水线进度条可以只渲染已发现的节点，或将没有匹配快照的预期节点<br>置灰显示。</div>
+</div>
+<h2 id="最佳实践">最佳实践</h2>
+<ul>
+<li><strong>从流中发现节点</strong>。根据 <code>stream.subgraphs</code> 渲染卡片，</li>
+</ul>
+<p>而不要硬编码预期节点；条件分支或跳过的步骤只有运行时才会 出现。</p>
+<ul>
+<li><strong>把状态键视为 UI 契约</strong>。确定哪些图输出应足够稳定、</li>
+</ul>
+<p>可供前端渲染，并在图定义旁记录这些键。 to the graph definition.</p>
+<ul>
+<li><strong>节点卡片使用限定范围的消息</strong>。它们在节点流式输出期间</li>
+</ul>
+<p>以及完成后都可用，且无需将卡片与状态键名耦合。</p>
+<ul>
+<li><strong>自动折叠已完成节点</strong>。在长流水线中，自动折叠已完成</li>
+</ul>
+<p>卡片，让用户聚焦于当前活动步骤。</p>
+<ul>
+<li><strong>显示预估耗时</strong>。如果有各节点耗时的历史数据，</li>
+</ul>
+<p>可展示时间预估以管理用户预期。</p>
+<ul>
+<li><strong>添加全局进度指示器</strong>。在流水线视图顶部用总进度条（如「第 2 步，共 4 步」）</li>
+</ul>
+<p>补充逐节点卡片。</p>
+<ul>
+<li><strong>逐节点处理错误</strong>。节点失败时，在它的卡片中显示错误，</li>
+</ul>
+<p>而不要折叠整条流水线。其他节点仍可能 成功完成。</p></article>
+<div class="pager"><a class="pager-link" href="../frontend/overview.html"><span>← 上一篇</span><strong>Overview</strong></a><a class="pager-link next" href="../frontend/custom-stream-channels.html"><span>下一篇 →</span><strong>Custom stream channels</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#图节点如何映射到-ui-卡片">图节点如何映射到 UI 卡片</a></li><li class="toc-l2"><a href="#配置-usestream">配置 <code>useStream</code></a></li><li class="toc-l2"><a href="#将流式-token-路由到节点">将流式 token 路由到节点</a></li><li class="toc-l2"><a href="#判定节点状态">判定节点状态</a></li><li class="toc-l2"><a href="#构建流水线进度条">构建流水线进度条</a></li><li class="toc-l2"><a href="#构建可折叠的-nodecard-组件">构建可折叠的 NodeCard 组件</a></li><li class="toc-l2"><a href="#流式内容与已完成内容">流式内容与已完成内容</a></li><li class="toc-l2"><a href="#整合所有部分">整合所有部分</a></li><li class="toc-l2"><a href="#使用场景">使用场景</a></li><li class="toc-l2"><a href="#处理动态流水线">处理动态流水线</a></li><li class="toc-l2"><a href="#最佳实践">最佳实践</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+[
+ {
+  "group": "Get started",
+  "items": [
+   {
+    "title": "Quickstart",
+    "url": "/oss/python/langgraph/quickstart"
+   },
+   {
+    "title": "Changelog",
+    "url": "https://docs.langchain.com/oss/python/releases/changelog"
+   }
+  ]
+ },
+ {
+  "group": "Capabilities",
+  "items": [
+   {
+    "title": "Persistence",
+    "url": "/oss/python/langgraph/persistence"
+   },
+   {
+    "title": "Checkpointers",
+    "url": "/oss/python/langgraph/checkpointers"
+   },
+   {
+    "title": "Stores",
+    "url": "/oss/python/langgraph/stores"
+   },
+   {
+    "title": "Fault tolerance",
+    "url": "/oss/python/langgraph/fault-tolerance"
+   },
+   {
+    "title": "Streaming",
+    "url": "/oss/python/langgraph/streaming"
+   },
+   {
+    "title": "Interrupts",
+    "url": "/oss/python/langgraph/interrupts"
+   },
+   {
+    "title": "Time travel",
+    "url": "/oss/python/langgraph/use-time-travel"
+   },
+   {
+    "title": "Memory",
+    "url": "/oss/python/langgraph/add-memory"
+   },
+   {
+    "title": "Subgraphs",
+    "url": "/oss/python/langgraph/use-subgraphs"
+   }
+  ]
+ },
+ {
+  "group": "Patterns",
+  "items": [
+   {
+    "title": "Workflows + agents",
+    "url": "/oss/python/langgraph/workflows-agents"
+   }
+  ]
+ },
+ {
+  "group": "Build with the Graph API",
+  "items": [
+   {
+    "title": "Thinking in the Graph API",
+    "url": "/oss/python/langgraph/thinking-in-graph-api"
+   },
+   {
+    "title": "Build checklist",
+    "url": "/oss/python/langgraph/use-graph-api"
+   },
+   {
+    "title": "Graph API",
+    "url": "/oss/python/langgraph/graph-api"
+   },
+   {
+    "title": "Define and update state",
+    "url": "/oss/python/langgraph/graph-api-state"
+   },
+   {
+    "title": "Control flow",
+    "url": "/oss/python/langgraph/graph-api-control-flow"
+   },
+   {
+    "title": "Send and Command",
+    "url": "/oss/python/langgraph/graph-api-send-command"
+   },
+   {
+    "title": "Configure nodes",
+    "url": "/oss/python/langgraph/graph-api-nodes"
+   },
+   {
+    "title": "Visualize your graph",
+    "url": "/oss/python/langgraph/graph-api-visualize"
+   }
+  ]
+ },
+ {
+  "group": "Deployment",
+  "items": [
+   {
+    "title": "Local server",
+    "url": "/oss/python/langgraph/local-server"
+   },
+   {
+    "title": "Application structure",
+    "url": "/oss/python/langgraph/application-structure"
+   },
+   {
+    "title": "Test",
+    "url": "/oss/python/langgraph/test"
+   },
+   {
+    "title": "Backward compatibility",
+    "url": "/oss/python/langgraph/backward-compatibility"
+   },
+   {
+    "title": "LangSmith Studio",
+    "url": "/oss/python/langgraph/studio"
+   },
+   {
+    "title": "Build a chat UI",
+    "url": "/oss/python/langgraph/ui"
+   },
+   {
+    "title": "Deployment",
+    "url": "/oss/python/langgraph/deploy"
+   },
+   {
+    "title": "LangSmith Observability",
+    "url": "/oss/python/langgraph/observability"
+   }
+  ]
+ },
+ {
+  "group": "Frontend",
+  "items": [
+   {
+    "title": "Overview",
+    "url": "/oss/python/langgraph/frontend/overview"
+   },
+   {
+    "title": "Graph execution",
+    "url": "/oss/python/langgraph/frontend/graph-execution"
+   },
+   {
+    "title": "Custom stream channels",
+    "url": "/oss/python/langgraph/frontend/custom-stream-channels"
+   }
+  ]
+ },
+ {
+  "group": "Advanced",
+  "items": [
+   {
+    "title": "Functional API",
+    "url": "/oss/python/langgraph/functional-api"
+   },
+   {
+    "title": "Runtime",
+    "url": "/oss/python/langgraph/pregel"
+   },
+   {
+    "title": "Studio",
+    "url": "https://docs.langchain.com/langsmith/studio"
+   }
+  ]
+ }
+]

@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>构建顺序、分支与循环 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a class="active" href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>构建顺序、分支与循环</span></div>
+<article><h1 id="构建顺序分支与循环">构建顺序、分支与循环</h1>
+<div class="callout callout-note"><div class="callout-body">使用 LangGraph 图 API 组合顺序步骤、并行分支、条件边和循环。</div></div>
+<p>用图 API 组合 <a href="#创建顺序步骤">sequences</a>、<a href="#创建分支">parallel branches</a>、<a href="#条件分支">conditional edges</a> 和 <a href="#创建并控制循环">loops</a>。map-reduce 扇出以及从节点返回边见 <a href="graph-api-send-command.html">Use Send and Command</a>；节点级重试、超时与缓存见 <a href="graph-api-nodes.html">配置节点</a>。</p>
+<h2 id="创建顺序步骤">创建顺序步骤</h2>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body"><strong>前置条件</strong><br>本指南假设你已熟悉 <a href="graph-api-state.html">定义与更新状态</a>。</div>
+</div>
+<p>本节展示如何构建顺序图。Python 中还有用于同一模式的 <code>add_sequence</code> 简写。</p>
+<div class="code-wrap"><div class="code-head"><span>mermaid</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-mermaid">%%{init:{&#x27;theme&#x27;:&#x27;base&#x27;,&#x27;themeVariables&#x27;:{&#x27;lineColor&#x27;:&#x27;#40668D&#x27;,&#x27;primaryColor&#x27;:&#x27;#E5F4FF&#x27;,&#x27;primaryTextColor&#x27;:&#x27;#030710&#x27;,&#x27;primaryBorderColor&#x27;:&#x27;#006DDD&#x27;}}}%%
+flowchart LR
+    startNode([START]) --&gt; s1[step_1]
+    s1 --&gt; s2[step_2]
+    s2 --&gt; s3[step_3]
+
+    classDef process fill:#E5F4FF,stroke:#006DDD,stroke-width:2px,color:#030710
+    classDef terminal fill:#F2FAFF,stroke:#40668D,stroke-width:2px,color:#030710
+    class s1,s2,s3 process
+    class startNode terminal</code></pre></div>
+<p>在 <a href="graph-api.html#stategraph">StateGraph</a> 上使用 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_node" target="_blank" rel="noopener noreferrer"><code>add_node</code></a> 与 <a href="https://reference.langchain.com/python/langgraph/pregel/_draw/add_edge" target="_blank" rel="noopener noreferrer"><code>add_edge</code></a> 添加一串节点：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import START, StateGraph
+
+builder = StateGraph(State)
+
+# Add nodes
+builder.add_node(step_1)
+builder.add_node(step_2)
+builder.add_node(step_3)
+
+# Add edges
+builder.add_edge(START, &quot;step_1&quot;)
+builder.add_edge(&quot;step_1&quot;, &quot;step_2&quot;)
+builder.add_edge(&quot;step_2&quot;, &quot;step_3&quot;)</code></pre></div>
+<p>或使用内置的 <code>.add_sequence</code> 简写：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">builder = StateGraph(State).add_sequence([step_1, step_2, step_3])
+builder.add_edge(START, &quot;step_1&quot;)</code></pre></div>
+<details class="accordion" open><summary>为什么要用 LangGraph 把应用步骤拆成序列？</summary>
+<div class="accordion-body">LangGraph 可以在图下方加入持久化层。状态在节点之间保存检查点，因此这些节点边界决定了：<br>* 状态更新如何被 <a href="persistence.html">checkpointed</a><br>* <a href="interrupts.html">human-in-the-loop</a> 工作流中如何从中止处恢复<br>* 如何用 <a href="use-time-travel.html">time travel</a> 回退并分叉执行<br>它们还决定步骤如何被 <a href="streaming.html">streamed</a>，以及应用在 <a href="studio.html">Studio</a> 中如何可视化与调试。</div>
+</details>
+<p>下面这个端到端示例构建三个顺序步骤：</p>
+<ol>
+<li>给状态中的某个键填入值</li>
+<li>更新同一个值</li>
+<li>填入另一个键的值</li>
+</ol>
+<p>先定义 <a href="graph-api.html#state">状态</a>。关于更新如何合并，见 <a href="graph-api-state.html#process-state-updates-with-reducers">Process state updates with reducers</a>。</p>
+<p>这个示例跟踪两个值：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing_extensions import TypedDict
+
+
+class State(TypedDict):
+    value_1: str
+    value_2: int</code></pre></div>
+<p><a href="graph-api.html#nodes">节点</a> 是读取图状态并返回更新的 Python 函数，第一个参数始终是状态：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">def step_1(state: State):
+    return {&quot;value_1&quot;: &quot;a&quot;}
+
+
+def step_2(state: State):
+    current_value_1 = state[&quot;value_1&quot;]
+    return {&quot;value_1&quot;: f&quot;{current_value_1} b&quot;}
+
+
+def step_3(state: State):
+    return {&quot;value_2&quot;: 10}</code></pre></div>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">每个节点更新只需命名它改动的键。<br>默认情况下这会<strong>覆盖</strong>这些键之前的值。若希望追加或组合，请使用 <a href="graph-api.html#reducers">reducers</a>，详见 <a href="graph-api-state.html#process-state-updates-with-reducers">Process state updates with reducers</a>。</div>
+</div>
+<p>接下来，在该状态上定义 <a href="graph-api.html#stategraph">StateGraph</a> 并连接节点。</p>
+<p>用 <a href="graph-api.html#nodes"><code>add_node</code></a> 和 <a href="graph-api.html#edges"><code>add_edge</code></a> 填充图并定义其控制流。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import START, StateGraph
+
+builder = StateGraph(State)
+
+# Add nodes
+builder.add_node(step_1)
+builder.add_node(step_2)
+builder.add_node(step_3)
+
+# Add edges
+builder.add_edge(START, &quot;step_1&quot;)
+builder.add_edge(&quot;step_1&quot;, &quot;step_2&quot;)
+builder.add_edge(&quot;step_2&quot;, &quot;step_3&quot;)</code></pre></div>
+<div class="callout callout-tip"><div class="callout-title">TIP</div>
+<div class="callout-body"><strong>指定自定义名称</strong><br>向 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_node" target="_blank" rel="noopener noreferrer"><code>add_node</code></a> 的第一个参数传入显式名称：</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">builder.add_node(&quot;my_node&quot;, step_1)</code></pre></div>
+</div>
+<p>注意：</p>
+<ul>
+<li><a href="https://reference.langchain.com/python/langgraph/pregel/_draw/add_edge" target="_blank" rel="noopener noreferrer"><code>add_edge</code></a> 接收节点名。对于裸函数，默认名称是 <code>node.__name__</code>。</li>
+<li>图需要入口点：添加一条从 <a href="graph-api.html#start-node">START node</a> 出发的边。</li>
+<li>没有更多节点可执行时，图停止。</li>
+</ul>
+<p>然后 <a href="graph-api.html#compiling-your-graph">compile</a> 图。编译会做基本结构检查，例如是否存在来自 <code>START</code> 的入口、边是否指向存在的节点；不会标记没有边到达的节点。如果应用需要持久化，请在此传入 <a href="persistence.html">检查点保存器</a>。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">graph = builder.compile()</code></pre></div>
+<p>调用图：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">graph.invoke({&quot;value_1&quot;: &quot;c&quot;})</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">{&#x27;value_1&#x27;: &#x27;a b&#x27;, &#x27;value_2&#x27;: 10}</code></pre></div>
+<p>注意：</p>
+<ul>
+<li>本次调用只传入了一个状态键的值，节点也可以写入输入中不存在的键。</li>
+<li>第一个节点覆盖传入的值。</li>
+<li>第二个节点更新该值。</li>
+<li>第三个节点填入另一个键。</li>
+</ul>
+<div class="callout callout-tip"><div class="callout-title">TIP</div>
+<div class="callout-body"><strong>内置简写</strong><br><code>langgraph&gt;=0.2.46</code> 提供内置简写 <code>add_sequence</code> 来添加节点序列。可用如下方式编译同一张图：</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">builder = StateGraph(State).add_sequence([step_1, step_2, step_3])  # [!code highlight]
+builder.add_edge(START, &quot;step_1&quot;)
+
+graph = builder.compile()
+
+graph.invoke({&quot;value_1&quot;: &quot;c&quot;})</code></pre></div>
+</div>
+<h2 id="创建分支">创建分支</h2>
+<p>并行执行节点可加快图的运行。LangGraph 用标准边与 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_conditional_edges" target="_blank" rel="noopener noreferrer">conditional_edges</a> 实现扇出和扇入。以下示例构建分支数据流；面向动态目标的 map-reduce 扇出见 <a href="graph-api-send-command.html">Use Send and Command</a>。</p>
+<h3 id="并行运行图节点">并行运行图节点</h3>
+<p>本例从 <code>Node A</code> 扇出到 <code>B</code> 和 <code>C</code>，再扇入到 <code>D</code>。状态为该键使用 <a href="graph-api.html#reducers">归约器</a>，让值累积而不被覆盖；对列表而言就是把新列表拼接到已有列表之后。详见 <a href="graph-api-state.html#process-state-updates-with-reducers">Process state updates with reducers</a>。</p>
+<div class="code-wrap"><div class="code-head"><span>mermaid</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-mermaid">%%{init:{&#x27;theme&#x27;:&#x27;base&#x27;,&#x27;themeVariables&#x27;:{&#x27;lineColor&#x27;:&#x27;#40668D&#x27;,&#x27;primaryColor&#x27;:&#x27;#E5F4FF&#x27;,&#x27;primaryTextColor&#x27;:&#x27;#030710&#x27;,&#x27;primaryBorderColor&#x27;:&#x27;#006DDD&#x27;}}}%%
+flowchart LR
+    startNode([START]) --&gt; a[a]
+    a --&gt; b[b]
+    a --&gt; c[c]
+    b --&gt; d[d]
+    c --&gt; d
+    d --&gt; endNode([END])
+
+    classDef process fill:#E5F4FF,stroke:#006DDD,stroke-width:2px,color:#030710
+    classDef terminal fill:#F2FAFF,stroke:#40668D,stroke-width:2px,color:#030710
+    class a,b,c,d process
+    class startNode,endNode terminal</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import operator
+from typing import Annotated
+
+from typing_extensions import TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+
+class State(TypedDict):
+    # The operator.add reducer fn makes this append-only
+    aggregate: Annotated[list, operator.add]
+
+
+def a(state: State):
+    print(f&#x27;Adding &quot;A&quot; to {state[&quot;aggregate&quot;]}&#x27;)
+    return {&quot;aggregate&quot;: [&quot;A&quot;]}
+
+
+def b(state: State):
+    print(f&#x27;Adding &quot;B&quot; to {state[&quot;aggregate&quot;]}&#x27;)
+    return {&quot;aggregate&quot;: [&quot;B&quot;]}
+
+
+def c(state: State):
+    print(f&#x27;Adding &quot;C&quot; to {state[&quot;aggregate&quot;]}&#x27;)
+    return {&quot;aggregate&quot;: [&quot;C&quot;]}
+
+
+def d(state: State):
+    print(f&#x27;Adding &quot;D&quot; to {state[&quot;aggregate&quot;]}&#x27;)
+    return {&quot;aggregate&quot;: [&quot;D&quot;]}
+
+
+builder = StateGraph(State)
+builder.add_node(a)
+builder.add_node(b)
+builder.add_node(c)
+builder.add_node(d)
+builder.add_edge(START, &quot;a&quot;)
+builder.add_edge(&quot;a&quot;, &quot;b&quot;)
+builder.add_edge(&quot;a&quot;, &quot;c&quot;)
+builder.add_edge(&quot;b&quot;, &quot;d&quot;)
+builder.add_edge(&quot;c&quot;, &quot;d&quot;)
+builder.add_edge(&quot;d&quot;, END)
+graph = builder.compile()</code></pre></div>
+<p>有了归约器，可以看到每个节点添加的值都被累积起来。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">graph.invoke({&quot;aggregate&quot;: []}, {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;foo&quot;}})</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">Adding &quot;A&quot; to []
+Adding &quot;B&quot; to [&#x27;A&#x27;]
+Adding &quot;C&quot; to [&#x27;A&#x27;]
+Adding &quot;D&quot; to [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;]</code></pre></div>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">上例中，节点 <code>"b"</code> 和 <code>"c"</code> 在同一个 <a href="graph-api.html#super-steps">superstep</a> 中并发执行。由于处于同一步，节点 <code>"d"</code> 会在 <code>"b"</code> 和 <code>"c"</code> 都完成后才执行。<br>重要的是，并行超步产生的更新顺序可能不一致。如果需要并行超步的更新具有一致、预先确定的顺序，应将输出连同用于排序的值一起写入状态中的独立字段。</div>
+</div>
+<details class="accordion" open><summary>异常处理</summary>
+<div class="accordion-body">LangGraph 以 <a href="graph-api.html#super-steps">supersteps</a> 方式运行节点。同一超步中的并行分支并发执行，但超步是<strong>事务性</strong>的：只要任意一个分支抛出异常，该超步的<strong>所有</strong>更新都不会应用到状态。<br>使用 <a href="persistence.html">检查点保存器</a> 时，已完成超步中成功节点的结果会被保存，恢复时不再重复。<br>对于不稳定工作（如不可靠的 API 调用），可选：<br>1. 在节点内部使用普通的 <code>try</code> / <code>except</code>（或等价写法）。<br>2. 在节点上配置<strong><a href="https://reference.langchain.com/python/langgraph/types/#langgraph.types.RetryPolicy" target="_blank" rel="noopener noreferrer"><code>RetryPolicy</code></a></strong>，让 LangGraph 重试指定异常。只有失败的分支会重试，成功的兄弟节点不会重跑。<br>两者结合可在保持并行执行的同时控制失败处理。完整指南见 <a href="fault-tolerance.html">容错</a>。</div>
+</details>
+<div class="callout callout-tip"><div class="callout-title">TIP</div>
+<div class="callout-body"><strong>设置最大并发数</strong><br>调用图时可将 <code>max_concurrency</code> 作为顶层配置键传入（不要放在 <code>configurable</code> 下）。见 <a href="https://reference.langchain.com/python/langchain-core/runnables/config/RunnableConfig" target="_blank" rel="noopener noreferrer">RunnableConfig</a>。</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">graph.invoke({&quot;value_1&quot;: &quot;c&quot;}, {&quot;max_concurrency&quot;: 10})</code></pre></div>
+</div>
+<h3 id="延迟节点执行">延迟节点执行</h3>
+<p>延迟执行会让某个节点等到所有其他待处理任务完成后才运行。当分支长短不一时这很重要，map-reduce 工作流中很常见。</p>
+<p>上面的并行示例每条路径只有一步。给 <code>"b"</code> 分支再加一个节点 <code>"b_2"</code>，使路径长度不等。节点 <code>d</code> 使用 <code>defer</code>，从而等待较长的分支：</p>
+<div class="code-wrap"><div class="code-head"><span>mermaid</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-mermaid">%%{init:{&#x27;theme&#x27;:&#x27;base&#x27;,&#x27;themeVariables&#x27;:{&#x27;lineColor&#x27;:&#x27;#40668D&#x27;,&#x27;primaryColor&#x27;:&#x27;#E5F4FF&#x27;,&#x27;primaryTextColor&#x27;:&#x27;#030710&#x27;,&#x27;primaryBorderColor&#x27;:&#x27;#006DDD&#x27;}}}%%
+flowchart LR
+    startNode([START]) --&gt; a[a]
+    a --&gt; b[b]
+    a --&gt; c[c]
+    b --&gt; b2[b_2]
+    b2 --&gt; d[d]
+    c --&gt; d
+    d --&gt; endNode([END])
+
+    classDef process fill:#E5F4FF,stroke:#006DDD,stroke-width:2px,color:#030710
+    classDef terminal fill:#F2FAFF,stroke:#40668D,stroke-width:2px,color:#030710
+    class a,b,b2,c,d process
+    class startNode,endNode terminal</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import operator
+from typing import Annotated
+
+from typing_extensions import TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+
+class State(TypedDict):
+    # The operator.add reducer fn makes this append-only
+    aggregate: Annotated[list, operator.add]
+
+
+def a(state: State):
+    print(f&#x27;Adding &quot;A&quot; to {state[&quot;aggregate&quot;]}&#x27;)
+    return {&quot;aggregate&quot;: [&quot;A&quot;]}
+
+
+def b(state: State):
+    print(f&#x27;Adding &quot;B&quot; to {state[&quot;aggregate&quot;]}&#x27;)
+    return {&quot;aggregate&quot;: [&quot;B&quot;]}
+
+
+def b_2(state: State):
+    print(f&#x27;Adding &quot;B_2&quot; to {state[&quot;aggregate&quot;]}&#x27;)
+    return {&quot;aggregate&quot;: [&quot;B_2&quot;]}
+
+
+def c(state: State):
+    print(f&#x27;Adding &quot;C&quot; to {state[&quot;aggregate&quot;]}&#x27;)
+    return {&quot;aggregate&quot;: [&quot;C&quot;]}
+
+
+def d(state: State):
+    print(f&#x27;Adding &quot;D&quot; to {state[&quot;aggregate&quot;]}&#x27;)
+    return {&quot;aggregate&quot;: [&quot;D&quot;]}
+
+
+builder = StateGraph(State)
+builder.add_node(a)
+builder.add_node(b)
+builder.add_node(b_2)
+builder.add_node(c)
+builder.add_node(d, defer=True)  # [!code highlight]
+builder.add_edge(START, &quot;a&quot;)
+builder.add_edge(&quot;a&quot;, &quot;b&quot;)
+builder.add_edge(&quot;a&quot;, &quot;c&quot;)
+builder.add_edge(&quot;b&quot;, &quot;b_2&quot;)
+builder.add_edge(&quot;b_2&quot;, &quot;d&quot;)
+builder.add_edge(&quot;c&quot;, &quot;d&quot;)
+builder.add_edge(&quot;d&quot;, END)
+graph = builder.compile()</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">graph.invoke({&quot;aggregate&quot;: []})</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">Adding &quot;A&quot; to []
+Adding &quot;B&quot; to [&#x27;A&#x27;]
+Adding &quot;C&quot; to [&#x27;A&#x27;]
+Adding &quot;B_2&quot; to [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;]
+Adding &quot;D&quot; to [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;, &#x27;B_2&#x27;]</code></pre></div>
+<p>节点 <code>"b"</code> 和 <code>"c"</code> 在同一超步并发运行。节点 <code>d</code> 上的 <code>defer=True</code> 使其在所有待处理任务完成后才执行，因此 <code>"d"</code> 会等待完整的 <code>"b"</code> 分支。</p>
+<p>当每条分支总是执行时，也可以用列表形式的边替代 <code>defer=True</code>。<code>add_edge</code> 也接受起始节点列表。注意这不是多个 <code>add_edge</code> 调用的简写，两者行为不同：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">builder.add_edge([&quot;b_2&quot;, &quot;c&quot;], &quot;d&quot;)  # d runs once, after both b_2 and c complete</code></pre></div>
+<ul>
+<li><strong>起始节点列表</strong>：在所有列出的节点都完成后，<code>d</code> 运行<strong>一次</strong>。如果其中一个从未运行（例如条件边未选中其分支），<code>d</code> 就不会运行，也不会报错。已完成分支的状态更新仍保留在图状态中，但 <code>d</code> 不会消费它们。</li>
+<li><strong>多条独立边</strong>：每当有任一入边分支完成的超步，<code>d</code> 就运行一次。分支等长时只运行一次；分支不等长时 <code>d</code> 会运行多次。</li>
+<li><strong>带 <code>defer=True</code> 的多条独立边</strong>（上例模式）：无论扇出选中了全部还是部分分支，<code>d</code> 都在所有被选中的分支完成后运行<strong>一次</strong>。</li>
+</ul>
+<p><code>defer=True</code> 会把节点推迟到整张图中没有任何待处理任务时，而不仅是它的上游分支。发给该节点的 <a href="graph-api-send-command.html"><code>Send</code></a> 仍会单独调用它。</p>
+<h3 id="条件分支">条件分支</h3>
+<p>运行时根据状态路由到不同节点。节点 <code>a</code> 更新状态，随后条件边选择 <code>b</code> 或 <code>c</code>：</p>
+<div class="code-wrap"><div class="code-head"><span>mermaid</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-mermaid">%%{init:{&#x27;theme&#x27;:&#x27;base&#x27;,&#x27;themeVariables&#x27;:{&#x27;lineColor&#x27;:&#x27;#40668D&#x27;,&#x27;primaryColor&#x27;:&#x27;#E5F4FF&#x27;,&#x27;primaryTextColor&#x27;:&#x27;#030710&#x27;,&#x27;primaryBorderColor&#x27;:&#x27;#006DDD&#x27;}}}%%
+flowchart LR
+    startNode([START]) --&gt; a[a]
+    a -.-&gt; b[b]
+    a -.-&gt; c[c]
+    b --&gt; endNode([END])
+    c --&gt; endNode
+
+    classDef process fill:#E5F4FF,stroke:#006DDD,stroke-width:2px,color:#030710
+    classDef terminal fill:#F2FAFF,stroke:#40668D,stroke-width:2px,color:#030710
+    class a,b,c process
+    class startNode,endNode terminal</code></pre></div>
+<p>虚线边是条件路由。</p>
+<p>如果扇出目标需要在运行时根据状态变化，可用 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_conditional_edges" target="_blank" rel="noopener noreferrer"><code>add_conditional_edges</code></a> 结合图状态选择一条或多条路径。见下例，节点 <code>a</code> 生成的状态更新决定下一个节点。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import operator
+from typing import Annotated, Literal, Sequence
+
+from typing_extensions import TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+
+class State(TypedDict):
+    aggregate: Annotated[list, operator.add]
+    # Branching key set by node a
+    which: str
+
+
+def a(state: State):
+    print(f&#x27;Adding &quot;A&quot; to {state[&quot;aggregate&quot;]}&#x27;)
+    return {&quot;aggregate&quot;: [&quot;A&quot;], &quot;which&quot;: &quot;c&quot;}  # [!code highlight]
+
+
+def b(state: State):
+    print(f&#x27;Adding &quot;B&quot; to {state[&quot;aggregate&quot;]}&#x27;)
+    return {&quot;aggregate&quot;: [&quot;B&quot;]}
+
+
+def c(state: State):
+    print(f&#x27;Adding &quot;C&quot; to {state[&quot;aggregate&quot;]}&#x27;)
+    return {&quot;aggregate&quot;: [&quot;C&quot;]}
+
+
+builder = StateGraph(State)
+builder.add_node(a)
+builder.add_node(b)
+builder.add_node(c)
+builder.add_edge(START, &quot;a&quot;)
+builder.add_edge(&quot;b&quot;, END)
+builder.add_edge(&quot;c&quot;, END)
+
+
+def conditional_edge(state: State) -&gt; Literal[&quot;b&quot;, &quot;c&quot;]:
+    # Fill in arbitrary logic here that uses the state
+    # to determine the next node
+    return state[&quot;which&quot;]
+
+
+builder.add_conditional_edges(&quot;a&quot;, conditional_edge)  # [!code highlight]
+
+graph = builder.compile()</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">result = graph.invoke({&quot;aggregate&quot;: []})
+print(result)</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">Adding &quot;A&quot; to []
+Adding &quot;C&quot; to [&#x27;A&#x27;]
+{&#x27;aggregate&#x27;: [&#x27;A&#x27;, &#x27;C&#x27;], &#x27;which&#x27;: &#x27;c&#x27;}</code></pre></div>
+<div class="callout callout-tip"><div class="callout-title">TIP</div>
+<div class="callout-body">条件边可以路由到多个目标节点，例如：</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">def route_bc_or_cd(state: State) -&gt; Sequence[str]:
+if state[&quot;which&quot;] == &quot;cd&quot;:
+return [&quot;c&quot;, &quot;d&quot;]
+return [&quot;b&quot;, &quot;c&quot;]</code></pre></div>
+</div>
+<h2 id="创建并控制循环">创建并控制循环</h2>
+<p>循环必须有停止方式。常见做法是 <a href="graph-api.html#conditional-edges">conditional edge</a> 在满足终止条件时路由到 <a href="graph-api.html#end-node">END</a>。</p>
+<p>也可以在调用或流式运行时设置递归限制，即 LangGraph 报错前允许的 <a href="graph-api.html#super-steps">super-steps</a> 数量。详见 <a href="graph-api.html#recursion-limit">recursion limit concept</a>。</p>
+<p>以下示例使用一个简单的循环图。节点 <code>a</code> 要么继续到 <code>b</code>（它会回到 <code>a</code>），要么退出：</p>
+<div class="code-wrap"><div class="code-head"><span>mermaid</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-mermaid">%%{init:{&#x27;theme&#x27;:&#x27;base&#x27;,&#x27;themeVariables&#x27;:{&#x27;lineColor&#x27;:&#x27;#40668D&#x27;,&#x27;primaryColor&#x27;:&#x27;#E5F4FF&#x27;,&#x27;primaryTextColor&#x27;:&#x27;#030710&#x27;,&#x27;primaryBorderColor&#x27;:&#x27;#006DDD&#x27;}}}%%
+flowchart LR
+    startNode([START]) --&gt; a[a]
+    a -.-&gt; b[b]
+    a -.-&gt; endNode([END])
+    b --&gt; a
+
+    classDef process fill:#E5F4FF,stroke:#006DDD,stroke-width:2px,color:#030710
+    classDef terminal fill:#F2FAFF,stroke:#40668D,stroke-width:2px,color:#030710
+    class a,b process
+    class startNode,endNode terminal</code></pre></div>
+<p>虚线边是条件路由。</p>
+<div class="callout callout-tip"><div class="callout-title">TIP</div>
+<div class="callout-body">要在达到限制后捕获 <code>GraphRecursionError</code>，见 <a href="#施加递归限制">Impose a recursion limit</a>；要在达到限制前路由到完成路径，见 <a href="#用-remainingsteps-处理递归">Handle recursion with RemainingSteps</a>。</div>
+</div>
+<p>添加编码了终止条件的条件边：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">builder = StateGraph(State)
+builder.add_node(a)
+builder.add_node(b)
+
+
+def route(state: State) -&gt; Literal[&quot;b&quot;, END]:
+    if termination_condition(state):
+        return END
+    else:
+        return &quot;b&quot;
+
+
+builder.add_edge(START, &quot;a&quot;)
+builder.add_conditional_edges(&quot;a&quot;, route)
+builder.add_edge(&quot;b&quot;, &quot;a&quot;)
+graph = builder.compile()</code></pre></div>
+<p>要控制递归限制，在配置中指定 <code>"recursion_limit"</code>。这会抛出 <code>GraphRecursionError</code>，可捕获并处理：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.errors import GraphRecursionError
+
+try:
+    graph.invoke(inputs, {&quot;recursion_limit&quot;: 3})
+except GraphRecursionError:
+    print(&quot;Recursion Error&quot;)</code></pre></div>
+<p>定义一个带简单循环的图，用条件边实现终止条件。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import operator
+from typing import Annotated, Literal
+
+from typing_extensions import TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+
+class State(TypedDict):
+    # The operator.add reducer fn makes this append-only
+    aggregate: Annotated[list, operator.add]
+
+
+def a(state: State):
+    print(f&#x27;Node A sees {state[&quot;aggregate&quot;]}&#x27;)
+    return {&quot;aggregate&quot;: [&quot;A&quot;]}
+
+
+def b(state: State):
+    print(f&#x27;Node B sees {state[&quot;aggregate&quot;]}&#x27;)
+    return {&quot;aggregate&quot;: [&quot;B&quot;]}
+
+
+# Define nodes
+builder = StateGraph(State)
+builder.add_node(a)
+builder.add_node(b)
+
+
+# Define edges
+def route(state: State) -&gt; Literal[&quot;b&quot;, END]:
+    if len(state[&quot;aggregate&quot;]) &lt; 7:
+        return &quot;b&quot;
+    else:
+        return END
+
+
+builder.add_edge(START, &quot;a&quot;)
+builder.add_conditional_edges(&quot;a&quot;, route)
+builder.add_edge(&quot;b&quot;, &quot;a&quot;)
+graph = builder.compile()</code></pre></div>
+<p>这种架构类似于 <a href="workflows-agents.html">ReAct agent</a>：节点 <code>"a"</code> 是调用工具的模型，节点 <code>"b"</code> 代表工具。</p>
+<p>当 <code>"aggregate"</code> 列表长度超过阈值时，<code>route</code> 条件边结束运行。</p>
+<p>调用图时，它在节点 <code>"a"</code> 和 <code>"b"</code> 之间交替执行，直到满足该条件。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">graph.invoke({&quot;aggregate&quot;: []})</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">Node A sees []
+Node B sees [&#x27;A&#x27;]
+Node A sees [&#x27;A&#x27;, &#x27;B&#x27;]
+Node B sees [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;A&#x27;]
+Node A sees [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;A&#x27;, &#x27;B&#x27;]
+Node B sees [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;A&#x27;, &#x27;B&#x27;, &#x27;A&#x27;]
+Node A sees [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;A&#x27;, &#x27;B&#x27;, &#x27;A&#x27;, &#x27;B&#x27;]</code></pre></div>
+<h3 id="施加递归限制">施加递归限制</h3>
+<p>当无法保证终止条件时，设置图的 <a href="graph-api.html#recursion-limit">recursion limit</a>。达到该数量的 <a href="graph-api.html#super-steps">supersteps</a> 后，LangGraph 抛出 <code>GraphRecursionError</code>。捕获并处理该异常：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.errors import GraphRecursionError
+
+try:
+    graph.invoke({&quot;aggregate&quot;: []}, {&quot;recursion_limit&quot;: 4})
+except GraphRecursionError:
+    print(&quot;Recursion Error&quot;)</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">Node A sees []
+Node B sees [&#x27;A&#x27;]
+Node A sees [&#x27;A&#x27;, &#x27;B&#x27;]
+Node B sees [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;A&#x27;]
+Node A sees [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;A&#x27;, &#x27;B&#x27;]
+Recursion Error</code></pre></div>
+<details class="accordion" open><summary>扩展示例：带分支的循环</summary>
+<div class="accordion-body">更复杂的循环把某一步扇出到两个节点：</div>
+<div class="code-wrap"><div class="code-head"><span>mermaid</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-mermaid">%%{init:{&#x27;theme&#x27;:&#x27;base&#x27;,&#x27;themeVariables&#x27;:{&#x27;lineColor&#x27;:&#x27;#40668D&#x27;,&#x27;primaryColor&#x27;:&#x27;#E5F4FF&#x27;,&#x27;primaryTextColor&#x27;:&#x27;#030710&#x27;,&#x27;primaryBorderColor&#x27;:&#x27;#006DDD&#x27;}}}%%
+flowchart LR
+startNode([START]) --&gt; a[a]
+a -.-&gt; b[b]
+a -.-&gt; endNode([END])
+b --&gt; c[c]
+b --&gt; d[d]
+c --&gt; a
+d --&gt; a
+
+classDef process fill:#E5F4FF,stroke:#006DDD,stroke-width:2px,color:#030710
+classDef terminal fill:#F2FAFF,stroke:#40668D,stroke-width:2px,color:#030710
+class a,b,c,d process
+class startNode,endNode terminal</code></pre></div>
+<div class="accordion-body">虚线边是从 <code>a</code> 出发的条件路由。</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import operator
+from typing import Annotated, Literal
+
+from typing_extensions import TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+
+class State(TypedDict):
+aggregate: Annotated[list, operator.add]
+
+
+def a(state: State):
+print(f&#x27;Node A sees {state[&quot;aggregate&quot;]}&#x27;)
+return {&quot;aggregate&quot;: [&quot;A&quot;]}
+
+
+def b(state: State):
+print(f&#x27;Node B sees {state[&quot;aggregate&quot;]}&#x27;)
+return {&quot;aggregate&quot;: [&quot;B&quot;]}
+
+
+def c(state: State):
+print(f&#x27;Node C sees {state[&quot;aggregate&quot;]}&#x27;)
+return {&quot;aggregate&quot;: [&quot;C&quot;]}
+
+
+def d(state: State):
+print(f&#x27;Node D sees {state[&quot;aggregate&quot;]}&#x27;)
+return {&quot;aggregate&quot;: [&quot;D&quot;]}
+
+
+builder = StateGraph(State)
+builder.add_node(a)
+builder.add_node(b)
+builder.add_node(c)
+builder.add_node(d)
+
+
+def route(state: State) -&gt; Literal[&quot;b&quot;, END]:
+if len(state[&quot;aggregate&quot;]) &lt; 7:
+return &quot;b&quot;
+else:
+return END
+
+
+builder.add_edge(START, &quot;a&quot;)
+builder.add_conditional_edges(&quot;a&quot;, route)
+builder.add_edge(&quot;b&quot;, &quot;c&quot;)
+builder.add_edge(&quot;b&quot;, &quot;d&quot;)
+builder.add_edge([&quot;c&quot;, &quot;d&quot;], &quot;a&quot;)
+graph = builder.compile()</code></pre></div>
+<div class="accordion-body">这张图是 <a href="graph-api.html#super-steps">supersteps</a> 循环：节点 A → B → C 与 D 并发 → 回到 A。列表形式的边会等待 <code>"c"</code> 和 <code>"d"</code> 都完成后再回到 <code>"a"</code>。列表形式边与多条独立边进入同一节点的区别见 <a href="#延迟节点执行">Defer node execution</a>。<br>不设递归限制调用时，在终止条件前会完整跑完两圈：</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">result = graph.invoke({&quot;aggregate&quot;: []})</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">Node A sees []
+Node B sees [&#x27;A&#x27;]
+Node D sees [&#x27;A&#x27;, &#x27;B&#x27;]
+Node C sees [&#x27;A&#x27;, &#x27;B&#x27;]
+Node A sees [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;, &#x27;D&#x27;]
+Node B sees [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;, &#x27;D&#x27;, &#x27;A&#x27;]
+Node D sees [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;, &#x27;D&#x27;, &#x27;A&#x27;, &#x27;B&#x27;]
+Node C sees [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;, &#x27;D&#x27;, &#x27;A&#x27;, &#x27;B&#x27;]
+Node A sees [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;, &#x27;D&#x27;, &#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;, &#x27;D&#x27;]</code></pre></div>
+<div class="accordion-body">递归限制设为 4 时只完成一圈，因为每圈是 4 个超步：</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.errors import GraphRecursionError
+
+try:
+result = graph.invoke({&quot;aggregate&quot;: []}, {&quot;recursion_limit&quot;: 4})
+except GraphRecursionError:
+print(&quot;Recursion Error&quot;)</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">Node A sees []
+Node B sees [&#x27;A&#x27;]
+Node C sees [&#x27;A&#x27;, &#x27;B&#x27;]
+Node D sees [&#x27;A&#x27;, &#x27;B&#x27;]
+Node A sees [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;, &#x27;D&#x27;]
+Recursion Error</code></pre></div>
+</details>
+<h3 id="访问并处理递归计数器">访问并处理递归计数器</h3>
+<p>节点可以从运行元数据中读取当前步数，以便在达到限制前做出响应。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain_core.runnables import RunnableConfig
+
+
+def my_node(state: dict, config: RunnableConfig) -&gt; dict:
+    current_step = config[&quot;metadata&quot;][&quot;langgraph_step&quot;]
+    print(f&quot;Currently on step: {current_step}&quot;)
+    return state</code></pre></div>
+<h4 id="用-remainingsteps-处理递归">用 RemainingSteps 处理递归</h4>
+<p><code>RemainingSteps</code> 是 Python 专用的托管值，表示距离递归限制还剩多少步。可用它在 LangGraph 抛出 <code>GraphRecursionError</code> 之前路由到完成路径：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import operator
+from typing import Annotated, Literal
+
+from typing_extensions import TypedDict
+
+from langgraph.graph import END, START, StateGraph
+from langgraph.managed.is_last_step import RemainingSteps
+
+
+class State(TypedDict):
+    messages: Annotated[list, operator.add]
+    remaining_steps: RemainingSteps
+
+
+def reasoning_node(state: State) -&gt; dict:
+    remaining = state[&quot;remaining_steps&quot;]
+    if remaining &lt;= 2:
+        return {&quot;messages&quot;: [&quot;Approaching limit, wrapping up...&quot;]}
+    return {&quot;messages&quot;: [&quot;thinking...&quot;]}
+
+
+def route_decision(state: State) -&gt; Literal[&quot;reasoning_node&quot;, &quot;fallback_node&quot;]:
+    if state[&quot;remaining_steps&quot;] &lt;= 2:
+        return &quot;fallback_node&quot;
+    return &quot;reasoning_node&quot;
+
+
+def fallback_node(state: State) -&gt; dict:
+    return {&quot;messages&quot;: [&quot;Reached complexity limit, providing best effort answer&quot;]}
+
+
+builder = StateGraph(State)
+builder.add_node(&quot;reasoning_node&quot;, reasoning_node)
+builder.add_node(&quot;fallback_node&quot;, fallback_node)
+builder.add_edge(START, &quot;reasoning_node&quot;)
+builder.add_conditional_edges(&quot;reasoning_node&quot;, route_decision)
+builder.add_edge(&quot;fallback_node&quot;, END)
+graph = builder.compile()
+
+result = graph.invoke({&quot;messages&quot;: []}, {&quot;recursion_limit&quot;: 10})</code></pre></div>
+<p>在图中用 <code>RemainingSteps</code> 处理限制，或在图外用 <code>GraphRecursionError</code> 捕获：</p>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>检测时机</th><th>处理方式</th><th>控制流</th></tr></thead><tbody>
+<tr><td>主动式（<code>RemainingSteps</code>）</td><td>达到限制之前</td><td>图内通过条件路由处理</td><td>图继续走向完成路径</td></tr>
+<tr><td>被动式（<code>GraphRecursionError</code>）</td><td>达到限制之后</td><td>图外在 <code>try</code> / <code>except</code> 中捕获</td><td>图执行停止</td></tr>
+</tbody></table></div>
+<p>相关元数据键包括 <code>langgraph_node</code>、<code>langgraph_triggers</code>、<code>langgraph_path</code> 和 <code>langgraph_checkpoint_ns</code>。</p>
+<h2 id="异步">异步</h2>
+<p>当 <a href="https://en.wikipedia.org/wiki/I/O_bound" target="_blank" rel="noopener noreferrer">IO-bound</a> 工作可以并发运行时，异步会很有帮助。把同步图转换为异步图：</p>
+<ol>
+<li>用 <code>async def</code> 而非 <code>def</code> 定义节点。</li>
+<li>在节点内部用 <code>await</code> 发起异步调用。</li>
+<li>用 <code>.ainvoke</code> 或 <code>.astream</code> 调用。</li>
+</ol>
+<p>许多 LangChain 对象实现了 <a href="https://reference.langchain.com/python/langchain-core/runnables/base/Runnable" target="_blank" rel="noopener noreferrer">Runnable</a> 协议，提供同步方法的异步版本。异步流式示例见 <a href="streaming.html">streaming guide</a>。</p>
+<h2 id="另见">另见</h2>
+<ul>
+<li><a href="graph-api.html">Graph API overview</a></li>
+<li><a href="graph-api-send-command.html">Use Send and Command</a></li>
+<li><a href="graph-api-nodes.html">配置节点</a></li>
+<li><a href="graph-api-visualize.html">图可视化</a></li>
+<li><a href="streaming.html">流式输出</a></li>
+</ul></article>
+<div class="pager"><a class="pager-link" href="graph-api-state.html"><span>← 上一篇</span><strong>Define and update state</strong></a><a class="pager-link next" href="graph-api-send-command.html"><span>下一篇 →</span><strong>Send and Command</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#创建顺序步骤">创建顺序步骤</a></li><li class="toc-l2"><a href="#创建分支">创建分支</a></li><li class="toc-l3"><a href="#并行运行图节点">并行运行图节点</a></li><li class="toc-l3"><a href="#延迟节点执行">延迟节点执行</a></li><li class="toc-l3"><a href="#条件分支">条件分支</a></li><li class="toc-l2"><a href="#创建并控制循环">创建并控制循环</a></li><li class="toc-l3"><a href="#施加递归限制">施加递归限制</a></li><li class="toc-l3"><a href="#访问并处理递归计数器">访问并处理递归计数器</a></li><li class="toc-l2"><a href="#异步">异步</a></li><li class="toc-l2"><a href="#另见">另见</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

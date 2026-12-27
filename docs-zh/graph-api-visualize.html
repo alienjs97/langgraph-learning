@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>可视化你的图 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a class="active" href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>可视化你的图</span></div>
+<article><h1 id="可视化你的图">可视化你的图</h1>
+<div class="callout callout-note"><div class="callout-body">将 LangGraph 图渲染为 Mermaid 图或 PNG 图片，便于调试与编写文档。</div></div>
+<p>将编译后的图渲染为 Mermaid 文本或 PNG 图片，可检查拓扑结构并调试路由。如需交互式界面，可结合 <a href="studio.html">LangSmith Studio</a> 与 <a href="local-server.html">local server</a> 使用。</p>
+<p>任何暴露 <code>get_graph()</code> 的编译图都可以可视化，包括 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph" target="_blank" rel="noopener noreferrer"><code>StateGraph</code></a>。详见 <a href="https://reference.langchain.com/python/langgraph/graphs/" target="_blank" rel="noopener noreferrer">Graph</a> 参考文档。</p>
+<p>下面的示例在两种语言中使用同一张小图：两个节点、一条来自 <code>node1</code> 的条件边，以及一条从 <code>node2</code> 返回形成的循环。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import Literal
+
+from typing_extensions import TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+
+class State(TypedDict):
+    value: int
+
+
+def node1(state: State):
+    return {&quot;value&quot;: state[&quot;value&quot;] + 1}
+
+
+def node2(state: State):
+    return {&quot;value&quot;: state[&quot;value&quot;] * 2}
+
+
+def router(state: State) -&gt; Literal[&quot;node2&quot;, &quot;__end__&quot;]:
+    if state[&quot;value&quot;] &lt; 10:
+        return &quot;node2&quot;
+    return END
+
+
+app = (
+    StateGraph(State)
+    .add_node(&quot;node1&quot;, node1)
+    .add_node(&quot;node2&quot;, node2)
+    .add_edge(START, &quot;node1&quot;)
+    .add_conditional_edges(&quot;node1&quot;, router)
+    .add_edge(&quot;node2&quot;, &quot;node1&quot;)
+    .compile()
+)</code></pre></div>
+<h2 id="mermaid">Mermaid</h2>
+<p>在可绘制的图上调用 <code>draw_mermaid()</code> 获取 Mermaid 语法。将字符串粘贴到任意 Mermaid 渲染器中，或保存在文档和 PR 中。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">print(app.get_graph().draw_mermaid())</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([&lt;p&gt;__start__&lt;/p&gt;]):::first
+	node1(node1)
+	node2(node2)
+	__end__([&lt;p&gt;__end__&lt;/p&gt;]):::last
+	__start__ --&gt; node1;
+	node1 -.-&gt; __end__;
+	node1 -.-&gt; node2;
+	node2 --&gt; node1;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc</code></pre></div>
+<h2 id="png">PNG</h2>
+<p>可以用以下三种方式之一将同一张图渲染为 <code>.png</code>：</p>
+<ul>
+<li>Mermaid.ink API（默认，无需额外安装包）</li>
+<li>Mermaid + Pyppeteer（<code>pip install pyppeteer</code>）</li>
+<li>Graphviz（<code>pip install pygraphviz</code>，另需系统 <a href="https://graphviz.org/download/" target="_blank" rel="noopener noreferrer">Graphviz</a> 可执行文件）</li>
+</ul>
+<p><strong>使用 Mermaid.ink</strong></p>
+<p>默认情况下，<code>draw_mermaid_png()</code> 使用 Mermaid.ink API 生成图。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from IPython.display import Image, display
+
+display(Image(app.get_graph().draw_mermaid_png()))</code></pre></div>
+<p><img src="https://mintcdn.com/langchain-5e9cc07a/AYevcpCoSD_dyIjm/oss/images/graph_api_image_10.png?fit=max&amp;amp;auto=format&amp;amp;n=AYevcpCoSD_dyIjm&amp;amp;q=85&amp;amp;s=c980c58f22863551d738293283e64e65" alt="Simple graph visualization" loading="lazy"></p>
+<p><strong>使用 Mermaid + Pyppeteer</strong></p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import nest_asyncio
+from IPython.display import Image, display
+from langchain_core.runnables.graph import CurveStyle, MermaidDrawMethod, NodeStyles
+
+nest_asyncio.apply()  # Required for Jupyter Notebook to run async functions
+
+display(
+    Image(
+        app.get_graph().draw_mermaid_png(
+            curve_style=CurveStyle.LINEAR,
+            node_colors=NodeStyles(first=&quot;fill:#ffdfba&quot;, last=&quot;fill:#baffc9&quot;, default=&quot;fill:#fad7de&quot;),
+            wrap_label_n_words=9,
+            output_file_path=None,
+            draw_method=MermaidDrawMethod.PYPPETEER,
+            background_color=&quot;white&quot;,
+            padding=10,
+        )
+    )
+)</code></pre></div>
+<p><strong>使用 Graphviz</strong></p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from IPython.display import Image, display
+
+try:
+    display(Image(app.get_graph().draw_png()))
+except ImportError:
+    print(
+        &quot;Install pygraphviz to draw graphs with Graphviz: `pip install pygraphviz`. &quot;
+        &quot;You also need the Graphviz system binary: https://graphviz.org/download/&quot;
+    )</code></pre></div>
+<h2 id="另见">另见</h2>
+<ul>
+<li><a href="graph-api.html">Graph API overview</a></li>
+<li><a href="use-graph-api.html">Use the Graph API</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="local-server.html">Run a local server</a></li>
+</ul></article>
+<div class="pager"><a class="pager-link" href="graph-api-nodes.html"><span>← 上一篇</span><strong>Configure nodes</strong></a><a class="pager-link next" href="local-server.html"><span>下一篇 →</span><strong>Local server</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#mermaid">Mermaid</a></li><li class="toc-l2"><a href="#png">PNG</a></li><li class="toc-l2"><a href="#另见">另见</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

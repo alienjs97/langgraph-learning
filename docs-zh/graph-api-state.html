@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>定义与更新状态 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a class="active" href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>定义与更新状态</span></div>
+<article><h1 id="定义与更新状态">定义与更新状态</h1>
+<div class="callout callout-note"><div class="callout-body">在 LangGraph 图 API 中定义图状态模式、归约器、消息与私有状态。</div></div>
+<p><a href="graph-api.html#state">状态</a> 是节点读写的共享模式，<a href="graph-api.html#reducers">归约器</a> 控制每次更新如何合并到当前值。本页涵盖：</p>
+<ol>
+<li>如何用状态定义图的 <a href="graph-api.html#schema">schema</a></li>
+<li>如何用归约器控制状态更新的处理方式</li>
+</ol>
+<h2 id="定义状态">定义状态</h2>
+<p>LangGraph 中的 <a href="graph-api.html#state">状态</a> 可以是 <code>TypedDict</code>、<code>Pydantic</code> 模型或 dataclass。下面的示例使用 <code>TypedDict</code>，大多数图应优先采用这种形式；若需要对输入做运行时校验，见 <a href="#用-pydantic-模型作为图状态">Use Pydantic models for graph state</a>。</p>
+<p>默认情况下，图对输入和输出使用同一模式，且由状态决定该模式。需要不同的输入/输出模式见 <a href="#定义输入与输出模式">Define input and output schemas</a>。</p>
+<p>先从一个 <a href="graph-api.html#working-with-messages-in-graph-state">messages</a> 字段开始，这种结构适合许多 LLM 应用。详见 <a href="graph-api.html#working-with-messages-in-graph-state">Working with messages in graph state</a>。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain.messages import AnyMessage
+from typing_extensions import TypedDict
+
+
+class State(TypedDict):
+    messages: list[AnyMessage]
+    extra_field: int</code></pre></div>
+<p>这个状态跟踪一个 <a href="https://docs.langchain.com/oss/python/langchain/messages.md" target="_blank" rel="noopener noreferrer">message</a> 对象列表和一个额外的整数字段。目前没有归约器，因此更新 <code>messages</code> 的节点必须返回完整列表。</p>
+<p>配合检查点保存器时，状态字段默认在同一线程的多次运行之间持久保留。若需要不同的生命周期，可使用 <code>langgraph.channels</code> 中的通道类型进行标注：</p>
+<ul>
+<li><code>Annotated[str, UntrackedValue]</code>：在当前运行的各步骤之间保留值，但绝不写入检查点。从检查点恢复时需要重新创建它。</li>
+<li><code>Annotated[str, EphemeralValue]</code>：仅保留到下一步；若该步骤未写入该字段，则将其清空。无论是否使用检查点保存器都会清空；值存在期间检查点仍可保存并恢复它。</li>
+</ul>
+<h2 id="更新状态">更新状态</h2>
+<p>构建一张只有一个 <a href="graph-api.html#nodes">node</a> 的图。节点是读取图状态并返回更新的 Python 函数，第一个参数始终是状态：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain.messages import AIMessage
+
+
+def node(state: State):
+    messages = state[&quot;messages&quot;]
+    new_message = AIMessage(&quot;Hello!&quot;)
+    return {&quot;messages&quot;: messages + [new_message], &quot;extra_field&quot;: 10}</code></pre></div>
+<p>该节点通过在返回值中拼接来追加一条消息（尚未使用归约器），并设置 <code>extra_field</code>。</p>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div>
+<div class="callout-body">节点应直接返回对状态的更新，而不是原地修改状态。</div>
+</div>
+<p>用这个节点定义一张简单的图。使用 <a href="graph-api.html#stategraph"><code>StateGraph</code></a> 创建处理该状态的图，再用 <a href="graph-api.html#nodes"><code>add_node</code></a> 填充节点：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import StateGraph
+
+builder = StateGraph(State)
+builder.add_node(node)
+builder.set_entry_point(&quot;node&quot;)
+graph = builder.compile()</code></pre></div>
+<p>LangGraph 提供内置的可视化工具，详见 <a href="graph-api-visualize.html">图可视化</a>。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from IPython.display import Image, display
+
+display(Image(graph.get_graph().draw_mermaid_png()))</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>mermaid</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-mermaid">%%{init:{&#x27;theme&#x27;:&#x27;base&#x27;,&#x27;themeVariables&#x27;:{&#x27;lineColor&#x27;:&#x27;#40668D&#x27;,&#x27;primaryColor&#x27;:&#x27;#E5F4FF&#x27;,&#x27;primaryTextColor&#x27;:&#x27;#030710&#x27;,&#x27;primaryBorderColor&#x27;:&#x27;#006DDD&#x27;}}}%%
+flowchart LR
+    startNode([START]) --&gt; n[node]
+
+    classDef process fill:#E5F4FF,stroke:#006DDD,stroke-width:2px,color:#030710
+    classDef terminal fill:#F2FAFF,stroke:#40668D,stroke-width:2px,color:#030710
+    class n process
+    class startNode terminal</code></pre></div>
+<p>这张图只执行一个节点，调用它：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain.messages import HumanMessage
+
+result = graph.invoke({&quot;messages&quot;: [HumanMessage(&quot;Hi&quot;)]})
+result</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">{&#x27;messages&#x27;: [HumanMessage(content=&#x27;Hi&#x27;), AIMessage(content=&#x27;Hello!&#x27;)], &#x27;extra_field&#x27;: 10}</code></pre></div>
+<p>注意：</p>
+<ul>
+<li>调用是从只更新状态中的一个键开始的。</li>
+<li>调用结果包含完整状态。</li>
+</ul>
+<p>用 pretty-print 查看 <a href="https://docs.langchain.com/oss/python/langchain/messages.md" target="_blank" rel="noopener noreferrer">message</a> 的内容：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">for message in result[&quot;messages&quot;]:
+    message.pretty_print()</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">================================ Human Message ================================
+
+Hi
+================================== Ai Message ==================================
+
+Hello!</code></pre></div>
+<h2 id="用归约器处理状态更新">用归约器处理状态更新</h2>
+<p>状态中的每个键都可以有各自的 <a href="graph-api.html#reducers">归约器</a> 函数，控制如何应用节点发来的更新。未指定归约器时，对该键的更新会替换原值。</p>
+<p>对于 <code>TypedDict</code> 状态模式，可通过给字段标注归约器函数来定义归约器。</p>
+<p>在前面的示例中，节点通过返回完整拼接后的列表来更新 <code>"messages"</code>。加上归约器后，更新会自动追加：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing_extensions import Annotated
+
+
+def add(left, right):
+    &quot;&quot;&quot;Can also import `add` from the `operator` built-in.&quot;&quot;&quot;
+    return left + right
+
+
+class State(TypedDict):
+    messages: Annotated[list[AnyMessage], add]  # [!code highlight]
+    extra_field: int</code></pre></div>
+<p>这样节点只需返回新消息：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">def node(state: State):
+    new_message = AIMessage(&quot;Hello!&quot;)
+    return {&quot;messages&quot;: [new_message], &quot;extra_field&quot;: 10}  # [!code highlight]</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import START
+
+graph = StateGraph(State).add_node(node).add_edge(START, &quot;node&quot;).compile()
+
+result = graph.invoke({&quot;messages&quot;: [HumanMessage(&quot;Hi&quot;)]})
+
+for message in result[&quot;messages&quot;]:
+    message.pretty_print()</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">================================ Human Message ================================
+
+Hi
+================================== Ai Message ==================================
+
+Hello!</code></pre></div>
+<h3 id="messagesstate">MessagesState</h3>
+<p>实际中，消息列表需要的不只是简单拼接：</p>
+<ul>
+<li>按 ID 更新状态中已有的消息</li>
+<li>接受 <a href="graph-api.html#serialization">message formats</a> 简写形式，例如 <code>{"role": "user", "content": "..."}</code></li>
+</ul>
+<p>LangGraph 提供内置归约器 <a href="https://reference.langchain.com/python/langgraph/graph/message/add_messages" target="_blank" rel="noopener noreferrer"><code>add_messages</code></a> 来处理这些情况：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph.message import add_messages
+
+
+class State(TypedDict):
+    messages: Annotated[list[AnyMessage], add_messages]  # [!code highlight]
+    extra_field: int
+
+
+def node(state: State):
+    new_message = AIMessage(&quot;Hello!&quot;)
+    return {&quot;messages&quot;: [new_message], &quot;extra_field&quot;: 10}
+
+
+graph = StateGraph(State).add_node(node).set_entry_point(&quot;node&quot;).compile()</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">input_message = {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Hi&quot;}  # [!code highlight]
+
+result = graph.invoke({&quot;messages&quot;: [input_message]})
+
+for message in result[&quot;messages&quot;]:
+    message.pretty_print()</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">================================ Human Message ================================
+
+Hi
+================================== Ai Message ==================================
+
+Hello!</code></pre></div>
+<p>这种结构适合使用 <a href="https://docs.langchain.com/oss/python/langchain/models.md" target="_blank" rel="noopener noreferrer">chat models</a> 的应用。为方便起见，可以直接继承预构建的 <code>MessagesState</code>：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import MessagesState
+
+
+class State(MessagesState):
+    extra_field: int</code></pre></div>
+<h2 id="重置归约器字段">重置归约器字段</h2>
+<p>使用归约器时常见的困惑是：合并型归约器下返回空值并不会清空字段。归约器把右值合并进左值，因此空更新也被合并，之前累积的值仍会保留。</p>
+<p>对于重试之间必须清空的错误缓冲区或重试计数器，这一点很重要：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from operator import add
+from typing import Annotated
+
+from typing_extensions import TypedDict
+
+
+class State(TypedDict):
+    errors: Annotated[list[str], add]
+
+
+# node A returns {&quot;errors&quot;: [&quot;bad sql&quot;]}
+# node B returns {&quot;errors&quot;: []}
+# state[&quot;errors&quot;] is still [&quot;bad sql&quot;]; the empty list is merged in, not cleared</code></pre></div>
+<p>要在保留合并型归约器的同时清空字段，请用 <a href="https://reference.langchain.com/python/langgraph/types/" target="_blank" rel="noopener noreferrer"><code>Overwrite</code></a> 包装更新：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from operator import add
+from typing import Annotated
+
+from langgraph.types import Overwrite
+from typing_extensions import TypedDict
+
+
+class State(TypedDict):
+    errors: Annotated[list[str], add]
+
+
+def clear_errors(state: State):
+    # Bypass the merging reducer and clear the field
+    return {&quot;errors&quot;: Overwrite([])}</code></pre></div>
+<p>更多信息见 <a href="#用-overwrite-绕过归约器">Bypass reducers with Overwrite</a>。</p>
+<h2 id="用-overwrite-绕过归约器">用 <code>Overwrite</code> 绕过归约器</h2>
+<p>有时你希望绕过归约器，直接覆盖某个状态值。当节点返回用 <code>Overwrite</code> 包装的值时，归约器会被跳过，通道直接被设为该值。</p>
+<p>这在你想重置或替换累积状态、而不是与现有值合并时很有用。</p>
+<p>LangGraph 为此提供 <a href="https://reference.langchain.com/python/langgraph/types/" target="_blank" rel="noopener noreferrer"><code>Overwrite</code></a> 类型。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import operator
+
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Overwrite
+from typing_extensions import Annotated, TypedDict
+
+
+class State(TypedDict):
+    messages: Annotated[list, operator.add]
+
+
+def add_message(state: State):
+    return {&quot;messages&quot;: [&quot;first message&quot;]}
+
+
+def replace_messages(state: State):
+    # Bypass the reducer and replace the entire messages list
+    return {&quot;messages&quot;: Overwrite([&quot;replacement message&quot;])}
+
+
+builder = StateGraph(State)
+builder.add_node(&quot;add_message&quot;, add_message)
+builder.add_node(&quot;replace_messages&quot;, replace_messages)
+builder.add_edge(START, &quot;add_message&quot;)
+builder.add_edge(&quot;add_message&quot;, &quot;replace_messages&quot;)
+builder.add_edge(&quot;replace_messages&quot;, END)
+
+graph = builder.compile()
+
+result = graph.invoke({&quot;messages&quot;: [&quot;initial&quot;]})
+print(result[&quot;messages&quot;])</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">[&#x27;replacement message&#x27;]</code></pre></div>
+<p>也可以使用带特殊键 <code>"__overwrite__"</code> 的 JSON 格式：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">def replace_messages(state: State):
+    return {&quot;messages&quot;: {&quot;__overwrite__&quot;: [&quot;replacement message&quot;]}}</code></pre></div>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div>
+<div class="callout-body">节点并行执行时，在同一个超步内，同一状态键只能由一个节点使用 <code>Overwrite</code>。若多个节点试图在同一超步覆盖同一个键，会抛出 <code>InvalidUpdateError</code>。<code>Overwrite</code> 还会丢弃同一超步中其他节点写入该键的常规更新，该键最终只保留 <code>Overwrite</code> 的值。</div>
+</div>
+<h2 id="定义输入与输出模式">定义输入与输出模式</h2>
+<p>默认情况下，<code>StateGraph</code> 使用单一模式，所有节点都通过该模式通信。你也可以定义独立的输入和输出模式。</p>
+<p>指定了独立模式后，节点之间仍使用内部模式通信。输入模式校验传入的输入，输出模式过滤内部数据，使 <code>invoke</code> 只返回输出模式中声明的字段。</p>
+<p>定义独立的输入与输出模式：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import END, START, StateGraph
+from typing_extensions import TypedDict
+
+
+# Define the schema for the input
+class InputState(TypedDict):
+    question: str
+
+
+# Define the schema for the output
+class OutputState(TypedDict):
+    answer: str
+
+
+# Define the overall schema, combining both input and output
+class OverallState(InputState, OutputState):
+    pass
+
+
+# Define the node that processes the input and generates an answer
+def answer_node(state: InputState):
+    # Example answer and an extra key
+    return {&quot;answer&quot;: &quot;bye&quot;, &quot;question&quot;: state[&quot;question&quot;]}
+
+
+# Build the graph with input and output schemas specified
+builder = StateGraph(OverallState, input_schema=InputState, output_schema=OutputState)
+builder.add_node(answer_node)  # Add the answer node
+builder.add_edge(START, &quot;answer_node&quot;)  # Define the starting edge
+builder.add_edge(&quot;answer_node&quot;, END)  # Define the ending edge
+graph = builder.compile()  # Compile the graph
+
+# Invoke the graph with an input and print the result
+print(graph.invoke({&quot;question&quot;: &quot;hi&quot;}))</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">{&#x27;answer&#x27;: &#x27;bye&#x27;}</code></pre></div>
+<p>注意 invoke 的输出只包含输出模式中的字段。</p>
+<h2 id="在节点之间传递私有状态">在节点之间传递私有状态</h2>
+<p>有时节点需要一些中间数据，但这些数据不应出现在图的主输入或输出模式中。把这些数据设为私有，只有需要的节点才能读取。</p>
+<p>下面的顺序图有三个节点，私有数据在前两步之间传递，第三步只能看到公开的总体状态。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import END, START, StateGraph
+from typing_extensions import TypedDict
+
+
+# The overall state of the graph (this is the public state shared across nodes)
+class OverallState(TypedDict):
+    a: str
+
+
+# Output from node_1 contains private data that is not part of the overall state
+class Node1Output(TypedDict):
+    private_data: str
+
+
+# The private data is only shared between node_1 and node_2
+def node_1(state: OverallState) -&gt; Node1Output:
+    output = {&quot;private_data&quot;: &quot;set by node_1&quot;}
+    print(f&quot;Entered node `node_1`:\n\tInput: {state}.\n\tReturned: {output}&quot;)
+    return output
+
+
+# Node 2 input only requests the private data available after node_1
+class Node2Input(TypedDict):
+    private_data: str
+
+
+def node_2(state: Node2Input) -&gt; OverallState:
+    output = {&quot;a&quot;: &quot;set by node_2&quot;}
+    print(f&quot;Entered node `node_2`:\n\tInput: {state}.\n\tReturned: {output}&quot;)
+    return output
+
+
+# Node 3 only has access to the overall state (no access to private data from node_1)
+def node_3(state: OverallState) -&gt; OverallState:
+    output = {&quot;a&quot;: &quot;set by node_3&quot;}
+    print(f&quot;Entered node `node_3`:\n\tInput: {state}.\n\tReturned: {output}&quot;)
+    return output
+
+
+# Connect nodes in a sequence
+# node_2 accepts private data from node_1, whereas
+# node_3 does not see the private data.
+builder = StateGraph(OverallState).add_sequence([node_1, node_2, node_3])
+builder.add_edge(START, &quot;node_1&quot;)
+graph = builder.compile()
+
+# Invoke the graph with the initial state
+response = graph.invoke(
+    {
+        &quot;a&quot;: &quot;set at start&quot;,
+    }
+)
+
+print()
+print(f&quot;Output of graph invocation: {response}&quot;)</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">Entered node `node_1`:
+    Input: {&#x27;a&#x27;: &#x27;set at start&#x27;}.
+    Returned: {&#x27;private_data&#x27;: &#x27;set by node_1&#x27;}
+Entered node `node_2`:
+    Input: {&#x27;private_data&#x27;: &#x27;set by node_1&#x27;}.
+    Returned: {&#x27;a&#x27;: &#x27;set by node_2&#x27;}
+Entered node `node_3`:
+    Input: {&#x27;a&#x27;: &#x27;set by node_2&#x27;}.
+    Returned: {&#x27;a&#x27;: &#x27;set by node_3&#x27;}
+
+Output of graph invocation: {&#x27;a&#x27;: &#x27;set by node_3&#x27;}</code></pre></div>
+<h2 id="私有通道与流式输出">私有通道与流式输出</h2>
+<p>输入、输出和私有模式约束每个节点读取的内容以及 <code>invoke</code> 返回的内容，但<strong>不会</strong>对 <a href="streaming.html">流式输出</a> 隐藏通道。</p>
+<p>值流式输出（Python 中为 <code>stream_mode="values"</code>，JavaScript 中为 <code>streamMode: "values"</code>）默认输出<strong>所有</strong>状态通道，包括私有通道。值流式使用完整状态而非输出模式，因此私有通道可能不出现在 <code>invoke</code> 的输出中，却能在流中看到。</p>
+<p>本例同时使用独立的输入、输出、总体和私有模式。<code>invoke</code> 只返回输出模式：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+
+class InputState(TypedDict):
+    user_input: str
+
+
+class OutputState(TypedDict):
+    graph_output: str
+
+
+class OverallState(TypedDict):
+    foo: str
+    user_input: str
+    graph_output: str
+
+
+class PrivateState(TypedDict):
+    bar: str
+
+
+def node_1(state: InputState) -&gt; OverallState:
+    # Write to OverallState
+    return {&quot;foo&quot;: state[&quot;user_input&quot;] + &quot; name&quot;}
+
+
+def node_2(state: OverallState) -&gt; PrivateState:
+    # Read from OverallState, write to PrivateState
+    return {&quot;bar&quot;: state[&quot;foo&quot;] + &quot; is&quot;}
+
+
+def node_3(state: PrivateState) -&gt; OutputState:
+    # Read from PrivateState, write to OutputState
+    return {&quot;graph_output&quot;: state[&quot;bar&quot;] + &quot; Lance&quot;}
+
+
+builder = StateGraph(OverallState, input_schema=InputState, output_schema=OutputState)
+builder.add_node(&quot;node_1&quot;, node_1)
+builder.add_node(&quot;node_2&quot;, node_2)
+builder.add_node(&quot;node_3&quot;, node_3)
+builder.add_edge(START, &quot;node_1&quot;)
+builder.add_edge(&quot;node_1&quot;, &quot;node_2&quot;)
+builder.add_edge(&quot;node_2&quot;, &quot;node_3&quot;)
+builder.add_edge(&quot;node_3&quot;, END)
+
+graph = builder.compile()
+graph.invoke({&quot;user_input&quot;: &quot;My&quot;})
+# {&#x27;graph_output&#x27;: &#x27;My name is Lance&#x27;}</code></pre></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="https://smith.langchain.com/public/41f85ed0-ee89-4948-9681-6f6dbc843829/r" target="_blank" rel="noopener noreferrer">View example trace</a><br>打开本示例的公开 LangSmith 运行记录。</div></div>
+<p>使用 <code>stream_mode="values"</code> 的流式输出仍包含私有的 <code>bar</code> 通道：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">for chunk in graph.stream({&quot;user_input&quot;: &quot;My&quot;}, stream_mode=&quot;values&quot;, version=&quot;v2&quot;):
+    print(chunk[&quot;data&quot;])
+# {&#x27;user_input&#x27;: &#x27;My&#x27;}
+# {&#x27;foo&#x27;: &#x27;My name&#x27;, &#x27;user_input&#x27;: &#x27;My&#x27;}
+# {&#x27;foo&#x27;: &#x27;My name&#x27;, &#x27;user_input&#x27;: &#x27;My&#x27;, &#x27;bar&#x27;: &#x27;My name is&#x27;}        # &lt;-- private channel
+# {&#x27;foo&#x27;: &#x27;My name&#x27;, &#x27;user_input&#x27;: &#x27;My&#x27;, &#x27;graph_output&#x27;: &#x27;My name is Lance&#x27;, &#x27;bar&#x27;: &#x27;My name is&#x27;}</code></pre></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="https://smith.langchain.com/public/2dc9199f-8d0b-464e-9b16-8b9553d1ffd3/r" target="_blank" rel="noopener noreferrer">View example trace</a><br>打开本示例的公开 LangSmith 运行记录。</div></div>
+<p>要将流式输出的值限制在特定通道（例如仅输出模式），请向 <code>graph.stream</code> 传入 <code>output_keys</code>：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">for chunk in graph.stream(
+    {&quot;user_input&quot;: &quot;My&quot;},
+    stream_mode=&quot;values&quot;,
+    output_keys=[&quot;graph_output&quot;],  # [!code highlight]
+    version=&quot;v2&quot;,
+):
+    print(chunk[&quot;data&quot;])
+# {&#x27;graph_output&#x27;: &#x27;My name is Lance&#x27;}</code></pre></div>
+<p>如果只需要每步中节点产出的通道（而非累积的完整状态），请改用 <code>stream_mode="updates"</code>。详见 <a href="streaming.html">流式输出</a>。</p>
+<h2 id="用-pydantic-模型作为图状态">用 Pydantic 模型作为图状态</h2>
+<p>一个 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph" target="_blank" rel="noopener noreferrer">StateGraph</a> 接受 <a href="https://reference.langchain.com/python/langchain/middleware/#langchain.agents.middleware.AgentMiddleware.state_schema" target="_blank" rel="noopener noreferrer"><code>state_schema</code></a> 参数，用于指定节点可访问和更新的状态结构。</p>
+<p>本页大多数示例使用 Python 原生的 <code>TypedDict</code> 或 <a href="https://docs.python.org/3/library/dataclasses.html" target="_blank" rel="noopener noreferrer"><code>dataclass</code></a> 作为 <code>state_schema</code>。<a href="https://reference.langchain.com/python/langchain/middleware/#langchain.agents.middleware.AgentMiddleware.state_schema" target="_blank" rel="noopener noreferrer"><code>state_schema</code></a> 可以是任意 <a href="https://docs.python.org/3/library/stdtypes.html#type-objects" target="_blank" rel="noopener noreferrer">type</a>。</p>
+<p>当需要对<strong>输入</strong>做运行时校验时，用 <a href="https://docs.pydantic.dev/latest/api/base_model/" target="_blank" rel="noopener noreferrer">Pydantic BaseModel</a> 作为 <a href="https://reference.langchain.com/python/langchain/middleware/#langchain.agents.middleware.AgentMiddleware.state_schema" target="_blank" rel="noopener noreferrer"><code>state_schema</code></a>。</p>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body"><strong>已知限制</strong><br>* 图的输出<strong>不是</strong> Pydantic 模型实例。<br>* 运行时校验只发生在图中第一个节点的输入上，不会作用于后续节点或输出。<br>* Pydantic 抛出的校验错误堆栈不会指出错误来自哪个节点。<br>* Pydantic 的递归校验可能较慢。对性能敏感的应用优先使用 <code>dataclass</code>。</div>
+</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import END, START, StateGraph
+from pydantic import BaseModel
+
+
+# The overall state of the graph (this is the public state shared across nodes)
+class OverallState(BaseModel):
+    a: str
+
+
+def node(state: OverallState):
+    return {&quot;a&quot;: &quot;goodbye&quot;}
+
+
+# Build the state graph
+builder = StateGraph(OverallState)
+builder.add_node(node)  # node_1 is the first node
+builder.add_edge(START, &quot;node&quot;)  # Start the graph with node_1
+builder.add_edge(&quot;node&quot;, END)  # End the graph after node_1
+graph = builder.compile()
+
+# Test the graph with a valid input
+graph.invoke({&quot;a&quot;: &quot;hello&quot;})</code></pre></div>
+<p>用<strong>无效</strong>输入调用图</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">try:
+    graph.invoke({&quot;a&quot;: 123})  # Should be a string
+except Exception as e:
+    print(&quot;An exception was raised because `a` is an integer rather than a string.&quot;)
+    print(e)</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">An exception was raised because `a` is an integer rather than a string.
+1 validation error for OverallState
+a
+  Input should be a valid string [type=string_type, input_value=123, input_type=int]
+    For further information visit https://errors.pydantic.dev/2.9/v/string_type</code></pre></div>
+<p>Pydantic 模型状态的其他特性见下：</p>
+<details class="accordion" open><summary>序列化行为</summary>
+<div class="accordion-body">使用 Pydantic 模型作为状态模式时，序列化在以下场景尤其重要：<br>* 将 Pydantic 对象作为输入传入<br>* 接收图的输出<br>* 处理嵌套的 Pydantic 模型<br>以下示例展示这些行为：</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import END, START, StateGraph
+from pydantic import BaseModel
+
+
+class NestedModel(BaseModel):
+value: str
+
+
+class ComplexState(BaseModel):
+text: str
+count: int
+nested: NestedModel
+
+
+def process_node(state: ComplexState):
+# Node receives a validated Pydantic object
+print(f&quot;Input state type: {type(state)}&quot;)
+print(f&quot;Nested type: {type(state.nested)}&quot;)
+# Return a dictionary update
+return {&quot;text&quot;: state.text + &quot; processed&quot;, &quot;count&quot;: state.count + 1}
+
+
+# Build the graph
+builder = StateGraph(ComplexState)
+builder.add_node(&quot;process&quot;, process_node)
+builder.add_edge(START, &quot;process&quot;)
+builder.add_edge(&quot;process&quot;, END)
+graph = builder.compile()
+
+# Create a Pydantic instance for input
+input_state = ComplexState(text=&quot;hello&quot;, count=0, nested=NestedModel(value=&quot;test&quot;))
+print(f&quot;Input object type: {type(input_state)}&quot;)
+
+# Invoke graph with a Pydantic instance
+result = graph.invoke(input_state)
+print(f&quot;Output type: {type(result)}&quot;)
+print(f&quot;Output content: {result}&quot;)
+
+# Convert back to Pydantic model if needed
+output_model = ComplexState(**result)
+print(f&quot;Converted back to Pydantic: {type(output_model)}&quot;)</code></pre></div>
+</details>
+<details class="accordion" open><summary>运行时类型强制转换</summary>
+<div class="accordion-body">Pydantic 会对某些数据类型执行运行时类型强制转换。这有帮助，但如果不加留意，也可能产生意料之外的值。</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import END, START, StateGraph
+from pydantic import BaseModel
+
+
+class CoercionExample(BaseModel):
+# Pydantic will coerce string numbers to integers
+number: int
+# Pydantic will parse string booleans to bool
+flag: bool
+
+
+def inspect_node(state: CoercionExample):
+print(f&quot;number: {state.number} (type: {type(state.number)})&quot;)
+print(f&quot;flag: {state.flag} (type: {type(state.flag)})&quot;)
+return {}
+
+
+builder = StateGraph(CoercionExample)
+builder.add_node(&quot;inspect&quot;, inspect_node)
+builder.add_edge(START, &quot;inspect&quot;)
+builder.add_edge(&quot;inspect&quot;, END)
+graph = builder.compile()
+
+# Demonstrate coercion with string inputs that will be converted
+result = graph.invoke({&quot;number&quot;: &quot;42&quot;, &quot;flag&quot;: &quot;true&quot;})
+
+# This would fail with a validation error
+try:
+graph.invoke({&quot;number&quot;: &quot;not-a-number&quot;, &quot;flag&quot;: &quot;true&quot;})
+except Exception as e:
+print(f&quot;\nExpected validation error: {e}&quot;)</code></pre></div>
+</details>
+<details class="accordion" open><summary>处理消息模型</summary>
+<div class="accordion-body">在状态模式中使用 LangChain 消息类型时要注意序列化。当消息对象通过网络传输时，应使用 <code>AnyMessage</code>（而非 <code>BaseMessage</code>）来正确序列化与反序列化。</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import List
+
+from langchain.messages import AIMessage, AnyMessage, HumanMessage
+from langgraph.graph import END, START, StateGraph
+from pydantic import BaseModel
+
+
+class ChatState(BaseModel):
+messages: List[AnyMessage]
+context: str
+
+
+def add_message(state: ChatState):
+return {&quot;messages&quot;: state.messages + [AIMessage(content=&quot;Hello there!&quot;)]}
+
+
+builder = StateGraph(ChatState)
+builder.add_node(&quot;add_message&quot;, add_message)
+builder.add_edge(START, &quot;add_message&quot;)
+builder.add_edge(&quot;add_message&quot;, END)
+graph = builder.compile()
+
+# Create input with a message
+initial_state = ChatState(
+messages=[HumanMessage(content=&quot;Hi&quot;)], context=&quot;Customer support chat&quot;
+)
+
+result = graph.invoke(initial_state)
+print(f&quot;Output: {result}&quot;)
+
+# Convert back to Pydantic model to see message types
+output_model = ChatState(**result)
+for i, msg in enumerate(output_model.messages):
+print(f&quot;Message {i}: {type(msg).__name__} - {msg.content}&quot;)</code></pre></div>
+</details>
+<h2 id="另见">另见</h2>
+<ul>
+<li><a href="graph-api.html#state">Graph API overview</a></li>
+<li><a href="graph-api.html#working-with-messages-in-graph-state">Working with messages in graph state</a></li>
+<li><a href="streaming.html">流式输出</a></li>
+<li><a href="use-graph-api.html">Use the Graph API</a></li>
+</ul></article>
+<div class="pager"><a class="pager-link" href="graph-api.html"><span>← 上一篇</span><strong>Graph API</strong></a><a class="pager-link next" href="graph-api-control-flow.html"><span>下一篇 →</span><strong>Control flow</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#定义状态">定义状态</a></li><li class="toc-l2"><a href="#更新状态">更新状态</a></li><li class="toc-l2"><a href="#用归约器处理状态更新">用归约器处理状态更新</a></li><li class="toc-l3"><a href="#messagesstate">MessagesState</a></li><li class="toc-l2"><a href="#重置归约器字段">重置归约器字段</a></li><li class="toc-l2"><a href="#用-overwrite-绕过归约器">用 <code>Overwrite</code> 绕过归约器</a></li><li class="toc-l2"><a href="#定义输入与输出模式">定义输入与输出模式</a></li><li class="toc-l2"><a href="#在节点之间传递私有状态">在节点之间传递私有状态</a></li><li class="toc-l2"><a href="#私有通道与流式输出">私有通道与流式输出</a></li><li class="toc-l2"><a href="#用-pydantic-模型作为图状态">用 Pydantic 模型作为图状态</a></li><li class="toc-l2"><a href="#另见">另见</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

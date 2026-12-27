@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>测试 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a class="active" href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>测试</span></div>
+<article><h1 id="测试">测试</h1>
+<p>完成 LangGraph 智能体原型设计后，自然的下一步是添加测试。本指南介绍编写单元测试时常用的几种模式。</p>
+<p>注意：本指南专门针对 LangGraph，涵盖自定义结构图的测试场景。如果你刚入门，可以先看 <a href="test.html">测试</a>，它使用 LangChain 内置的 <a href="https://reference.langchain.com/python/langchain/agents/factory/create_agent" target="_blank" rel="noopener noreferrer"><code>create_agent</code></a>。</p>
+<h2 id="前置条件">前置条件</h2>
+<p>首先确保已安装 <a href="https://docs.pytest.org/" target="_blank" rel="noopener noreferrer"><code>pytest</code></a>：</p>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">$ pip install -U pytest</code></pre></div>
+<h2 id="开始使用">开始使用</h2>
+<p>由于许多 LangGraph 智能体依赖状态，一个实用的模式是：在每次使用该图的测试前创建图，并在测试中传入一个新的检查点保存器实例来编译它。</p>
+<p>下面的示例展示了一个简单的线性图，依次经过 <code>node1</code> 和 <code>node2</code>。每个节点都会更新唯一的状态键 <code>my_key</code>：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import pytest
+
+from typing_extensions import TypedDict
+from langgraph.graph import StateGraph, START, END
+from langgraph.checkpoint.memory import MemorySaver
+
+def create_graph() -&gt; StateGraph:
+    class MyState(TypedDict):
+        my_key: str
+
+    graph = StateGraph(MyState)
+    graph.add_node(&quot;node1&quot;, lambda state: {&quot;my_key&quot;: &quot;hello from node1&quot;})
+    graph.add_node(&quot;node2&quot;, lambda state: {&quot;my_key&quot;: &quot;hello from node2&quot;})
+    graph.add_edge(START, &quot;node1&quot;)
+    graph.add_edge(&quot;node1&quot;, &quot;node2&quot;)
+    graph.add_edge(&quot;node2&quot;, END)
+    return graph
+
+def test_basic_agent_execution() -&gt; None:
+    checkpointer = MemorySaver()
+    graph = create_graph()
+    compiled_graph = graph.compile(checkpointer=checkpointer)
+    result = compiled_graph.invoke(
+        {&quot;my_key&quot;: &quot;initial_value&quot;},
+        config={&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;1&quot;}}
+    )
+    assert result[&quot;my_key&quot;] == &quot;hello from node2&quot;</code></pre></div>
+<h2 id="测试单个节点与边">测试单个节点与边</h2>
+<p>编译后的 LangGraph 智能体会将每个节点暴露为 <code>graph.nodes</code> 引用。你可以利用这一点单独测试智能体中的某个节点。注意，这会绕过编译图时传入的所有检查点保存器：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import pytest
+
+from typing_extensions import TypedDict
+from langgraph.graph import StateGraph, START, END
+from langgraph.checkpoint.memory import MemorySaver
+
+def create_graph() -&gt; StateGraph:
+    class MyState(TypedDict):
+        my_key: str
+
+    graph = StateGraph(MyState)
+    graph.add_node(&quot;node1&quot;, lambda state: {&quot;my_key&quot;: &quot;hello from node1&quot;})
+    graph.add_node(&quot;node2&quot;, lambda state: {&quot;my_key&quot;: &quot;hello from node2&quot;})
+    graph.add_edge(START, &quot;node1&quot;)
+    graph.add_edge(&quot;node1&quot;, &quot;node2&quot;)
+    graph.add_edge(&quot;node2&quot;, END)
+    return graph
+
+def test_individual_node_execution() -&gt; None:
+    # Will be ignored in this example
+    checkpointer = MemorySaver()
+    graph = create_graph()
+    compiled_graph = graph.compile(checkpointer=checkpointer)
+    # Only invoke node 1
+    result = compiled_graph.nodes[&quot;node1&quot;].invoke(
+        {&quot;my_key&quot;: &quot;initial_value&quot;},
+    )
+    assert result[&quot;my_key&quot;] == &quot;hello from node1&quot;</code></pre></div>
+<h2 id="部分执行">部分执行</h2>
+<p>对于由较大图构成的智能体，你可能只想测试部分执行路径，而不是端到端跑完整个流程。某些情况下，将 <a href="use-subgraphs.html">restructure these sections as subgraphs</a> 单独调用在语义上更合理，可以像普通函数一样独立测试。</p>
+<p>不过，如果你不想改动智能体图的整体结构，可以利用 LangGraph 的持久化机制模拟这样一种状态：智能体恰好暂停在目标片段开始之前，并在目标片段结束时再次暂停。步骤如下：</p>
+<ol>
+<li>使用检查点保存器编译智能体（测试时内存检查点保存器 <a href="https://reference.langchain.com/python/langgraph/checkpoints/#langgraph.checkpoint.memory.InMemorySaver" target="_blank" rel="noopener noreferrer"><code>InMemorySaver</code></a> 就足够了）。</li>
+<li>调用智能体的 <a href="use-time-travel.html"><code>update_state</code></a> 方法，将 <a href="use-time-travel.html#from-a-specific-node"><code>as_node</code></a> 参数设为你要开始测试的节点<em>之前</em>的那个节点名。</li>
+<li>用与更新状态时相同的 <code>thread_id</code> 调用智能体，并将 <code>interrupt_after</code> 参数设为要停止的节点名。</li>
+</ol>
+<p>以下是一个只执行线性图中第二个和第三个节点的示例：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import pytest
+
+from typing_extensions import TypedDict
+from langgraph.graph import StateGraph, START, END
+from langgraph.checkpoint.memory import MemorySaver
+
+def create_graph() -&gt; StateGraph:
+    class MyState(TypedDict):
+        my_key: str
+
+    graph = StateGraph(MyState)
+    graph.add_node(&quot;node1&quot;, lambda state: {&quot;my_key&quot;: &quot;hello from node1&quot;})
+    graph.add_node(&quot;node2&quot;, lambda state: {&quot;my_key&quot;: &quot;hello from node2&quot;})
+    graph.add_node(&quot;node3&quot;, lambda state: {&quot;my_key&quot;: &quot;hello from node3&quot;})
+    graph.add_node(&quot;node4&quot;, lambda state: {&quot;my_key&quot;: &quot;hello from node4&quot;})
+    graph.add_edge(START, &quot;node1&quot;)
+    graph.add_edge(&quot;node1&quot;, &quot;node2&quot;)
+    graph.add_edge(&quot;node2&quot;, &quot;node3&quot;)
+    graph.add_edge(&quot;node3&quot;, &quot;node4&quot;)
+    graph.add_edge(&quot;node4&quot;, END)
+    return graph
+
+def test_partial_execution_from_node2_to_node3() -&gt; None:
+    checkpointer = MemorySaver()
+    graph = create_graph()
+    compiled_graph = graph.compile(checkpointer=checkpointer)
+    compiled_graph.update_state(
+        config={
+          &quot;configurable&quot;: {
+            &quot;thread_id&quot;: &quot;1&quot;
+          }
+        },
+        # The state passed into node 2 - simulating the state at
+        # the end of node 1
+        values={&quot;my_key&quot;: &quot;initial_value&quot;},
+        # Update saved state as if it came from node 1
+        # Execution will resume at node 2
+        as_node=&quot;node1&quot;,
+    )
+    result = compiled_graph.invoke(
+        # Resume execution by passing None
+        None,
+        config={&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;1&quot;}},
+        # Stop after node 3 so that node 4 doesn&#x27;t run
+        interrupt_after=&quot;node3&quot;,
+    )
+    assert result[&quot;my_key&quot;] == &quot;hello from node3&quot;</code></pre></div></article>
+<div class="pager"><a class="pager-link" href="application-structure.html"><span>← 上一篇</span><strong>Application structure</strong></a><a class="pager-link next" href="backward-compatibility.html"><span>下一篇 →</span><strong>Backward compatibility</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#前置条件">前置条件</a></li><li class="toc-l2"><a href="#开始使用">开始使用</a></li><li class="toc-l2"><a href="#测试单个节点与边">测试单个节点与边</a></li><li class="toc-l2"><a href="#部分执行">部分执行</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

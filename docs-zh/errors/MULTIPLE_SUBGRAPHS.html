@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MULTIPLE_SUBGRAPHS（多个子图冲突） · LangGraph 中文文档</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="../index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="../quickstart.html">Quickstart</a></li>
+<li><a href="../changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="../persistence.html">Persistence</a></li>
+<li><a href="../checkpointers.html">Checkpointers</a></li>
+<li><a href="../stores.html">Stores</a></li>
+<li><a href="../fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="../streaming.html">Streaming</a></li>
+<li><a href="../interrupts.html">Interrupts</a></li>
+<li><a href="../use-time-travel.html">Time travel</a></li>
+<li><a href="../add-memory.html">Memory</a></li>
+<li><a href="../use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="../workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="../thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="../use-graph-api.html">Build checklist</a></li>
+<li><a href="../graph-api.html">Graph API</a></li>
+<li><a href="../graph-api-state.html">Define and update state</a></li>
+<li><a href="../graph-api-control-flow.html">Control flow</a></li>
+<li><a href="../graph-api-send-command.html">Send and Command</a></li>
+<li><a href="../graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="../graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="../local-server.html">Local server</a></li>
+<li><a href="../application-structure.html">Application structure</a></li>
+<li><a href="../test.html">Test</a></li>
+<li><a href="../backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="../studio.html">LangSmith Studio</a></li>
+<li><a href="../ui.html">Build a chat UI</a></li>
+<li><a href="../deploy.html">Deployment</a></li>
+<li><a href="../observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="../frontend/overview.html">Overview</a></li>
+<li><a href="../frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="../frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="../functional-api.html">Functional API</a></li>
+<li><a href="../pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="../agentic-rag.html">agentic-rag</a></li>
+<li><a href="../case-studies.html">case-studies</a></li>
+<li><a href="../choosing-apis.html">choosing-apis</a></li>
+<li><a href="../errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="../errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="../errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="../errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="../errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a class="active" href="../errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="../event-streaming.html">event-streaming</a></li>
+<li><a href="../install.html">install</a></li>
+<li><a href="../overview.html">overview</a></li>
+<li><a href="../sql-agent.html">sql-agent</a></li>
+<li><a href="../thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="../use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="../index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="../index.html">首页</a> / <span>MULTIPLE_SUBGRAPHS（多个子图冲突）</span></div>
+<article><h1 id="multiple_subgraphs多个子图冲突">MULTIPLE_SUBGRAPHS（多个子图冲突）</h1>
+<p>当你多次 <a href="../use-subgraphs.html#call-a-subgraph-inside-a-node">call a subgraph inside a node</a> 同一个子图，而该子图使用 <code>checkpointer=True</code>（continuations 模式）编译时，就会出现此错误。</p>
+<h2 id="排查方法">排查方法</h2>
+<p>根据需求选择以下方案之一：</p>
+<ol>
+<li><strong>不需要中断？</strong> 使用 <code>checkpointer=False</code> 完全退出检查点保存：</li>
+</ol>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">   subgraph = subgraph_builder.compile(checkpointer=False)</code></pre></div>
+<ol>
+<li><strong>需要中断，但不需要跨调用持久化？</strong> 省略 <code>checkpointer</code>，使用默认的继承模式：</li>
+</ol>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">   subgraph = subgraph_builder.compile()</code></pre></div>
+<p>每次调用都会获得独立的命名空间，因此可以并行执行。子图每次都从头开始，但可使用 <code>interrupt()</code>。</p>
+<ol>
+<li><strong>需要跨调用持久化？</strong> 使用 <code>checkpointer=True</code>。LangGraph 会为每次调用追加基于位置的命名空间后缀（<code>calling_node</code>、<code>calling_node|1</code> 等）以避免冲突。若需要稳定、基于名称的命名空间，请用唯一的节点名包装每个子图——详见 <a href="../use-subgraphs.html#subgraph-persistence">parallel subgraphs</a>。</li>
+</ol>
+<h2 id="相关链接">相关链接</h2>
+<ul>
+<li><a href="../use-subgraphs.html#subgraph-persistence">Subgraph persistence</a> —— 各检查点保存器模式的完整对比</li>
+<li><a href="../persistence.html">持久化</a> —— LangGraph 中检查点保存器的工作原理</li>
+</ul></article>
+<div class="pager"><a class="pager-link" href="../errors/MISSING_CHECKPOINTER.html"><span>← 上一篇</span><strong>errors/MISSING_CHECKPOINTER</strong></a><a class="pager-link next" href="../event-streaming.html"><span>下一篇 →</span><strong>event-streaming</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#排查方法">排查方法</a></li><li class="toc-l2"><a href="#相关链接">相关链接</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>容错 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a class="active" href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>容错</span></div>
+<article><h1 id="容错">容错</h1>
+<div class="callout callout-note"><div class="callout-body">在 LangGraph 中配置逐节点超时、重试、错误处理器与恢复策略。</div></div>
+<p>当节点失败时（外部 API 缓慢、瞬时网络错误或未处理异常），LangGraph 提供三种可组合的应对机制：</p>
+<ul>
+<li><a href="#重试"><strong>Retries</strong></a>：根据异常类型与退避设置自动重跑失败的尝试</li>
+<li><a href="#超时"><strong>Timeouts</strong></a>：限制单次尝试可执行多久</li>
+<li><a href="#错误处理"><strong>Error handling</strong></a>：在所有重试耗尽后运行恢复函数</li>
+</ul>
+<p>可用 <a href="#图级默认配置"><strong><code>set_node_defaults</code></strong></a> 一次性配置这些机制，作用于所有节点，无需在每次 <code>add_node</code> 调用中重复。</p>
+<p>它们按固定顺序组合：节点尝试抛出任意异常（包括超时引发的 <a href="https://reference.langchain.com/python/langgraph/errors/NodeTimeoutError" target="_blank" rel="noopener noreferrer"><code>NodeTimeoutError</code></a>）时，先由重试策略决定是否重试；只有重试耗尽后才运行错误处理器。</p>
+<p>若要在超步边界干净地停止运行并稍后恢复，见 <a href="#优雅关闭">优雅关闭</a>。</p>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">逐节点超时与节点级错误处理器需要 <code>langgraph&gt;=1.2</code>。</div>
+</div>
+<div class="code-wrap"><div class="code-head"><span>mermaid</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-mermaid">%%{init:{&#x27;theme&#x27;:&#x27;base&#x27;,&#x27;themeVariables&#x27;:{&#x27;lineColor&#x27;:&#x27;#40668D&#x27;,&#x27;primaryColor&#x27;:&#x27;#E5F4FF&#x27;,&#x27;primaryTextColor&#x27;:&#x27;#030710&#x27;,&#x27;primaryBorderColor&#x27;:&#x27;#006DDD&#x27;}}}%%
+flowchart LR
+    start([Attempt starts]) --&gt; exec[Run node]
+    exec --&gt;|&quot;success&quot;| done([Continue graph])
+    exec --&gt;|&quot;any exception&lt;br/&gt;including NodeTimeoutError&quot;| retry{retry_policy&lt;br/&gt;matches?}
+    retry --&gt;|&quot;yes, attempts left&quot;| exec
+    retry --&gt;|&quot;exhausted or absent&quot;| handler{error_handler?}
+    handler --&gt;|&quot;yes&quot;| run_handler[&quot;Invoke handler&lt;br/&gt;with NodeError&quot;]
+    run_handler --&gt; route([Update state +&lt;br/&gt;Command goto])
+    handler --&gt;|&quot;no&quot;| bubble([Exception&lt;br/&gt;bubbles up])
+
+    classDef process fill:#E5F4FF,stroke:#006DDD,stroke-width:2px,color:#030710
+    classDef decision fill:#FDF3FF,stroke:#7E65AE,stroke-width:2px,color:#504B5F
+    classDef alert fill:#F8E8E6,stroke:#B27D75,stroke-width:2px,color:#634643
+    classDef output fill:#EBD0F0,stroke:#885270,stroke-width:2px,color:#441E33
+
+    class exec,run_handler process
+    class retry,handler decision
+    class bubble alert
+    class done,route,start output</code></pre></div>
+<h2 id="重试">重试</h2>
+<p>重试策略根据异常类型与退避设置自动重跑失败的节点尝试。</p>
+<p>向 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_node" target="_blank" rel="noopener noreferrer"><code>add_node</code></a> 传入 <code>retry_policy=</code>：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.types import RetryPolicy
+
+builder.add_node(
+    &quot;call_api&quot;,
+    call_api,
+    retry_policy=RetryPolicy(max_attempts=3),
+)</code></pre></div>
+<h3 id="默认行为">默认行为</h3>
+<p>默认情况下 <code>retry_on</code> 使用 <code>default_retry_on</code>，会对<strong>任意</strong>异常重试，以下异常（及其子类）除外：</p>
+<ul>
+<li><code>ValueError</code></li>
+<li><code>TypeError</code></li>
+<li><code>ArithmeticError</code></li>
+<li><code>ImportError</code></li>
+<li><code>LookupError</code></li>
+<li><code>NameError</code></li>
+<li><code>SyntaxError</code></li>
+<li><code>RuntimeError</code></li>
+<li><code>ReferenceError</code></li>
+<li><code>StopIteration</code></li>
+<li><code>StopAsyncIteration</code></li>
+<li><code>OSError</code></li>
+</ul>
+<p>对于 <code>requests</code>、<code>httpx</code> 等常见 HTTP 库的异常，仅在 5xx 状态码时重试。<a href="https://reference.langchain.com/python/langgraph/errors/NodeTimeoutError" target="_blank" rel="noopener noreferrer"><code>NodeTimeoutError</code></a> 默认可重试。</p>
+<h3 id="参数">参数</h3>
+<div class="table-wrap"><table><thead><tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr></thead><tbody>
+<tr><td><code>max_attempts</code></td><td><code>int</code></td><td><code>3</code></td><td>最大尝试次数，包含首次。</td></tr>
+<tr><td><code>initial_interval</code></td><td><code>float</code></td><td><code>0.5</code></td><td>首次重试前的秒数。</td></tr>
+<tr><td><code>backoff_factor</code></td><td><code>float</code></td><td><code>2.0</code></td><td>每次重试后间隔的乘数。</td></tr>
+<tr><td><code>max_interval</code></td><td><code>float</code></td><td><code>128.0</code></td><td>两次重试之间的最大秒数。</td></tr>
+<tr><td><code>jitter</code></td><td><code>bool</code></td><td><code>True</code></td><td>给间隔添加随机抖动。</td></tr>
+<tr><td><code>retry_on</code></td><td>`type[Exception] \</td><td>Sequence[type[Exception]] \</td><td>Callable[[Exception], bool]`</td><td><code>default_retry_on</code></td><td>要重试的异常，或返回 <code>True</code> 表示可重试异常的可调用对象。</td></tr>
+</tbody></table></div>
+<h3 id="自定义重试逻辑">自定义重试逻辑</h3>
+<p>向 <code>retry_on</code> 传入可调用对象或异常类型；导入 <code>default_retry_on</code> 可扩展默认行为：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.types import RetryPolicy, default_retry_on
+
+def custom_retry_on(exc: BaseException) -&gt; bool:
+    if isinstance(exc, MyCustomError):
+        return False
+    return default_retry_on(exc)
+
+builder.add_node(
+    &quot;call_api&quot;,
+    call_api,
+    retry_policy=RetryPolicy(max_attempts=3, retry_on=custom_retry_on),
+)</code></pre></div>
+<h3 id="查看重试状态">查看重试状态</h3>
+<p>在节点内使用执行信息查看当前尝试次数，便于主调用持续失败时切换到备选方案：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import StateGraph, START, END
+from langgraph.runtime import Runtime
+from langgraph.types import RetryPolicy
+from typing_extensions import TypedDict
+
+class State(TypedDict):
+    result: str
+
+def my_node(state: State, runtime: Runtime) -&gt; State:
+    if runtime.execution_info.node_attempt &gt; 1:  # [!code highlight]
+        return {&quot;result&quot;: call_fallback_api()}
+    return {&quot;result&quot;: call_primary_api()}
+
+builder = StateGraph(State)
+builder.add_node(&quot;my_node&quot;, my_node, retry_policy=RetryPolicy(max_attempts=3))
+builder.add_edge(START, &quot;my_node&quot;)
+builder.add_edge(&quot;my_node&quot;, END)</code></pre></div>
+<p><code>execution_info</code> 暴露以下字段：</p>
+<div class="table-wrap"><table><thead><tr><th>属性</th><th>类型</th><th>说明</th></tr></thead><tbody>
+<tr><td><code>node_attempt</code></td><td><code>int</code></td><td>当前尝试次数（从 1 开始）：首次为 <code>1</code>、第一次重试为 <code>2</code>，依此类推。</td></tr>
+<tr><td><code>node_first_attempt_time</code></td><td>`float \</td><td>None`</td><td>首次尝试开始的 Unix 时间戳，重试之间保持不变。</td></tr>
+<tr><td><code>thread_id</code></td><td>`str \</td><td>None`</td><td>当前执行的线程 ID；无检查点保存器时为 <code>None</code>。</td></tr>
+<tr><td><code>run_id</code></td><td>`str \</td><td>None`</td><td>当前执行的运行 ID；配置中未提供时为 <code>None</code>。</td></tr>
+<tr><td><code>checkpoint_id</code></td><td><code>str</code></td><td>当前执行的检查点 ID。</td></tr>
+<tr><td><code>task_id</code></td><td><code>str</code></td><td>当前执行的任务 ID。</td></tr>
+</tbody></table></div>
+<p>即使没有重试策略，<code>execution_info</code> 也可用，<code>node_attempt</code> 默认为 <code>1</code>。</p>
+<h2 id="重试边界与幂等性">重试边界与幂等性</h2>
+<p>一次 <a href="#重试">retry</a> 会让整个节点函数从头重新运行，因此对节点执行提供<strong>至少一次（at-least-once）</strong>语义：策略匹配时 LangGraph 会再次调用节点，但不保证外部副作用恰好发生一次。</p>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">attempt 1:  node starts -&gt; call payment API -&gt; payment succeeds -&gt; process crashes
+attempt 2:  node starts -&gt; call payment API -&gt; payment succeeds again</code></pre></div>
+<p><a href="checkpointers.html">Checkpoints</a> 写在 <a href="graph-api.html#graphs">super-step</a> 边界而非函数中间。失败尝试对图的写入会被丢弃，但节点执行期间的副作用（支付、邮件、外部写入）在该边界之外，必须由应用代码保证幂等。</p>
+<p>相同的重执行模型也适用于 <a href="interrupts.html">中断</a> 或崩溃恢复，见 <a href="graph-api.html#re-execution-and-idempotency">Re-execution and idempotency</a>。若希望把节点内部工作也纳入检查点以便恢复时跳过已完成单元，可把每个单元包成 <a href="graph-api.html#using-tasks-in-nodes">task</a>。</p>
+<h3 id="用幂等键保护副作用">用幂等键保护副作用</h3>
+<p>随副作用发送稳定的幂等键，让服务提供方对重试去重。该键必须在副作用运行<strong>之前</strong>就已持久保存，不能在同一节点内生成并依赖返回值：</p>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">attempt 1:  node starts -&gt; generate key K1 -&gt; charge succeeds -&gt; process dies before returning
+attempt 2:  node starts -&gt; state has no key -&gt; generate key K2 -&gt; charge runs again</code></pre></div>
+<p>节点没有返回，因此 <code>K1</code> 从未被写入检查点；重试会从上次已提交状态开始并生成不同的键。<strong>应从已经持久的状态推导键</strong>，或在副作用之前用独立步骤持久化它：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">def charge_customer(state: State) -&gt; dict:
+    # Same order always produces the same key across retries and resumes.
+    idempotency_key = f&quot;charge:{state[&#x27;order_id&#x27;]}&quot;
+
+    provider.charge(
+        customer_id=state[&quot;customer_id&quot;],
+        amount=state[&quot;amount&quot;],
+        idempotency_key=idempotency_key,
+    )
+
+    # Observability only. A retry must not depend on this return value.
+    return {&quot;last_payment_key&quot;: idempotency_key, &quot;charged&quot;: True}</code></pre></div>
+<p>若没有稳定的业务标识，可在副作用之前用独立节点持久化生成的键；跨越进程崩溃时，只有中间检查点是持久的才有效，见 <a href="checkpointers.html#durability-modes">sync durability</a>。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import uuid
+
+def reserve_key(state: State) -&gt; dict:
+    # Own node so the key is checkpointed before anything external runs.
+    return {&quot;payment_key&quot;: state.get(&quot;payment_key&quot;) or str(uuid.uuid4())}
+
+def charge_customer(state: State) -&gt; dict:
+    provider.charge(..., idempotency_key=state[&quot;payment_key&quot;])
+    return {&quot;charged&quot;: True}</code></pre></div>
+<p>两个要求：</p>
+<ol>
+<li><strong>键可从持久状态复现</strong>：重试或在全新进程中恢复都能重建同一个键。</li>
+<li><strong>外部服务支持该键</strong>：依赖前请查阅提供方文档。</li>
+</ol>
+<h3 id="把缺失的确认视为未知">把缺失的确认视为未知</h3>
+<p>若提供方已提交但确认消息丢失，图本地没有记录，尽管副作用可能已经发生。携带相同键的后续尝试在提供方去重时可避免盲目重复，但结果仍属未知。请把本地状态缺失当作「未知」而非「未发生」，在补偿或继续之前向提供方查询操作状态。</p>
+<p>对于无法在 API 层做到幂等的副作用，应将其移出可重试节点，例如在重试耗尽后由 <a href="#错误处理">error handler</a> 执行，或由按任务 ID 去重的独立工作器执行。</p>
+<h2 id="超时">超时</h2>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">需要 <code>langgraph&gt;=1.2</code>。</div>
+</div>
+<p><a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_node" target="_blank" rel="noopener noreferrer"><code>add_node</code></a> 上的 <code>timeout=</code> 参数限制单次节点尝试可执行多久，可传数字（秒）、<code>timedelta</code> 或 <a href="https://reference.langchain.com/python/langgraph/types/TimeoutPolicy" target="_blank" rel="noopener noreferrer"><code>TimeoutPolicy</code></a> 分别设置运行与空闲限制：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from datetime import timedelta
+from langgraph.types import TimeoutPolicy
+
+# Simple wall-clock cap
+builder.add_node(&quot;call_model&quot;, call_model, timeout=60)
+builder.add_node(&quot;call_model&quot;, call_model, timeout=timedelta(minutes=2))
+
+# Separate run and idle limits
+builder.add_node(
+    &quot;call_model&quot;,
+    call_model,
+    timeout=TimeoutPolicy(run_timeout=120, idle_timeout=30),
+)</code></pre></div>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div>
+<div class="callout-body">节点超时仅适用于<strong>异步</strong>节点；带 <code>timeout</code> 的同步节点在编译时会报错。要包装阻塞 I/O，可在异步节点内使用 <code>asyncio.to_thread</code>。</div>
+</div>
+<h3 id="运行超时run-timeout">运行超时（Run timeout）</h3>
+<p><code>run_timeout</code> 是对单次尝试的硬性墙钟上限，无论节点是否活跃都不会刷新：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.types import TimeoutPolicy
+
+builder.add_node(
+    &quot;call_model&quot;,
+    call_model,
+    timeout=TimeoutPolicy(run_timeout=120),
+)</code></pre></div>
+<p>超时后 LangGraph 抛出 <a href="https://reference.langchain.com/python/langgraph/errors/NodeTimeoutError" target="_blank" rel="noopener noreferrer"><code>NodeTimeoutError</code></a>，清除失败尝试的所有写入，并交给重试策略决定是否重试。</p>
+<h3 id="空闲超时idle-timeout">空闲超时（Idle timeout）</h3>
+<p><code>idle_timeout</code> 是可被进度重置的上限：只有当节点在指定时长内没有可观察进展时才会触发；与 <code>run_timeout</code> 不同，节点每次产生进度信号都会重置计时器：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">builder.add_node(
+    &quot;call_model&quot;,
+    call_model,
+    timeout=TimeoutPolicy(idle_timeout=30),
+)</code></pre></div>
+<p>可同时设置 <code>run_timeout</code> 与 <code>idle_timeout</code>，先触发者取消当前尝试。</p>
+<h4 id="进度信号">进度信号</h4>
+<p>在默认 <code>refresh_on="auto"</code> 下，以下任一情况会重置空闲计时器：</p>
+<ul>
+<li>通过 <code>CONFIG_KEY_SEND</code> 的状态写入</li>
+<li>流式输出（产生的异步流块）</li>
+<li>子任务调度</li>
+<li>运行时流写入器调用</li>
+<li>来自该节点或其子级的任意 LangChain 回调事件（LLM token、工具调用、链开始/结束等）</li>
+</ul>
+<h4 id="心跳模式">心跳模式</h4>
+<p>设置 <code>refresh_on="heartbeat"</code> 可把刷新来源收窄为显式 <code>runtime.heartbeat()</code> 调用，适合需要严格「空闲」定义、不想被啰嗦的下级重置的场景：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">builder.add_node(
+    &quot;call_model&quot;,
+    call_model,
+    timeout=TimeoutPolicy(idle_timeout=30, refresh_on=&quot;heartbeat&quot;),
+)</code></pre></div>
+<h4 id="手动心跳">手动心跳</h4>
+<p>对于不会自然发出进度信号的长运行工作，可调用 <code>runtime.heartbeat()</code> 手动重置空闲计时器：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import StateGraph, START, END
+from langgraph.runtime import Runtime
+from langgraph.types import TimeoutPolicy
+from typing_extensions import TypedDict
+
+class State(TypedDict):
+    result: str
+
+async def long_running_node(state: State, runtime: Runtime) -&gt; State:
+    for batch in fetch_batches():
+        process(batch)
+        runtime.heartbeat()  # [!code highlight]
+    return {&quot;result&quot;: &quot;done&quot;}
+
+builder = StateGraph(State)
+builder.add_node(
+    &quot;long_running_node&quot;,
+    long_running_node,
+    timeout=TimeoutPolicy(idle_timeout=30, refresh_on=&quot;heartbeat&quot;),
+)
+builder.add_edge(START, &quot;long_running_node&quot;)
+builder.add_edge(&quot;long_running_node&quot;, END)</code></pre></div>
+<p>在非空闲超时的尝试中 <code>runtime.heartbeat()</code> 是空操作，因此可以无条件调用。</p>
+<h3 id="nodetimeouterror">NodeTimeoutError</h3>
+<p>超时触发时，LangGraph 抛出 <a href="https://reference.langchain.com/python/langgraph/errors/NodeTimeoutError" target="_blank" rel="noopener noreferrer"><code>NodeTimeoutError</code></a>，附带触发了哪个限制的结构化上下文：</p>
+<div class="table-wrap"><table><thead><tr><th>属性</th><th>类型</th><th>说明</th></tr></thead><tbody>
+<tr><td><code>node</code></td><td><code>str</code></td><td>执行超时的节点名。</td></tr>
+<tr><td><code>elapsed</code></td><td><code>float</code></td><td>超时触发前经过的秒数。</td></tr>
+<tr><td><code>kind</code></td><td><code>Literal["idle", "run"]</code></td><td>触发的是哪种超时。</td></tr>
+<tr><td><code>idle_timeout</code></td><td>`float \</td><td>None`</td><td>配置的空闲超时（秒），如有。</td></tr>
+<tr><td><code>run_timeout</code></td><td>`float \</td><td>None`</td><td>配置的运行超时（秒），如有。</td></tr>
+</tbody></table></div>
+<p><code>NodeTimeoutError</code> 默认可重试。将 <code>timeout</code> 与重试策略组合开箱即用：每次新尝试都会重置超时计时器，超时尝试的写入在下次重试前被清除。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.types import RetryPolicy, TimeoutPolicy
+
+builder.add_node(
+    &quot;call_model&quot;,
+    call_model,
+    timeout=TimeoutPolicy(idle_timeout=30),
+    retry_policy=RetryPolicy(max_attempts=3),
+)</code></pre></div>
+<h3 id="用-send-动态设置超时">用 Send 动态设置超时</h3>
+<p>使用 <a href="https://reference.langchain.com/python/langgraph/types/Send" target="_blank" rel="noopener noreferrer"><code>Send</code></a> 动态派发节点时（例如 map-reduce 模式），可直接在 <code>Send</code> 上传递超时，覆盖目标节点的静态超时：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.types import Send, TimeoutPolicy
+
+def fan_out(state: OverallState):
+    return [
+        Send(&quot;process_item&quot;, {&quot;item&quot;: item}, timeout=TimeoutPolicy(idle_timeout=15))
+        for item in state[&quot;items&quot;]
+    ]</code></pre></div>
+<p>若 <code>Send</code> 上省略超时，则使用目标节点在 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_node" target="_blank" rel="noopener noreferrer"><code>add_node</code></a> 时设置的超时，便于为节点设默认值并针对个别调用收紧。</p>
+<h2 id="错误处理">错误处理</h2>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">需要 <code>langgraph&gt;=1.2</code>。</div>
+</div>
+<p>错误处理器在节点失败且所有重试耗尽后运行，接收当前状态，可更新状态或用 <a href="https://reference.langchain.com/python/langgraph/types/Command" target="_blank" rel="noopener noreferrer"><code>Command</code></a> 路由到其他节点，适合 Saga 补偿流程，让系统优雅恢复而非中止整张图。</p>
+<p>向 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_node" target="_blank" rel="noopener noreferrer"><code>add_node</code></a> 传入 <code>error_handler=</code>：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.errors import NodeError
+from langgraph.types import Command, RetryPolicy
+from langgraph.graph import StateGraph, START
+from typing_extensions import TypedDict
+
+class State(TypedDict):
+    status: str
+
+def charge_payment(state: State) -&gt; State:
+    raise RuntimeError(&quot;payment gateway timeout&quot;)
+
+def payment_error_handler(state: State, error: NodeError) -&gt; Command:
+    return Command(
+        update={&quot;status&quot;: f&quot;compensated: {error.error}&quot;},
+        goto=&quot;finalize&quot;,
+    )
+
+def finalize(state: State) -&gt; State:
+    return state
+
+graph = (
+    StateGraph(State)
+    .add_node(
+        &quot;charge_payment&quot;,
+        charge_payment,
+        retry_policy=RetryPolicy(max_attempts=3, retry_on=ConnectionError),
+        error_handler=payment_error_handler,
+    )
+    .add_node(&quot;finalize&quot;, finalize)
+    .add_edge(START, &quot;charge_payment&quot;)
+    .compile()
+)</code></pre></div>
+<p>处理器仅在重试策略耗尽后触发；若未配置重试策略则立即触发。重试策略与错误处理器彼此解耦，可独立配置何时重试、何时补偿。</p>
+<h3 id="nodeerror">NodeError</h3>
+<p>错误处理器通过带类型的 <code>error: NodeError</code> 参数接收失败上下文，由类型注解注入（与 <code>runtime: Runtime</code> 相同）：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.errors import NodeError
+
+def my_handler(state: State, error: NodeError) -&gt; Command:
+    print(f&quot;Node {error.node} failed with: {error.error}&quot;)
+    return Command(update={&quot;status&quot;: &quot;recovered&quot;}, goto=&quot;next_step&quot;)</code></pre></div>
+<p><a href="https://reference.langchain.com/python/langgraph/errors/NodeError" target="_blank" rel="noopener noreferrer"><code>NodeError</code></a> 是含两个字段的冻结 dataclass：</p>
+<div class="table-wrap"><table><thead><tr><th>属性</th><th>类型</th><th>说明</th></tr></thead><tbody>
+<tr><td><code>node</code></td><td><code>str</code></td><td>执行失败的节点名。</td></tr>
+<tr><td><code>error</code></td><td><code>BaseException</code></td><td>失败节点抛出的异常。</td></tr>
+</tbody></table></div>
+<p><code>error: NodeError</code> 参数是可选的，不需要失败上下文的处理器可使用 <code>(state)</code> 或 <code>(state, runtime)</code> 等更简单的签名。</p>
+<h3 id="用-command-路由">用 Command 路由</h3>
+<p>错误处理器可返回 <a href="https://reference.langchain.com/python/langgraph/types/Command" target="_blank" rel="noopener noreferrer"><code>Command</code></a> 以更新状态并路由到指定节点，实现 Saga / 补偿模式：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.errors import NodeError
+from langgraph.types import Command, RetryPolicy
+from langgraph.graph import StateGraph, START
+from typing_extensions import TypedDict
+
+class State(TypedDict):
+    status: str
+
+def reserve_inventory(state: State) -&gt; State:
+    return {&quot;status&quot;: &quot;reserved&quot;}
+
+def charge_payment(state: State) -&gt; State:
+    raise RuntimeError(&quot;payment timeout&quot;)
+
+def payment_error_handler(state: State, error: NodeError) -&gt; Command:
+    return Command(
+        update={&quot;status&quot;: f&quot;compensated_after_{error.node}: {error.error}&quot;},
+        goto=&quot;finalize&quot;,
+    )
+
+def finalize(state: State) -&gt; State:
+    return state
+
+graph = (
+    StateGraph(State)
+    .add_node(&quot;reserve_inventory&quot;, reserve_inventory)
+    .add_node(
+        &quot;charge_payment&quot;,
+        charge_payment,
+        retry_policy=RetryPolicy(max_attempts=3, retry_on=ConnectionError),
+        error_handler=payment_error_handler,
+    )
+    .add_node(&quot;finalize&quot;, finalize)
+    .add_edge(START, &quot;reserve_inventory&quot;)
+    .add_edge(&quot;reserve_inventory&quot;, &quot;charge_payment&quot;)
+    .compile()
+)</code></pre></div>
+<p><code>charge_payment</code> 对 <code>ConnectionError</code> 最多重试 3 次；若重试耗尽（或错误不是 <code>ConnectionError</code>），处理器会更新状态并路由到 <code>finalize</code> 进行补偿，而不是中止图。</p>
+<h3 id="恢复安全的失败">恢复安全的失败</h3>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">失败来源会写入检查点。若节点失败后、处理器完成前图被中断或进程崩溃，从检查点恢复时处理器看到的 <code>NodeError</code> 上下文完全相同。</div>
+</div>
+<h3 id="与-interrupt-的交互">与 <code>interrupt()</code> 的交互</h3>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div>
+<div class="callout-body">节点内抛出的 <code>interrupt()</code> <strong>不会</strong>路由到错误处理器。中断使用 <code>GraphBubbleUp</code> 机制为人在回路工作流暂停图执行，会绕过重试策略与错误处理器，图照常暂停。</div>
+</div>
+<h3 id="子图失败">子图失败</h3>
+<p>若节点包装了子图且子图抛出未处理异常，该异常会冒泡到父节点；父节点若有错误处理器，处理器会以 <code>error.error</code> 中携带的子图异常触发。</p>
+<h2 id="恢复策略">恢复策略</h2>
+<p>重试与错误处理器负责自动重试及耗尽后的补偿，另外两种常见模式则写在节点逻辑中：</p>
+<div class="table-wrap"><table><thead><tr><th>策略</th><th>谁来修复</th><th>机制</th></tr></thead><tbody>
+<tr><td>瞬时错误</td><td>系统</td><td>节点上的 <a href="#重试">Retry policy</a></td></tr>
+<tr><td>重试后仍失败的故障</td><td>开发者</td><td><a href="#错误处理"><code>error_handler</code> / <code>errorHandler</code></a>（Saga / 补偿）</td></tr>
+<tr><td>LLM 可恢复错误</td><td>LLM</td><td>把错误写入状态并用 <a href="https://reference.langchain.com/python/langgraph/types/Command" target="_blank" rel="noopener noreferrer"><code>Command</code></a> 路由回退</td></tr>
+<tr><td>用户可修复错误</td><td>人工</td><td>用 <a href="interrupts.html"><code>interrupt()</code></a> 暂停</td></tr>
+<tr><td>意外错误</td><td>开发者</td><td>让异常冒泡，使运行失败</td></tr>
+</tbody></table></div>
+<h3 id="llm-可恢复错误">LLM 可恢复错误</h3>
+<p>当工具调用或解析失败且模型可自行纠正时，在节点中捕获错误、写入状态并路由回智能体，让 LLM 调整：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import Literal
+
+from langgraph.types import Command
+from typing_extensions import TypedDict
+
+
+class ToolError(Exception):
+    &quot;&quot;&quot;Raised when a tool call fails in a way the model can correct.&quot;&quot;&quot;
+
+
+class State(TypedDict):
+    tool_call: str
+    tool_result: str | None
+
+
+def run_tool(tool_call: str) -&gt; str:
+    if tool_call == &quot;bad&quot;:
+        raise ToolError(&quot;invalid args&quot;)
+    return f&quot;ok:{tool_call}&quot;
+
+
+def execute_tool(state: State) -&gt; Command[Literal[&quot;agent&quot;, &quot;execute_tool&quot;]]:
+    try:
+        result = run_tool(state[&quot;tool_call&quot;])
+        return Command(update={&quot;tool_result&quot;: result}, goto=&quot;agent&quot;)
+    except ToolError as e:
+        # Let the LLM see what went wrong and try again
+        return Command(
+            update={&quot;tool_result&quot;: f&quot;Tool error: {e}&quot;},
+            goto=&quot;agent&quot;,
+        )</code></pre></div>
+<p>这是应用级控制流而非 <code>error_handler</code>，节点处理已知失败模式并保持运行继续。</p>
+<h3 id="意外错误">意外错误</h3>
+<p>不要捕获自己无法处理的失败。没有匹配的重试策略或错误处理器时，异常会冒泡并使运行失败，便于修复缺陷：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing_extensions import TypedDict
+
+
+class EmailAgentState(TypedDict):
+    draft_response: str
+
+
+class EmailService:
+    def send(self, body: str) -&gt; None:
+        raise RuntimeError(f&quot;SMTP unavailable while sending: {body}&quot;)
+
+
+email_service = EmailService()
+
+
+def send_reply(state: EmailAgentState) -&gt; EmailAgentState:
+    # Do not catch unexpected failures here. Let them bubble up and fail the run.
+    email_service.send(state[&quot;draft_response&quot;])
+    return state</code></pre></div>
+<h2 id="图级默认配置">图级默认配置</h2>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">需要 <code>langgraph&gt;=1.2</code>。</div>
+</div>
+<p>无需在每次 <code>add_node</code> 调用中重复 <code>retry_policy=</code>、<code>error_handler=</code>、<code>timeout=</code> 或 <code>cache_policy=</code>，可用 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph/set_node_defaults" target="_blank" rel="noopener noreferrer"><code>set_node_defaults</code></a> 在一处配置图级默认值：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.errors import NodeError
+from langgraph.types import RetryPolicy, TimeoutPolicy
+from langgraph.graph import StateGraph, START
+from typing_extensions import TypedDict
+
+class State(TypedDict):
+    status: str
+
+def default_error_handler(state: State, error: NodeError) -&gt; State:
+    return {&quot;status&quot;: f&quot;handled: {error.error}&quot;}
+
+graph = (
+    StateGraph(State)
+    .set_node_defaults(
+        retry_policy=RetryPolicy(max_attempts=3),
+        error_handler=default_error_handler,
+        timeout=TimeoutPolicy(run_timeout=30),
+    )
+    .add_node(&quot;step_a&quot;, step_a)
+    .add_node(&quot;step_b&quot;, step_b)
+    .add_edge(START, &quot;step_a&quot;)
+    .compile()
+)</code></pre></div>
+<p><code>step_a</code> 与 <code>step_b</code> 现在共享相同的重试策略、错误处理器与超时，无需重复配置。</p>
+<h3 id="优先级">优先级</h3>
+<p>直接传给 <code>add_node()</code> 的节点级值始终覆盖 <code>set_node_defaults()</code> 设置的默认值；默认值在 <code>compile()</code> 时解析，因此 <code>set_node_defaults()</code> 可在 <code>add_node()</code> 之前或之后以任意顺序调用：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">graph = (
+    StateGraph(State)
+    .set_node_defaults(error_handler=default_error_handler)
+    .add_node(&quot;step_a&quot;, step_a)                                     # uses default_error_handler
+    .add_node(&quot;step_b&quot;, step_b, error_handler=custom_error_handler) # uses custom_error_handler
+    .add_edge(START, &quot;step_a&quot;)
+    .compile()
+)</code></pre></div>
+<h3 id="默认错误处理器">默认错误处理器</h3>
+<p>当每次图运行都对应一个外部流程（例如后台任务行），且任何未处理节点失败都应把该流程标为失败时，<code>error_handler</code> 默认值尤其有用，无需在每个 <code>add_node</code> 上重复 <code>error_handler=</code>。某步骤需要自身逻辑时，节点级处理器仍然优先：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.errors import NodeError
+from langgraph.graph import StateGraph, START
+from langgraph.types import Command, RetryPolicy
+from typing_extensions import TypedDict
+
+class State(TypedDict):
+    process_id: str
+    status: str
+
+def fetch_data(state: State) -&gt; State:
+    return {&quot;status&quot;: &quot;fetched&quot;}
+
+def charge_payment(state: State) -&gt; State:
+    raise RuntimeError(&quot;payment timeout&quot;)
+
+def finalize(state: State) -&gt; State:
+    return state
+
+def mark_process_failed(state: State, error: NodeError) -&gt; State:
+    # Persist failure on the external process row keyed by process_id.
+    return {&quot;status&quot;: f&quot;failed at {error.node}: {error.error}&quot;}
+
+def refund_payment(state: State, error: NodeError) -&gt; Command:
+    return Command(
+        update={&quot;status&quot;: f&quot;compensated after {error.node}&quot;},
+        goto=&quot;finalize&quot;,
+    )
+
+graph = (
+    StateGraph(State)
+    .set_node_defaults(
+        retry_policy=RetryPolicy(max_attempts=3),
+        error_handler=mark_process_failed,
+    )
+    .add_node(&quot;fetch_data&quot;, fetch_data)  # uses mark_process_failed
+    .add_node(
+        &quot;charge_payment&quot;,
+        charge_payment,
+        error_handler=refund_payment,  # overrides the graph-wide default
+    )
+    .add_node(&quot;finalize&quot;, finalize)
+    .add_edge(START, &quot;fetch_data&quot;)
+    .add_edge(&quot;fetch_data&quot;, &quot;charge_payment&quot;)
+    .compile()
+)</code></pre></div>
+<p>若 <code>fetch_data</code> 重试后失败，运行 <code>mark_process_failed</code>；若 <code>charge_payment</code> 重试后失败，则运行 <code>refund_payment</code>，因为节点级处理器覆盖了默认值。</p>
+<p>该处理器接受 <a href="#错误处理">Error handling</a> 中所述的相同 <code>(state, error: NodeError)</code> 签名；若需访问 <code>thread_id</code> 等配置值，还可选接受 <code>RunnableConfig</code> 作为第三个参数：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain_core.runnables import RunnableConfig
+
+def mark_process_failed(
+    state: State, error: NodeError, config: RunnableConfig
+) -&gt; State:
+    thread_id = config[&quot;configurable&quot;].get(&quot;thread_id&quot;)
+    return {&quot;status&quot;: f&quot;failed on thread {thread_id}: {error.error}&quot;}</code></pre></div>
+<h3 id="适用性矩阵">适用性矩阵</h3>
+<p>并非所有默认值都适用于所有节点类型；错误处理器节点（通过 <code>add_node(error_handler=...)</code> 注册）被排除在某些默认值之外，以防不安全行为：</p>
+<div class="table-wrap"><table><thead><tr><th><code>set_node_defaults</code> 参数</th><th>适用于普通节点</th><th>适用于错误处理器节点</th><th>原因</th></tr></thead><tbody>
+<tr><td><code>retry_policy</code></td><td>✅</td><td>✅</td><td>处理器在瞬时故障下也应重试</td></tr>
+<tr><td><code>timeout</code></td><td>✅</td><td>✅</td><td>卡住的处理器也应像普通节点一样被取消</td></tr>
+<tr><td><code>error_handler</code></td><td>✅</td><td>❌</td><td>处理器绝不能捕获自己</td></tr>
+<tr><td><code>cache_policy</code></td><td>✅</td><td>❌</td><td>缓存处理器结果不安全</td></tr>
+</tbody></table></div>
+<h3 id="作用域">作用域</h3>
+<p>父图设置的默认值<strong>不会</strong>被子图继承，每张图各自维护默认值。</p>
+<h2 id="优雅关闭">优雅关闭</h2>
+<p>协作式关闭让你在当前超步完成后停止进行中的图运行，并保存可恢复的检查点，适用于处理 SIGTERM 信号或需要在不丢失工作的前提下回收资源的外部管理器。</p>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">需要 <code>langgraph&gt;=1.2</code>。</div>
+</div>
+<p>创建 <a href="https://reference.langchain.com/python/langgraph/runtime/RunControl" target="_blank" rel="noopener noreferrer"><code>RunControl</code></a> 并作为 <code>control=</code> 传给 <code>invoke</code> 或 <code>stream</code>，从任意线程调用 <code>request_drain()</code> 即可发出停止信号：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.runtime import RunControl
+from langgraph.errors import GraphDrained
+
+control = RunControl()
+
+# In a signal handler or supervisor:
+# control.request_drain(&quot;sigterm&quot;)
+
+try:
+    result = graph.invoke(inputs, config, control=control)
+except GraphDrained as e:
+    # The graph stopped early and saved a checkpoint.
+    # Resume later with the same config.
+    print(f&quot;Drained: {e.reason}&quot;)</code></pre></div>
+<h3 id="语义">语义</h3>
+<p>排空（drain）是协作式的，只在超步之间生效，绝不会抢占正在运行的工作：</p>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>行为</th></tr></thead><tbody>
+<tr><td>节点执行中</td><td>运行至完成，排空在下一个超步生效。</td></tr>
+<tr><td>带重试策略的节点正在重试</td><td>重试循环执行至耗尽或成功，之后再生效。</td></tr>
+<tr><td>图在同一时刻自然完成</td><td>正常返回，可检查 <code>control.drain_requested</code> 以区别于普通运行。</td></tr>
+<tr><td>仍有后续超步</td><td>抛出 <code>GraphDrained(reason)</code>，检查点已保存且可恢复。</td></tr>
+<tr><td>子图请求排空</td><td><code>GraphDrained</code> 向上冒泡到父图，并在父图自己的下一个超步边界停止。</td></tr>
+</tbody></table></div>
+<h3 id="排空后恢复">排空后恢复</h3>
+<p>用相同的 <code>thread_id</code> 调用 <code>invoke(None, config)</code> 恢复被排空的运行：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">result = graph.invoke(None, config)</code></pre></div>
+<h3 id="在节点内读取排空状态">在节点内读取排空状态</h3>
+<p>通过 <code>runtime</code> 参数访问排空状态，在到达超步边界前调整节点行为：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.runtime import Runtime
+
+async def my_node(state: State, runtime: Runtime) -&gt; State:
+    if runtime.drain_requested:
+        # Skip expensive work and return a minimal result
+        return {&quot;status&quot;: &quot;skipped&quot;, &quot;reason&quot;: runtime.drain_reason}
+    return {&quot;status&quot;: await do_work()}</code></pre></div>
+<h3 id="sigterm-钩子模式">SIGTERM 钩子模式</h3>
+<p>处理进程关闭的推荐模式：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import signal
+from langgraph.runtime import RunControl
+from langgraph.errors import GraphDrained
+
+control = RunControl()
+signal.signal(signal.SIGTERM, lambda *_: control.request_drain(&quot;sigterm&quot;))
+
+try:
+    result = graph.invoke(inputs, config, control=control)
+except GraphDrained as e:
+    log.info(&quot;graph drained: %s&quot;, e.reason)
+    # Resume on next startup with the same config</code></pre></div>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body"><code>request_drain()</code> 不会取消正在运行的 asyncio 任务或杀死线程。若要设置硬性上限，请将排空与优雅超时及任务取消结合使用。</div>
+</div>
+<h2 id="限制">限制</h2>
+<ul>
+<li><strong>超时仅支持异步</strong>：带 <code>timeout</code> 的同步节点在编译时被拒绝。</li>
+<li><strong>每节点仅一个处理器</strong>：每个节点最多一个 <code>error_handler</code>。</li>
+<li><strong>处理器失败会冒泡</strong>：若错误处理器自身抛错，该异常会像节点没有处理器一样向上传播。</li>
+<li><strong><code>set_node_defaults</code> 不被子图继承</strong>：每张图独立管理自己的默认配置。</li>
+</ul></article>
+<div class="pager"><a class="pager-link" href="stores.html"><span>← 上一篇</span><strong>Stores</strong></a><a class="pager-link next" href="streaming.html"><span>下一篇 →</span><strong>Streaming</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#重试">重试</a></li><li class="toc-l3"><a href="#默认行为">默认行为</a></li><li class="toc-l3"><a href="#参数">参数</a></li><li class="toc-l3"><a href="#自定义重试逻辑">自定义重试逻辑</a></li><li class="toc-l3"><a href="#查看重试状态">查看重试状态</a></li><li class="toc-l2"><a href="#重试边界与幂等性">重试边界与幂等性</a></li><li class="toc-l3"><a href="#用幂等键保护副作用">用幂等键保护副作用</a></li><li class="toc-l3"><a href="#把缺失的确认视为未知">把缺失的确认视为未知</a></li><li class="toc-l2"><a href="#超时">超时</a></li><li class="toc-l3"><a href="#运行超时run-timeout">运行超时（Run timeout）</a></li><li class="toc-l3"><a href="#空闲超时idle-timeout">空闲超时（Idle timeout）</a></li><li class="toc-l3"><a href="#nodetimeouterror">NodeTimeoutError</a></li><li class="toc-l3"><a href="#用-send-动态设置超时">用 Send 动态设置超时</a></li><li class="toc-l2"><a href="#错误处理">错误处理</a></li><li class="toc-l3"><a href="#nodeerror">NodeError</a></li><li class="toc-l3"><a href="#用-command-路由">用 Command 路由</a></li><li class="toc-l3"><a href="#恢复安全的失败">恢复安全的失败</a></li><li class="toc-l3"><a href="#与-interrupt-的交互">与 <code>interrupt()</code> 的交互</a></li><li class="toc-l3"><a href="#子图失败">子图失败</a></li><li class="toc-l2"><a href="#恢复策略">恢复策略</a></li><li class="toc-l3"><a href="#llm-可恢复错误">LLM 可恢复错误</a></li><li class="toc-l3"><a href="#意外错误">意外错误</a></li><li class="toc-l2"><a href="#图级默认配置">图级默认配置</a></li><li class="toc-l3"><a href="#优先级">优先级</a></li><li class="toc-l3"><a href="#默认错误处理器">默认错误处理器</a></li><li class="toc-l3"><a href="#适用性矩阵">适用性矩阵</a></li><li class="toc-l3"><a href="#作用域">作用域</a></li><li class="toc-l2"><a href="#优雅关闭">优雅关闭</a></li><li class="toc-l3"><a href="#语义">语义</a></li><li class="toc-l3"><a href="#排空后恢复">排空后恢复</a></li><li class="toc-l3"><a href="#在节点内读取排空状态">在节点内读取排空状态</a></li><li class="toc-l3"><a href="#sigterm-钩子模式">SIGTERM 钩子模式</a></li><li class="toc-l2"><a href="#限制">限制</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

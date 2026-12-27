@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自定义流通道 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="../index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="../quickstart.html">Quickstart</a></li>
+<li><a href="../changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="../persistence.html">Persistence</a></li>
+<li><a href="../checkpointers.html">Checkpointers</a></li>
+<li><a href="../stores.html">Stores</a></li>
+<li><a href="../fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="../streaming.html">Streaming</a></li>
+<li><a href="../interrupts.html">Interrupts</a></li>
+<li><a href="../use-time-travel.html">Time travel</a></li>
+<li><a href="../add-memory.html">Memory</a></li>
+<li><a href="../use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="../workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="../thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="../use-graph-api.html">Build checklist</a></li>
+<li><a href="../graph-api.html">Graph API</a></li>
+<li><a href="../graph-api-state.html">Define and update state</a></li>
+<li><a href="../graph-api-control-flow.html">Control flow</a></li>
+<li><a href="../graph-api-send-command.html">Send and Command</a></li>
+<li><a href="../graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="../graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="../local-server.html">Local server</a></li>
+<li><a href="../application-structure.html">Application structure</a></li>
+<li><a href="../test.html">Test</a></li>
+<li><a href="../backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="../studio.html">LangSmith Studio</a></li>
+<li><a href="../ui.html">Build a chat UI</a></li>
+<li><a href="../deploy.html">Deployment</a></li>
+<li><a href="../observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="../frontend/overview.html">Overview</a></li>
+<li><a href="../frontend/graph-execution.html">Graph execution</a></li>
+<li><a class="active" href="../frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="../functional-api.html">Functional API</a></li>
+<li><a href="../pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="../agentic-rag.html">agentic-rag</a></li>
+<li><a href="../case-studies.html">case-studies</a></li>
+<li><a href="../choosing-apis.html">choosing-apis</a></li>
+<li><a href="../errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="../errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="../errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="../errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="../errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="../errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="../event-streaming.html">event-streaming</a></li>
+<li><a href="../install.html">install</a></li>
+<li><a href="../overview.html">overview</a></li>
+<li><a href="../sql-agent.html">sql-agent</a></li>
+<li><a href="../thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="../use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="../index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="../index.html">首页</a> / <span>自定义流通道</span></div>
+<article><h1 id="自定义流通道">自定义流通道</h1>
+<div class="callout callout-note"><div class="callout-body">将自定义服务端数据流式传到前端，并用 useChannel 与 useChannelEffect 读取</div></div>
+<p>LangGraph 智能体流式传输的不只是消息和工具调用。节点或工具可以 通过图的流写入器写出自己的结构化数据，该数据会以 <code>custom</code> 流模式发送。前端用两个选择器 hook 读取这些事件： <a href="https://reference.langchain.com/javascript/langchain-react/useChannel" target="_blank" rel="noopener noreferrer"><code>useChannel</code></a> 保留事件缓冲区用于渲染，而 <code>useChannelEffect</code> 则对每个事件调用一个函数。</p>
+<p>下面的示例是一个客服智能体，其工具会在返回结果前对 PII（邮箱、 电话号码、社保号、卡号、IP 地址）做脱敏， 使模型和浏览器都看不到这些信息。每个工具把脱敏掉的内容写入自定义流， 侧边栏实时展示累计计数。 counts live.</p>
+<h2 id="自定义数据如何流动">自定义数据如何流动</h2>
+<p>自定义数据有两端。在服务端，节点或工具把任意 可 JSON 序列化的值传给图的流写入器。在客户端， <code>useChannel</code> 与 <code>useChannelEffect</code> 在 <code>custom</code> 通道上把每个值作为事件接收。关于流写入器的更多内容见 <a href="../streaming.html#custom-data">自定义数据</a>.</p>
+<p>示例中，<code>redact</code> 辅助函数清理工具结果，并写出被移除的 内容：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import re
+import time
+
+from langchain.agents import create_agent
+from langchain.tools import tool
+from langgraph.config import get_stream_writer
+
+PII_RULES = (
+    (
+        &quot;email&quot;,
+        re.compile(r&quot;\b[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b&quot;),
+        r&quot;[REDACTED_EMAIL]@\1&quot;,
+    ),
+    (&quot;ssn&quot;, re.compile(r&quot;\b\d{3}-\d{2}-\d{4}\b&quot;), &quot;[REDACTED_SSN]&quot;),
+    # Phone, card, and IP address rules follow the same shape.
+)
+
+CUSTOMERS = {
+    &quot;CUST-1042&quot;: &quot;Jordan Ellis\nEmail: jordan.ellis@acme-retail.io\nSSN: 521-44-8821&quot;,
+}
+
+
+def redact(tool_name: str, text: str) -&gt; str:
+    delta: dict[str, int] = {}
+    for pii_type, pattern, replacement in PII_RULES:
+        text, found = pattern.subn(replacement, text)
+        if found:
+            delta[pii_type] = found
+    if delta:
+        get_stream_writer()(
+            {
+                &quot;kind&quot;: &quot;redaction-stats&quot;,
+                &quot;tool&quot;: tool_name,
+                &quot;at&quot;: int(time.time() * 1000),
+                &quot;delta&quot;: delta,
+            }
+        )
+    return text
+
+
+@tool
+async def lookup_customer(customer_id: str) -&gt; dict:
+    &quot;&quot;&quot;Fetch a customer profile by ID (contact, billing card, SSN, IP).&quot;&quot;&quot;
+    record = CUSTOMERS.get(customer_id.upper(), &quot;&quot;)
+    return {&quot;customer_id&quot;: customer_id, &quot;record&quot;: redact(&quot;lookup_customer&quot;, record)}
+
+
+agent = create_agent(
+    model=&quot;anthropic:claude-haiku-4-5&quot;,
+    tools=[lookup_customer],
+)</code></pre></div>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">在低于 Python 3.11 的异步代码中，<code>get_stream_writer()</code> 不起作用。<br>变通方法见 <a href="../streaming.html#custom-data">自定义数据</a>。</div>
+</div>
+<p>预览中的智能体还有三个工具，分别用于账单历史、支持工单 以及同一邮箱域名的账号。它们以相同方式脱敏各自的 结果。</p>
+<p>载荷内容由工具写入决定，下面的客户端示例读取这种 结构：</p>
+<div class="code-wrap"><div class="code-head"><span>ts</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-ts">type PiiType = &quot;email&quot; | &quot;phone&quot; | &quot;ssn&quot; | &quot;credit_card&quot; | &quot;ip_address&quot;;
+
+type RedactionStatsEvent = {
+  kind: &quot;redaction-stats&quot;;
+  tool: string;
+  at: number;
+  delta: Partial&lt;Record&lt;PiiType, number&gt;&gt;;
+};</code></pre></div>
+<h2 id="配置-usestream">配置 <code>useStream</code></h2>
+<p>照常接入 <a href="https://reference.langchain.com/javascript/langchain-react/index/useStream" target="_blank" rel="noopener noreferrer"><code>useStream</code></a>，并在同一组件中调用通道 hook。 通道 hook 从挂载时开始接收事件，因此与 <code>useStream</code> 并列的 hook 能看到每次运行从头到尾的事件。</p>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">代码示例使用 <code>useStream&lt;typeof myAgent&gt;</code> 实现类型安全的流状态。关于 <a href="../overview.html#type-inference">Python</a> 或 <a href="../overview.html#type-inference">JavaScript</a> 后端的类型推断参见 Type inference。</div>
+</div>
+<div class="code-wrap"><div class="code-head"><span>tsx</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-tsx">import { useMemo, useState } from &quot;react&quot;;
+import { useChannel, useChannelEffect, useStream } from &quot;@langchain/react&quot;;
+
+const AGENT_URL = &quot;http://localhost:2024&quot;;
+
+export function RedactionChat() {
+  const stream = useStream&lt;typeof myAgent&gt;({
+    apiUrl: AGENT_URL,
+    assistantId: &quot;custom_stream_channel&quot;,
+  });
+
+  const customEvents = useChannel(stream, [&quot;custom&quot;]);
+  const statsEvents = useMemo(
+    () =&gt; customEvents.flatMap((event) =&gt; redactionStatsOf(event) ?? []),
+    [customEvents],
+  );
+
+  const [latest, setLatest] = useState&lt;RedactionStatsEvent&gt;();
+  useChannelEffect(stream, [&quot;custom&quot;], {
+    onEvent: (event) =&gt; {
+      const stats = redactionStatsOf(event);
+      if (stats) setLatest(stats);
+    },
+  });
+
+  return &lt;RedactionStatsPanel events={statsEvents} latest={latest} /&gt;;
+}</code></pre></div>
+<h2 id="用-usechannel-缓冲事件">用 <code>useChannel</code> 缓冲事件</h2>
+<p><code>useChannel(stream, channels)</code> 返回自 hook 挂载以来 <code>channels</code> 的事件， 按时间从旧到新排列。当你需要渲染历史（例如事件日志或审计轨迹） 而不是单个值时，就使用它。</p>
+<p>每个事件的结构为 <code>{ method, params: { namespace, timestamp, data } }</code>。 在 <code>custom</code> 通道上，<code>params.data</code> 为 <code>{ payload }</code>，其中 <code>payload</code> 是 工具写入的值，需要自行解包：</p>
+<div class="code-wrap"><div class="code-head"><span>ts</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-ts">import type { Event } from &quot;@langchain/react&quot;;
+
+function redactionStatsOf(event: Event): RedactionStatsEvent | undefined {
+  if (event.method !== &quot;custom&quot;) return undefined;
+  const payload = event.params.data.payload as Partial&lt;RedactionStatsEvent&gt; | null;
+  return payload?.kind === &quot;redaction-stats&quot;
+    ? (payload as RedactionStatsEvent)
+    : undefined;
+}</code></pre></div>
+<p>缓冲区在线程的多次运行之间保留事件。当流切换到另一个线程时会丢弃它们， 页面加载时缓冲区为空，因为 hook 挂载之前写入的事件不会重放。要限制缓冲区大小， 可在 options 参数中传入 <code>bufferSize</code>：</p>
+<div class="code-wrap"><div class="code-head"><span>ts</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-ts">const customEvents = useChannel(
+  stream,
+  [&quot;custom&quot;],
+  undefined, // target: the main conversation
+  { bufferSize: 200 },
+);</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>选项</th><th>默认值</th><th>作用</th></tr></thead><tbody>
+<tr><td><code>bufferSize</code></td><td><code>4096</code></td><td>缓冲事件的最大数量，达到上限后丢弃最旧的事件。</td></tr>
+</tbody></table></div>
+<p>hook 接收其目标命名空间下的事件。要读取子图 或子智能体写入的内容，请把它的发现快照作为目标传入。参见 <a href="../frontend/graph-execution.html">图执行</a> 了解命名空间 定位。</p>
+<h2 id="用-usechanneleffect-逐个响应事件">用 <code>useChannelEffect</code> 逐个响应事件</h2>
+<p><code>useChannelEffect</code> 对每个事件调用 <code>onEvent</code> 一次，本身不会触发组件 重渲染。可用于只在状态中保留最新载荷，或执行分析、日志等 副作用：</p>
+<div class="code-wrap"><div class="code-head"><span>tsx</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-tsx">import { useState } from &quot;react&quot;;
+import { useChannelEffect } from &quot;@langchain/react&quot;;
+
+const [latest, setLatest] = useState&lt;RedactionStatsEvent&gt;();
+
+useChannelEffect(stream, [&quot;custom&quot;], {
+  onEvent: (event) =&gt; {
+    const stats = redactionStatsOf(event);
+    if (stats) setLatest(stats);
+  },
+});</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>选项</th><th>默认值</th><th>作用</th></tr></thead><tbody>
+<tr><td><code>onEvent</code></td><td></td><td>必填，hook 挂载后对每个事件调用。</td></tr>
+<tr><td><code>onError</code></td><td></td><td>当 <code>onEvent</code> 抛出异常时调用；未提供时仅记录错误。</td></tr>
+<tr><td><code>target</code></td><td>主对话</td><td>子智能体、子图或命名空间。</td></tr>
+<tr><td><code>enabled</code></td><td><code>true</code></td><td>设为 <code>false</code> 可暂停投递。</td></tr>
+</tbody></table></div>
+<p>hook 从最近一次渲染中读取 <code>onEvent</code> 和 <code>onError</code>，因此内联 函数即可，不会重复订阅。</p>
+<h2 id="在-usechannel-与-usechanneleffect-之间选择">在 <code>useChannel</code> 与 <code>useChannelEffect</code> 之间选择</h2>
+<p>两者读取同一个 <code>custom</code> 通道，区别在返回值：</p>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>useChannel</code></th><th><code>useChannelEffect</code></th></tr></thead><tbody>
+<tr><td><strong>返回值</strong></td><td>缓冲的事件数组（<code>Event[]</code>）</td><td>无返回值，对每个事件调用 <code>onEvent</code></td></tr>
+<tr><td><strong>是否触发重渲染</strong></td><td>每个事件都会</td><td>仅在 <code>onEvent</code> 设置状态时</td></tr>
+<tr><td><strong>适用时机</strong></td><td>渲染历史（如日志）</td><td>只保留最新值，或把事件发往别处</td></tr>
+<tr><td><strong>选项</strong></td><td><code>bufferSize</code></td><td><code>onEvent</code>、<code>onError</code>、<code>target</code>、<code>enabled</code></td></tr>
+</tbody></table></div>
+<p>预览中采用的常见模式是在同一通道上同时使用两者： <code>useChannel</code> 支撑覆盖整个线程所有更新的滚动事件日志， 而 <code>useChannelEffect</code> 保留最新事件用于实时摘要。</p>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">对于消息、工具调用和状态值，请优先使用 <code>useMessages</code>、<br><code>useToolCalls</code> 和 <code>useValues</code>，它们返回类型化、已组装好的值。请把通道 hook 用于<br>仅以原始事件形式到达的数据。</div>
+</div>
+<h2 id="使用场景">使用场景</h2>
+<p>自定义流数据适合任何无法干净映射到消息、工具调用或图状态的 服务端信号：</p>
+<ul>
+<li><strong>合规与脱敏统计</strong>：清理的 PII 数量、拦截内容或策略命中次数，</li>
+</ul>
+<p>如上例所示。</p>
+<ul>
+<li><strong>进度上报</strong>：长时间运行的工具发出的完成百分比或步骤</li>
+</ul>
+<p>标签。</p>
+<ul>
+<li><strong>实时指标</strong>：运行期间累积的 token 用量、延迟或成本。</li>
+<li><strong>来源与引用</strong>：智能体组织答案时推送到侧边栏的检索</li>
+</ul>
+<p>文档。</p>
+<ul>
+<li><strong>领域事件</strong>：后端希望在不必改动消息记录的前提下呈现的任何</li>
+</ul>
+<p>结构化更新。</p>
+<h2 id="相关">相关</h2>
+<ul>
+<li><a href="../frontend/overview.html">概览</a>：LangGraph 前端流式 API 与</li>
+</ul>
+<p>架构。</p>
+<ul>
+<li><a href="../frontend/graph-execution.html">图执行</a>：面向多节点流水线的命名空间范围</li>
+</ul>
+<p>选择器。</p>
+<ul>
+<li><a href="../streaming.html#custom-data">流式输出</a>：从节点与工具写入自定义</li>
+</ul>
+<p>数据。</p></article>
+<div class="pager"><a class="pager-link" href="../frontend/graph-execution.html"><span>← 上一篇</span><strong>Graph execution</strong></a><a class="pager-link next" href="../functional-api.html"><span>下一篇 →</span><strong>Functional API</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#自定义数据如何流动">自定义数据如何流动</a></li><li class="toc-l2"><a href="#配置-usestream">配置 <code>useStream</code></a></li><li class="toc-l2"><a href="#用-usechannel-缓冲事件">用 <code>useChannel</code> 缓冲事件</a></li><li class="toc-l2"><a href="#用-usechanneleffect-逐个响应事件">用 <code>useChannelEffect</code> 逐个响应事件</a></li><li class="toc-l2"><a href="#在-usechannel-与-usechanneleffect-之间选择">在 <code>useChannel</code> 与 <code>useChannelEffect</code> 之间选择</a></li><li class="toc-l2"><a href="#使用场景">使用场景</a></li><li class="toc-l2"><a href="#相关">相关</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

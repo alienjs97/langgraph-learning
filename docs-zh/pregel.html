@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LangGraph 运行时 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a class="active" href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>LangGraph 运行时</span></div>
+<article><h1 id="langgraph-运行时">LangGraph 运行时</h1>
+<p><a href="https://reference.langchain.com/python/langgraph/pregel/main/Pregel" target="_blank" rel="noopener noreferrer"><code>Pregel</code></a> 实现 LangGraph 的运行时，负责管理 LangGraph 应用的执行。</p>
+<p>编译 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph" target="_blank" rel="noopener noreferrer">StateGraph</a> 或创建 <a href="https://reference.langchain.com/python/langgraph/func/entrypoint" target="_blank" rel="noopener noreferrer"><code>@entrypoint</code></a> 会生成一个 <a href="https://reference.langchain.com/python/langgraph/pregel/main/Pregel" target="_blank" rel="noopener noreferrer"><code>Pregel</code></a> 实例，可用输入调用。</p>
+<p>本指南从高层讲解运行时，并提供直接使用 Pregel 实现应用的说明。</p>
+<div class="callout callout-note"><div class="callout-body"><strong>说明：</strong> <a href="https://reference.langchain.com/python/langgraph/pregel/main/Pregel" target="_blank" rel="noopener noreferrer"><code>Pregel</code></a> 运行时以 <a href="https://research.google/pubs/pub37252/" target="_blank" rel="noopener noreferrer">Google's Pregel algorithm</a> 命名，该模型描述了一种使用图进行大规模并行计算的高效方法。</div></div>
+<h2 id="概览">概览</h2>
+<p>在 LangGraph 中，Pregel 把 <a href="https://en.wikipedia.org/wiki/Actor_model" target="_blank" rel="noopener noreferrer"><strong>actors</strong></a> 与<strong>通道（channels）</strong>组合成一个应用。<strong>Actor（执行体）</strong>从通道读取数据并向通道写入数据。Pregel 遵循 <strong>Pregel 算法 / 批量同步并行（BSP）</strong> 模型，把应用执行组织为多个步骤。</p>
+<p>每一步包含三个阶段：</p>
+<ul>
+<li><strong>计划（Plan）</strong>：确定本步骤要执行哪些 <strong>actor</strong>。例如第一步选择订阅特殊 <strong>input</strong> 通道的 actor；后续步骤选择订阅上一步被更新通道的 actor。</li>
+<li><strong>执行（Execution）</strong>：并行执行所有被选中的 <strong>actor</strong>，直到全部完成、某个失败或达到超时。此阶段通道更新对 actor 不可见，直到下一步。</li>
+<li><strong>更新（Update）</strong>：用 <strong>actor</strong> 在本步写入的值更新通道。</li>
+</ul>
+<p>反复重复，直到没有 <strong>actor</strong> 被选中执行，或达到最大步数。</p>
+<h2 id="actor执行体">Actor（执行体）</h2>
+<p><strong>actor</strong> 是一个 <code>PregelNode</code>，订阅通道、从中读取数据并向其写入数据，可视为 Pregel 算法中的 actor。<code>PregelNodes</code> 实现 LangChain 的 Runnable 接口。</p>
+<h2 id="通道channels">通道（Channels）</h2>
+<p>通道用于 actor（PregelNode）之间的通信。每个通道有值类型、更新类型以及更新函数——接收一系列更新并修改存储值。通道可把数据从一个链传到另一个链，或在后续步骤把数据传回同一个链。</p>
+<h3 id="lastvalue">LastValue</h3>
+<p><a href="https://reference.langchain.com/python/langgraph/channels/last_value/LastValue" target="_blank" rel="noopener noreferrer"><code>LastValue</code></a> 是默认通道类型，保存最后一次写入的值并覆盖旧值，适合输入/输出值或在步骤间传递数据。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.channels import LastValue
+
+channel: LastValue[int] = LastValue(int)</code></pre></div>
+<h3 id="topic">Topic</h3>
+<p><a href="https://reference.langchain.com/python/langgraph/channels/topic/Topic" target="_blank" rel="noopener noreferrer"><code>Topic</code></a> 是可配置的 PubSub 通道，适合在 actor 间发送多个值或跨步骤累积输出，可配置去重或累积一次运行中的全部写入。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.channels import Topic
+
+# Accumulate all values written across steps
+channel: Topic[str] = Topic(str, accumulate=True)</code></pre></div>
+<h3 id="binaryoperatoraggregate">BinaryOperatorAggregate</h3>
+<p><a href="https://reference.langchain.com/python/langgraph/channels/binop/BinaryOperatorAggregate" target="_blank" rel="noopener noreferrer"><code>BinaryOperatorAggregate</code></a> 保存一个持久值，每次新更新都通过二元运算符与当前值结合更新，适合计算跨步骤的累积聚合。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import operator
+from langgraph.channels import BinaryOperatorAggregate
+
+# Running total: each write adds to the current value
+total = BinaryOperatorAggregate(int, operator.add)</code></pre></div>
+<h3 id="deltachannel">DeltaChannel</h3>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div>
+<div class="callout-body"><code>DeltaChannel</code> 需要 <code>langgraph&gt;=1.2</code>，目前处于 <strong>beta</strong> 阶段，API 可能在未来版本变化。</div>
+</div>
+<p><a href="https://reference.langchain.com/python/langgraph/channels/delta/DeltaChannel" target="_blank" rel="noopener noreferrer"><code>DeltaChannel</code></a> 每步只存储增量差值而非完整累积值，最适用于写入频繁且随时间累积大量值的通道，例如长时间线程中的对话消息列表。不采用增量存储时，完整列表每次都会被重新序列化进每个检查点；使用 <code>DeltaChannel</code> 后，每步只存储新写入的消息。</p>
+<div class="callout callout-tip"><div class="callout-title">TIP</div>
+<div class="callout-body">当某通道既频繁写入又持续变大时，考虑 <code>DeltaChannel</code>。一个明显信号：若你发现某通道的检查点大小随线程长度线性增长，<code>DeltaChannel</code> 很可能合适。</div>
+</div>
+<p>在 <code>Annotated</code> 类型注解中使用 <code>DeltaChannel</code> 的方式与普通归约器相同：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import Annotated, Sequence
+from typing_extensions import TypedDict
+from langgraph.channels import DeltaChannel
+
+
+def my_reducer(state: list[str], writes: Sequence[list[str]]) -&gt; list[str]:
+    result = list(state)
+    for write in writes:
+        result.extend(write)
+    return result
+
+
+class State(TypedDict):
+    messages: Annotated[list[str], DeltaChannel(my_reducer)]</code></pre></div>
+<h4 id="批量归约器要求">批量归约器要求</h4>
+<p>传给 <code>DeltaChannel</code> 的 <code>reducer</code> 是<strong>批量归约器</strong>：它在一次调用中接收当前状态以及当前步骤所有写入的<em>序列</em>，而不是像标准归约器那样两两合并。这与 <code>StateGraph</code> 中配合 <code>Annotated</code> 使用的逐键归约器不同，后者每次更新调用一次。</p>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div>
+<div class="callout-body">批量归约器<strong>必须满足结合律</strong>（与批处理方式无关）：</div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">reducer(reducer(state, [xs]), [ys]) == reducer(state, [xs, ys])</code></pre></div>
+<div class="callout-body">若归约器不满足结合律，重建状态可能因 LangGraph 跨步骤的写入批处理方式不同而不同，产生不一致行为。</div>
+</div>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div>
+<div class="callout-body"><strong>归约器在重建时运行，而非写入时。</strong> 与 <a href="https://reference.langchain.com/python/langgraph/channels/binop/BinaryOperatorAggregate" target="_blank" rel="noopener noreferrer"><code>BinaryOperatorAggregate</code></a> 在写入时调用归约器、把合并后的值序列化进检查点不同，<code>DeltaChannel</code> 的归约器在通道值从持久化写入<em>重建</em>时调用。序列化的是每步原始写入；只有在物化值时（下次读取、下一步的 actor 或重放历史时）才会调用归约器。<br>设计归约器的实际影响：<br>* <strong>让它成为 <code>(state, writes)</code> 的纯函数</strong>：任何副作用、随机性或墙钟读取（如 <code>uuid.uuid4()</code>、<code>datetime.now()</code>）都会在每次重建时执行，导致每次重放结果不同，且不会被固化到持久化写入中。<br>* <strong>不要依赖对传入写入的修改会被持久化</strong>：若归约器修改了某个写入对象（例如给没有 ID 的条目标上稳定 ID），该修改只存在于重建值中，存储的写入仍是原始形态，下次重建会再次看到未修改的输入。<br>* <strong>在上游附加身份与其他稳定元数据</strong>：若下游代码需要跨轮按 ID 引用某条目（如日后更新或删除），请在值写入通道前分配 ID，而不是在归约器内部。</div>
+</div>
+<p>以下是两种最常见场景的批量归约器：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import Any, Sequence
+
+
+# List: append all writes in order
+def list_reducer(state: list[Any], writes: Sequence[list[Any]]) -&gt; list[Any]:
+    result = list(state)
+    for write in writes:
+        result.extend(write)
+    return result
+
+
+# Dict: merge all writes, last write wins on key conflicts
+def dict_reducer(
+    state: dict[str, Any], writes: Sequence[dict[str, Any]]
+) -&gt; dict[str, Any]:
+    result = dict(state)
+    for write in writes:
+        result.update(write)
+    return result</code></pre></div>
+<p>两者都满足结合律：逐批应用与一次合并应用结果相同。</p>
+<h4 id="用-snapshot_frequency-限定读取延迟">用 snapshot_frequency 限定读取延迟</h4>
+<p>没有快照时，读取 <code>DeltaChannel</code> 值需要重放全部写入历史，N 步的线程为 O(N)。设置 <code>snapshot_frequency=K</code> 可每 K 个 pregel 步写入一次完整快照，把读取深度限制在最多 K 步：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">class State(TypedDict):
+    messages: Annotated[
+        list[str],
+        DeltaChannel(my_reducer, snapshot_frequency=5),
+    ]</code></pre></div>
+<p><code>snapshot_frequency</code> 值越大存储开销越低但读取延迟越高；值越小延迟越有界但检查点更大。<code>None</code>（默认）完全跳过快照，适合读取稀少或线程较短的情况。</p>
+<h4 id="版本兼容与回滚">版本兼容与回滚</h4>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div>
+<div class="callout-body">不建议把已持久化的通道从 <code>DeltaChannel</code> 改为非增量通道。检查点对这类通道类型的编码不同，对已有线程修改类型可能导致状态重建不完整或错误。请在线程生命周期内保持通道定义稳定；变更前应迁移受影响线程或弃用并新建线程。<br><strong>不支持回滚到无 <code>DeltaChannel</code> 支持的版本。</strong> <code>langgraph&gt;=1.2</code> 以新格式写入增量通道检查点，旧版本无法读取。一旦线程使用过 <code>DeltaChannel</code>，降级 LangGraph 后这些检查点将无法读取，因为旧运行时不理解增量格式、无法重建通道状态。如需回滚，请先用 <a href="https://github.com/langchain-ai/langgraph/tree/main/examples/delta-channel-dump" target="_blank" rel="noopener noreferrer">delta-channel-dump recovery script</a> 迁移受影响线程或弃用它们，再降级。</div>
+</div>
+<h2 id="示例">示例</h2>
+<p>尽管大多数用户会通过 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph" target="_blank" rel="noopener noreferrer">StateGraph</a> API 或 <a href="https://reference.langchain.com/python/langgraph/func/entrypoint" target="_blank" rel="noopener noreferrer"><code>@entrypoint</code></a> 装饰器与 Pregel 交互，也可以直接使用 Pregel。</p>
+<p>下面几个示例帮助你理解 Pregel API：</p>
+<div class="tab-label">单节点</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.channels import EphemeralValue
+from langgraph.pregel import Pregel, NodeBuilder
+
+node1 = (
+NodeBuilder().subscribe_only(&quot;a&quot;)
+.do(lambda x: x + x)
+.write_to(&quot;b&quot;)
+)
+
+app = Pregel(
+nodes={&quot;node1&quot;: node1},
+channels={
+&quot;a&quot;: EphemeralValue(str),
+&quot;b&quot;: EphemeralValue(str),
+},
+input_channels=[&quot;a&quot;],
+output_channels=[&quot;b&quot;],
+)
+
+app.invoke({&quot;a&quot;: &quot;foo&quot;})</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>con</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-con">{&#x27;b&#x27;: &#x27;foofoo&#x27;}</code></pre></div>
+<div class="tab-label">多节点</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.channels import LastValue, EphemeralValue
+from langgraph.pregel import Pregel, NodeBuilder
+
+node1 = (
+NodeBuilder().subscribe_only(&quot;a&quot;)
+.do(lambda x: x + x)
+.write_to(&quot;b&quot;)
+)
+
+node2 = (
+NodeBuilder().subscribe_only(&quot;b&quot;)
+.do(lambda x: x + x)
+.write_to(&quot;c&quot;)
+)
+
+
+app = Pregel(
+nodes={&quot;node1&quot;: node1, &quot;node2&quot;: node2},
+channels={
+&quot;a&quot;: EphemeralValue(str),
+&quot;b&quot;: LastValue(str),
+&quot;c&quot;: EphemeralValue(str),
+},
+input_channels=[&quot;a&quot;],
+output_channels=[&quot;b&quot;, &quot;c&quot;],
+)
+
+app.invoke({&quot;a&quot;: &quot;foo&quot;})</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>con</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-con">{&#x27;b&#x27;: &#x27;foofoo&#x27;, &#x27;c&#x27;: &#x27;foofoofoofoo&#x27;}</code></pre></div>
+<div class="tab-label">Topic</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.channels import EphemeralValue, Topic
+from langgraph.pregel import Pregel, NodeBuilder
+
+node1 = (
+NodeBuilder().subscribe_only(&quot;a&quot;)
+.do(lambda x: x + x)
+.write_to(&quot;b&quot;, &quot;c&quot;)
+)
+
+node2 = (
+NodeBuilder().subscribe_to(&quot;b&quot;)
+.do(lambda x: x[&quot;b&quot;] + x[&quot;b&quot;])
+.write_to(&quot;c&quot;)
+)
+
+app = Pregel(
+nodes={&quot;node1&quot;: node1, &quot;node2&quot;: node2},
+channels={
+&quot;a&quot;: EphemeralValue(str),
+&quot;b&quot;: EphemeralValue(str),
+&quot;c&quot;: Topic(str, accumulate=True),
+},
+input_channels=[&quot;a&quot;],
+output_channels=[&quot;c&quot;],
+)
+
+app.invoke({&quot;a&quot;: &quot;foo&quot;})</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>pycon</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-pycon">{&#x27;c&#x27;: [&#x27;foofoo&#x27;, &#x27;foofoofoofoo&#x27;]}</code></pre></div>
+<div class="tab-label">BinaryOperatorAggregate</div>
+<div class="callout callout-note"><div class="callout-body">本例演示如何使用 <a href="https://reference.langchain.com/python/langgraph/channels/binop/BinaryOperatorAggregate" target="_blank" rel="noopener noreferrer"><code>BinaryOperatorAggregate</code></a> 通道实现归约器。</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.channels import EphemeralValue, BinaryOperatorAggregate
+from langgraph.pregel import Pregel, NodeBuilder
+
+
+node1 = (
+NodeBuilder().subscribe_only(&quot;a&quot;)
+.do(lambda x: x + x)
+.write_to(&quot;b&quot;, &quot;c&quot;)
+)
+
+node2 = (
+NodeBuilder().subscribe_only(&quot;b&quot;)
+.do(lambda x: x + x)
+.write_to(&quot;c&quot;)
+)
+
+def reducer(current, update):
+if current:
+return current + &quot; | &quot; + update
+else:
+return update
+
+app = Pregel(
+nodes={&quot;node1&quot;: node1, &quot;node2&quot;: node2},
+channels={
+&quot;a&quot;: EphemeralValue(str),
+&quot;b&quot;: EphemeralValue(str),
+&quot;c&quot;: BinaryOperatorAggregate(str, operator=reducer),
+},
+input_channels=[&quot;a&quot;],
+output_channels=[&quot;c&quot;],
+)
+
+app.invoke({&quot;a&quot;: &quot;foo&quot;})</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>console</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-console">{ &#x27;c&#x27;: &#x27;foofoo | foofoofoofoo&#x27; }</code></pre></div>
+<div class="tab-label">循环</div>
+<div class="callout callout-note"><div class="callout-body">本例演示如何通过让一条链写入它所订阅的通道，在图中引入循环。<br>该节点把字符串加倍，<br>直到长度至少为 10，然后写入空列表。由于<br><code>Topic</code> 在未收到新值时会跨步骤清空，<br>通道变为空，循环结束。</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.channels import Topic
+from langgraph.pregel import Pregel, NodeBuilder
+
+example_node = (
+NodeBuilder().subscribe_only(&quot;value&quot;)
+.do(lambda xs: xs[0] + xs[0] if len(xs[0]) &lt; 10 else [])
+.write_to(&quot;value&quot;)
+)
+
+app = Pregel(
+nodes={&quot;example_node&quot;: example_node},
+channels={
+&quot;value&quot;: Topic(str, accumulate=False),
+},
+input_channels=[&quot;value&quot;],
+output_channels=[&quot;value&quot;],
+)
+
+app.invoke({&quot;value&quot;: &quot;a&quot;})</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>pycon</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-pycon">{&#x27;value&#x27;: [&#x27;aaaaaaaaaaaaaaaa&#x27;]}</code></pre></div>
+<h2 id="高层-api">高层 API</h2>
+<p>LangGraph 提供两个创建 Pregel 应用的高层 API：<a href="graph-api.html">StateGraph (Graph API)</a> 与 <a href="functional-api.html">函数式 API</a>。</p>
+<div class="tab-label">StateGraph（图 API）</div>
+<div class="callout callout-note"><div class="callout-body"><a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph" target="_blank" rel="noopener noreferrer">StateGraph (Graph API)</a> 是更高层的抽象，简化 Pregel 应用的创建，允许定义节点与边构成的图。编译图时，StateGraph API 会自动为你创建 Pregel 应用。</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import TypedDict
+
+from langgraph.constants import START
+from langgraph.graph import StateGraph
+
+class Essay(TypedDict):
+topic: str
+content: str | None
+score: float | None
+
+def write_essay(essay: Essay):
+return {
+&quot;content&quot;: f&quot;Essay about {essay[&#x27;topic&#x27;]}&quot;,
+}
+
+def score_essay(essay: Essay):
+return {
+&quot;score&quot;: 10
+}
+
+builder = StateGraph(Essay)
+builder.add_node(write_essay)
+builder.add_node(score_essay)
+builder.add_edge(START, &quot;write_essay&quot;)
+builder.add_edge(&quot;write_essay&quot;, &quot;score_essay&quot;)
+
+# Compile the graph.
+# This will return a Pregel instance.
+graph = builder.compile()</code></pre></div>
+<div class="callout callout-note"><div class="callout-body">编译后的 Pregel 实例会关联一个节点与通道列表，打印即可查看：</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">print(graph.nodes)</code></pre></div>
+<div class="callout callout-note"><div class="callout-body">你会看到类似输出：</div></div>
+<div class="code-wrap"><div class="code-head"><span>pycon</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-pycon">{&#x27;__start__&#x27;: &lt;langgraph.pregel.read.PregelNode at 0x7d05e3ba1810&gt;,
+&#x27;write_essay&#x27;: &lt;langgraph.pregel.read.PregelNode at 0x7d05e3ba14d0&gt;,
+&#x27;score_essay&#x27;: &lt;langgraph.pregel.read.PregelNode at 0x7d05e3ba1710&gt;}</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">print(graph.channels)</code></pre></div>
+<div class="callout callout-note"><div class="callout-body">你应该看到类似内容</div></div>
+<div class="code-wrap"><div class="code-head"><span>pycon</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-pycon">{&#x27;topic&#x27;: &lt;langgraph.channels.last_value.LastValue at 0x7d05e3294d80&gt;,
+&#x27;content&#x27;: &lt;langgraph.channels.last_value.LastValue at 0x7d05e3295040&gt;,
+&#x27;score&#x27;: &lt;langgraph.channels.last_value.LastValue at 0x7d05e3295980&gt;,
+&#x27;__start__&#x27;: &lt;langgraph.channels.ephemeral_value.EphemeralValue at 0x7d05e3297e00&gt;,
+&#x27;write_essay&#x27;: &lt;langgraph.channels.ephemeral_value.EphemeralValue at 0x7d05e32960c0&gt;,
+&#x27;score_essay&#x27;: &lt;langgraph.channels.ephemeral_value.EphemeralValue at 0x7d05e2d8ab80&gt;,
+&#x27;branch:__start__:__self__:write_essay&#x27;: &lt;langgraph.channels.ephemeral_value.EphemeralValue at 0x7d05e32941c0&gt;,
+&#x27;branch:__start__:__self__:score_essay&#x27;: &lt;langgraph.channels.ephemeral_value.EphemeralValue at 0x7d05e2d88800&gt;,
+&#x27;branch:write_essay:__self__:write_essay&#x27;: &lt;langgraph.channels.ephemeral_value.EphemeralValue at 0x7d05e3295ec0&gt;,
+&#x27;branch:write_essay:__self__:score_essay&#x27;: &lt;langgraph.channels.ephemeral_value.EphemeralValue at 0x7d05e2d8ac00&gt;,
+&#x27;branch:score_essay:__self__:write_essay&#x27;: &lt;langgraph.channels.ephemeral_value.EphemeralValue at 0x7d05e2d89700&gt;,
+&#x27;branch:score_essay:__self__:score_essay&#x27;: &lt;langgraph.channels.ephemeral_value.EphemeralValue at 0x7d05e2d8b400&gt;,
+&#x27;start:write_essay&#x27;: &lt;langgraph.channels.ephemeral_value.EphemeralValue at 0x7d05e2d8b280&gt;}</code></pre></div>
+<div class="tab-label">函数式 API</div>
+<div class="callout callout-note"><div class="callout-body">在 <a href="functional-api.html">函数式 API</a> 中，可以用 <a href="https://reference.langchain.com/python/langgraph/func/entrypoint" target="_blank" rel="noopener noreferrer"><code>@entrypoint</code></a> 创建 Pregel 应用。<code>entrypoint</code> 装饰器可定义接收输入并返回输出的函数。</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import TypedDict
+
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.func import entrypoint
+
+class Essay(TypedDict):
+topic: str
+content: str | None
+score: float | None
+
+
+checkpointer = InMemorySaver()
+
+@entrypoint(checkpointer=checkpointer)
+def write_essay(essay: Essay):
+return {
+&quot;content&quot;: f&quot;Essay about {essay[&#x27;topic&#x27;]}&quot;,
+}
+
+print(&quot;Nodes: &quot;)
+print(write_essay.nodes)
+print(&quot;Channels: &quot;)
+print(write_essay.channels)</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>pycon</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-pycon">Nodes:
+{&#x27;write_essay&#x27;: &lt;langgraph.pregel.read.PregelNode object at 0x7d05e2f9aad0&gt;}
+Channels:
+{&#x27;__start__&#x27;: &lt;langgraph.channels.ephemeral_value.EphemeralValue object at 0x7d05e2c906c0&gt;, &#x27;__end__&#x27;: &lt;langgraph.channels.last_value.LastValue object at 0x7d05e2c90c40&gt;, &#x27;__previous__&#x27;: &lt;langgraph.channels.last_value.LastValue object at 0x7d05e1007280&gt;}</code></pre></div></article>
+<div class="pager"><a class="pager-link" href="functional-api.html"><span>← 上一篇</span><strong>Functional API</strong></a><a class="pager-link next" href="agentic-rag.html"><span>下一篇 →</span><strong>agentic-rag</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#概览">概览</a></li><li class="toc-l2"><a href="#actor执行体">Actor（执行体）</a></li><li class="toc-l2"><a href="#通道channels">通道（Channels）</a></li><li class="toc-l3"><a href="#lastvalue">LastValue</a></li><li class="toc-l3"><a href="#topic">Topic</a></li><li class="toc-l3"><a href="#binaryoperatoraggregate">BinaryOperatorAggregate</a></li><li class="toc-l3"><a href="#deltachannel">DeltaChannel</a></li><li class="toc-l2"><a href="#示例">示例</a></li><li class="toc-l2"><a href="#高层-api">高层 API</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>流式输出 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a class="active" href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>流式输出</span></div>
+<article><h1 id="流式输出">流式输出</h1>
+<p>LangGraph 实现了一套流式系统来呈现实时更新。流式输出对提升基于 LLM 应用的响应性至关重要：通过渐进展示输出，甚至在完整回复生成之前就显示内容，能显著改善用户体验（UX），尤其能缓解 LLM 延迟带来的等待感。</p>
+<h2 id="开始使用">开始使用</h2>
+<h3 id="基本用法">基本用法</h3>
+<p>LangGraph 图提供 <a href="pregel.html#langgraph.pregel.Pregel.stream"><code>stream</code></a>（同步）与 <a href="pregel.html#langgraph.pregel.Pregel.astream"><code>astream</code></a>（异步）方法，以迭代器形式产出流式输出。传入一个或多个 <a href="#流式模式">stream modes</a> 控制接收哪些数据。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">for chunk in graph.stream(
+    {&quot;topic&quot;: &quot;ice cream&quot;},
+    stream_mode=[&quot;updates&quot;, &quot;custom&quot;],  # [!code highlight]
+    version=&quot;v2&quot;,  # [!code highlight]
+):
+    if chunk[&quot;type&quot;] == &quot;updates&quot;:
+        for node_name, state in chunk[&quot;data&quot;].items():
+            print(f&quot;Node {node_name} updated: {state}&quot;)
+    elif chunk[&quot;type&quot;] == &quot;custom&quot;:
+        print(f&quot;Status: {chunk[&#x27;data&#x27;][&#x27;status&#x27;]}&quot;)</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-shell">Status: thinking of a joke...
+Node generate_joke updated: {&#x27;joke&#x27;: &#x27;Why did the ice cream go to school? To get a sundae education!&#x27;}</code></pre></div>
+<details class="accordion" open><summary>完整示例</summary>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import TypedDict
+from langgraph.graph import StateGraph, START, END
+from langgraph.config import get_stream_writer
+
+
+class State(TypedDict):
+topic: str
+joke: str
+
+
+def generate_joke(state: State):
+writer = get_stream_writer()
+writer({&quot;status&quot;: &quot;thinking of a joke...&quot;})
+return {&quot;joke&quot;: f&quot;Why did the {state[&#x27;topic&#x27;]} go to school? To get a sundae education!&quot;}
+
+graph = (
+StateGraph(State)
+.add_node(generate_joke)
+.add_edge(START, &quot;generate_joke&quot;)
+.add_edge(&quot;generate_joke&quot;, END)
+.compile()
+)
+
+for chunk in graph.stream(
+{&quot;topic&quot;: &quot;ice cream&quot;},
+stream_mode=[&quot;updates&quot;, &quot;custom&quot;],
+version=&quot;v2&quot;,
+):
+if chunk[&quot;type&quot;] == &quot;updates&quot;:
+for node_name, state in chunk[&quot;data&quot;].items():
+print(f&quot;Node {node_name} updated: {state}&quot;)
+elif chunk[&quot;type&quot;] == &quot;custom&quot;:
+print(f&quot;Status: {chunk[&#x27;data&#x27;][&#x27;status&#x27;]}&quot;)</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-shell">Status: thinking of a joke...
+Node generate_joke updated: {&#x27;joke&#x27;: &#x27;Why did the ice cream go to school? To get a sundae education!&#x27;}</code></pre></div>
+</details>
+<div class="callout callout-tip"><div class="callout-title">TIP</div>
+<div class="callout-body">使用 <a href="https://smith.langchain.com?utm_source=docs&amp;amp;utm_medium=cta&amp;amp;utm_campaign=langsmith-signup&amp;amp;utm_content=oss-langgraph-streaming" target="_blank" rel="noopener noreferrer">LangSmith</a> 调试流式事件、检查 LLM 逐 token 输出并监控延迟，按 <a href="https://docs.langchain.com/langsmith/trace-with-langgraph.md" target="_blank" rel="noopener noreferrer">tracing quickstart</a> 完成设置。</div>
+</div>
+<h3 id="流式输出格式v2">流式输出格式（v2）</h3>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">需要 LangGraph 1.1 或更高版本，本页所有示例均使用 <code>version="v2"</code>。</div>
+</div>
+<p>向 <code>stream()</code> 或 <code>astream()</code> 传入 <code>version="v2"</code> 可获得统一输出格式：无论流式模式、模式数量或子图设置如何，每个块都是结构一致的 <code>StreamPart</code> 字典。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">{
+    &quot;type&quot;: &quot;values&quot; | &quot;updates&quot; | &quot;messages&quot; | &quot;custom&quot; | &quot;checkpoints&quot; | &quot;tasks&quot; | &quot;debug&quot;,
+    &quot;ns&quot;: (),           # namespace tuple, populated for subgraph events
+    &quot;data&quot;: ...,        # the actual payload (type varies by stream mode)
+}</code></pre></div>
+<p>每种流式模式都有对应的 <code>TypedDict</code>，包含 <a href="https://reference.langchain.com/python/langgraph/types/ValuesStreamPart" target="_blank" rel="noopener noreferrer"><code>ValuesStreamPart</code></a>、<a href="https://reference.langchain.com/python/langgraph/types/UpdatesStreamPart" target="_blank" rel="noopener noreferrer"><code>UpdatesStreamPart</code></a>、<a href="https://reference.langchain.com/python/langgraph/types/MessagesStreamPart" target="_blank" rel="noopener noreferrer"><code>MessagesStreamPart</code></a>、<a href="https://reference.langchain.com/python/langgraph/types/CustomStreamPart" target="_blank" rel="noopener noreferrer"><code>CustomStreamPart</code></a>、<a href="https://reference.langchain.com/python/langgraph/types/CheckpointStreamPart" target="_blank" rel="noopener noreferrer"><code>CheckpointStreamPart</code></a>、<a href="https://reference.langchain.com/python/langgraph/types/TasksStreamPart" target="_blank" rel="noopener noreferrer"><code>TasksStreamPart</code></a>、<a href="https://reference.langchain.com/python/langgraph/types/DebugStreamPart" target="_blank" rel="noopener noreferrer"><code>DebugStreamPart</code></a>，可从 <code>langgraph.types</code> 导入这些类型。联合类型 <a href="https://reference.langchain.com/python/langgraph/types/StreamPart" target="_blank" rel="noopener noreferrer"><code>StreamPart</code></a> 在 <code>part["type"]</code> 上是可辨识联合（disjoint union），便于编辑器与类型检查器完整收窄类型。</p>
+<p>v1（默认）的输出格式随流式选项变化（单模式返回原始数据，多模式返回 <code>(mode, data)</code> 元组，子图返回 <code>(namespace, data)</code> 元组）；v2 则始终保持一致格式：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">for chunk in graph.stream(inputs, stream_mode=&quot;updates&quot;, version=&quot;v2&quot;):
+    print(chunk[&quot;type&quot;])  # &quot;updates&quot;
+    print(chunk[&quot;ns&quot;])    # ()
+    print(chunk[&quot;data&quot;])  # {&quot;node_name&quot;: {&quot;key&quot;: &quot;value&quot;}}</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">for chunk in graph.stream(inputs, stream_mode=&quot;updates&quot;):
+    print(chunk)  # {&quot;node_name&quot;: {&quot;key&quot;: &quot;value&quot;}}</code></pre></div>
+<p>v2 格式还支持类型收窄：可按 <code>chunk["type"]</code> 过滤块并获得正确的载荷类型，每个分支都会把 <code>part["data"]</code> 收窄为该模式的具体类型：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">for part in graph.stream(
+    {&quot;topic&quot;: &quot;ice cream&quot;},
+    stream_mode=[&quot;values&quot;, &quot;updates&quot;, &quot;messages&quot;, &quot;custom&quot;],
+    version=&quot;v2&quot;,
+):
+    if part[&quot;type&quot;] == &quot;values&quot;:
+        # ValuesStreamPart — full state snapshot after each step
+        print(f&quot;State: topic={part[&#x27;data&#x27;][&#x27;topic&#x27;]}&quot;)
+    elif part[&quot;type&quot;] == &quot;updates&quot;:
+        # UpdatesStreamPart — only the changed keys from each node
+        for node_name, state in part[&quot;data&quot;].items():
+            print(f&quot;Node `{node_name}` updated: {state}&quot;)
+    elif part[&quot;type&quot;] == &quot;messages&quot;:
+        # MessagesStreamPart — (message_chunk, metadata) from LLM calls
+        msg, metadata = part[&quot;data&quot;]
+        print(msg.content, end=&quot;&quot;, flush=True)
+    elif part[&quot;type&quot;] == &quot;custom&quot;:
+        # CustomStreamPart — arbitrary data from get_stream_writer()
+        print(f&quot;Progress: {part[&#x27;data&#x27;][&#x27;progress&#x27;]}%&quot;)</code></pre></div>
+<h2 id="流式模式">流式模式</h2>
+<p>可将以下一种或多种流式模式以列表形式传给 <a href="https://reference.langchain.com/python/langgraph/graphs/#langgraph.graph.state.CompiledStateGraph.stream" target="_blank" rel="noopener noreferrer"><code>stream</code></a> 或 <a href="https://reference.langchain.com/python/langgraph/graphs/#langgraph.graph.state.CompiledStateGraph.astream" target="_blank" rel="noopener noreferrer"><code>astream</code></a>：</p>
+<div class="table-wrap"><table><thead><tr><th>模式</th><th>类型</th><th>说明</th></tr></thead><tbody>
+<tr><td><a href="#图状态">values</a></td><td><a href="https://reference.langchain.com/python/langgraph/types/ValuesStreamPart" target="_blank" rel="noopener noreferrer"><code>ValuesStreamPart</code></a></td><td>每一步之后的完整状态。</td></tr>
+<tr><td><a href="#图状态">updates</a></td><td><a href="https://reference.langchain.com/python/langgraph/types/UpdatesStreamPart" target="_blank" rel="noopener noreferrer"><code>UpdatesStreamPart</code></a></td><td>每一步之后的状态更新，同一步中的多次更新分别流式输出。</td></tr>
+<tr><td><a href="#llm-token">messages</a></td><td><a href="https://reference.langchain.com/python/langgraph/types/MessagesStreamPart" target="_blank" rel="noopener noreferrer"><code>MessagesStreamPart</code></a></td><td>来自 LLM 调用的二元组（LLM token，元数据）。</td></tr>
+<tr><td><a href="#自定义数据">custom</a></td><td><a href="https://reference.langchain.com/python/langgraph/types/CustomStreamPart" target="_blank" rel="noopener noreferrer"><code>CustomStreamPart</code></a></td><td>节点通过 <a href="https://reference.langchain.com/python/langgraph/config/get_stream_writer" target="_blank" rel="noopener noreferrer"><code>get_stream_writer</code></a> 发出的自定义数据。</td></tr>
+<tr><td><a href="#检查点">checkpoints</a></td><td><a href="https://reference.langchain.com/python/langgraph/types/CheckpointStreamPart" target="_blank" rel="noopener noreferrer"><code>CheckpointStreamPart</code></a></td><td>检查点事件（格式与 <code>get_state()</code> 相同），需要检查点保存器。</td></tr>
+<tr><td><a href="#任务">tasks</a></td><td><a href="https://reference.langchain.com/python/langgraph/types/TasksStreamPart" target="_blank" rel="noopener noreferrer"><code>TasksStreamPart</code></a></td><td>任务开始/完成事件及结果与错误，需要检查点保存器。</td></tr>
+<tr><td><a href="#调试">debug</a></td><td><a href="https://reference.langchain.com/python/langgraph/types/DebugStreamPart" target="_blank" rel="noopener noreferrer"><code>DebugStreamPart</code></a></td><td>全部可用信息，结合 <code>checkpoints</code> 与 <code>tasks</code> 并附加额外元数据。</td></tr>
+</tbody></table></div>
+<h3 id="图状态">图状态</h3>
+<p>使用 <code>updates</code> 与 <code>values</code> 流式模式，在图执行时流式输出状态。</p>
+<ul>
+<li><code>updates</code> 流式输出每一步之后对状态的<strong>更新</strong>。</li>
+<li><code>values</code> 流式输出每一步之后状态的<strong>完整值</strong>。</li>
+</ul>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import TypedDict
+from langgraph.graph import StateGraph, START, END
+
+
+class State(TypedDict):
+  topic: str
+  joke: str
+
+
+def refine_topic(state: State):
+    return {&quot;topic&quot;: state[&quot;topic&quot;] + &quot; and cats&quot;}
+
+
+def generate_joke(state: State):
+    return {&quot;joke&quot;: f&quot;This is a joke about {state[&#x27;topic&#x27;]}&quot;}
+
+graph = (
+  StateGraph(State)
+  .add_node(refine_topic)
+  .add_node(generate_joke)
+  .add_edge(START, &quot;refine_topic&quot;)
+  .add_edge(&quot;refine_topic&quot;, &quot;generate_joke&quot;)
+  .add_edge(&quot;generate_joke&quot;, END)
+  .compile()
+)</code></pre></div>
+<div class="tab-label">updates</div>
+<div class="callout callout-note"><div class="callout-body">只流式输出各步骤后节点返回的<strong>状态更新</strong>，输出包含节点名及更新内容。</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">for chunk in graph.stream(
+{&quot;topic&quot;: &quot;ice cream&quot;},
+stream_mode=&quot;updates&quot;,  # [!code highlight]
+version=&quot;v2&quot;,  # [!code highlight]
+):
+if chunk[&quot;type&quot;] == &quot;updates&quot;:
+for node_name, state in chunk[&quot;data&quot;].items():
+print(f&quot;Node `{node_name}` updated: {state}&quot;)</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-shell">Node `refine_topic` updated: {&#x27;topic&#x27;: &#x27;ice cream and cats&#x27;}
+Node `generate_joke` updated: {&#x27;joke&#x27;: &#x27;This is a joke about ice cream and cats&#x27;}</code></pre></div>
+<div class="tab-label">values</div>
+<div class="callout callout-note"><div class="callout-body">流式输出每一步之后图的<strong>完整状态</strong>。</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">for chunk in graph.stream(
+{&quot;topic&quot;: &quot;ice cream&quot;},
+stream_mode=&quot;values&quot;,  # [!code highlight]
+version=&quot;v2&quot;,  # [!code highlight]
+):
+if chunk[&quot;type&quot;] == &quot;values&quot;:
+print(f&quot;topic: {chunk[&#x27;data&#x27;][&#x27;topic&#x27;]}, joke: {chunk[&#x27;data&#x27;].get(&#x27;joke&#x27;, &#x27;&#x27;)}&quot;)</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-shell">topic: ice cream, joke:
+topic: ice cream and cats, joke:
+topic: ice cream and cats, joke: This is a joke about ice cream and cats</code></pre></div>
+<h3 id="llm-token">LLM token</h3>
+<p>使用 <code>messages</code> 流式模式，可从图的任意部分（节点、工具、子图或任务）<strong>逐 token</strong> 流式输出大语言模型（LLM）结果。</p>
+<p><a href="#流式模式"><code>messages</code> mode</a> 的流式输出为元组 <code>(message_chunk, metadata)</code>，其中：</p>
+<ul>
+<li><code>message_chunk</code>：来自 LLM 的 token 或消息片段。</li>
+<li><code>metadata</code>：包含图节点与 LLM 调用详情的字典。</li>
+</ul>
+<div class="callout callout-note"><div class="callout-body">若你的 LLM 不是 LangChain 集成，可改用 <code>custom</code> 模式流式输出。详见 <a href="#与任意-llm-配合使用">use with any LLM</a>。</div></div>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div>
+<div class="callout-body"><strong>Python &lt; 3.11 下异步需手动配置</strong><br>在 Python &lt; 3.11 中使用异步代码时，必须显式向 <code>ainvoke()</code> 传入 <a href="https://reference.langchain.com/python/langchain-core/runnables/config/RunnableConfig" target="_blank" rel="noopener noreferrer"><code>RunnableConfig</code></a> 才能正确流式输出，详见 <a href="#自定义数据">Async with Python \&lt; 3.11</a> 或升级到 Python 3.11+。</div>
+</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from dataclasses import dataclass
+
+from langchain.chat_models import init_chat_model
+from langgraph.graph import StateGraph, START
+
+
+@dataclass
+class MyState:
+    topic: str
+    joke: str = &quot;&quot;
+
+
+model = init_chat_model(model=&quot;gpt-5.4-mini&quot;)
+
+def call_model(state: MyState):
+    &quot;&quot;&quot;Call the LLM to generate a joke about a topic&quot;&quot;&quot;
+    # Note that message events are emitted even when the LLM is run using .invoke rather than .stream
+    model_response = model.invoke(  # [!code highlight]
+        [
+            {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Generate a joke about {state.topic}&quot;}
+        ]
+    )
+    return {&quot;joke&quot;: model_response.content}
+
+graph = (
+    StateGraph(MyState)
+    .add_node(call_model)
+    .add_edge(START, &quot;call_model&quot;)
+    .compile()
+)
+
+# The &quot;messages&quot; stream mode streams LLM tokens with metadata
+# Use version=&quot;v2&quot; for a unified StreamPart format
+for chunk in graph.stream(
+    {&quot;topic&quot;: &quot;ice cream&quot;},
+    stream_mode=&quot;messages&quot;,  # [!code highlight]
+    version=&quot;v2&quot;,  # [!code highlight]
+):
+    if chunk[&quot;type&quot;] == &quot;messages&quot;:
+        message_chunk, metadata = chunk[&quot;data&quot;]
+        if message_chunk.content:
+            print(message_chunk.content, end=&quot;|&quot;, flush=True)</code></pre></div>
+<h4 id="按-llm-调用过滤">按 LLM 调用过滤</h4>
+<p>可将 <code>tags</code> 与 LLM 调用关联，按调用过滤流式 token。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain.chat_models import init_chat_model
+
+# model_1 is tagged with &quot;joke&quot;
+model_1 = init_chat_model(model=&quot;gpt-5.4-mini&quot;, tags=[&#x27;joke&#x27;])
+# model_2 is tagged with &quot;poem&quot;
+model_2 = init_chat_model(model=&quot;gpt-5.4-mini&quot;, tags=[&#x27;poem&#x27;])
+
+graph = ... # define a graph that uses these LLMs
+
+# The stream_mode is set to &quot;messages&quot; to stream LLM tokens
+# The metadata contains information about the LLM invocation, including the tags
+async for chunk in graph.astream(
+    {&quot;topic&quot;: &quot;cats&quot;},
+    stream_mode=&quot;messages&quot;,  # [!code highlight]
+    version=&quot;v2&quot;,  # [!code highlight]
+):
+    if chunk[&quot;type&quot;] == &quot;messages&quot;:
+        msg, metadata = chunk[&quot;data&quot;]
+        # Filter the streamed tokens by the tags field in the metadata to only include
+        # the tokens from the LLM invocation with the &quot;joke&quot; tag
+        if metadata[&quot;tags&quot;] == [&quot;joke&quot;]:
+            print(msg.content, end=&quot;|&quot;, flush=True)</code></pre></div>
+<details class="accordion" open><summary>扩展示例：按标签过滤</summary>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import TypedDict
+
+from langchain.chat_models import init_chat_model
+from langgraph.graph import START, StateGraph
+
+# The joke_model is tagged with &quot;joke&quot;
+joke_model = init_chat_model(model=&quot;gpt-5.4-mini&quot;, tags=[&quot;joke&quot;])
+# The poem_model is tagged with &quot;poem&quot;
+poem_model = init_chat_model(model=&quot;gpt-5.4-mini&quot;, tags=[&quot;poem&quot;])
+
+
+class State(TypedDict):
+topic: str
+joke: str
+poem: str
+
+
+async def call_model(state, config):
+topic = state[&quot;topic&quot;]
+print(&quot;Writing joke...&quot;)
+# Note: Passing the config through explicitly is required for python &lt; 3.11
+# Since context var support wasn&#x27;t added before then: https://docs.python.org/3/library/asyncio-task.html#creating-tasks
+# The config is passed through explicitly to ensure the context vars are propagated correctly
+# This is required for Python &lt; 3.11 when using async code. Please see the async section for more details
+joke_response = await joke_model.ainvoke(
+[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Write a joke about {topic}&quot;}],
+config,
+)
+print(&quot;\n\nWriting poem...&quot;)
+poem_response = await poem_model.ainvoke(
+[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Write a short poem about {topic}&quot;}],
+config,
+)
+return {&quot;joke&quot;: joke_response.content, &quot;poem&quot;: poem_response.content}
+
+
+graph = (
+StateGraph(State)
+.add_node(call_model)
+.add_edge(START, &quot;call_model&quot;)
+.compile()
+)
+
+# The stream_mode is set to &quot;messages&quot; to stream LLM tokens
+# The metadata contains information about the LLM invocation, including the tags
+async for chunk in graph.astream(
+{&quot;topic&quot;: &quot;cats&quot;},
+stream_mode=&quot;messages&quot;,
+version=&quot;v2&quot;,
+):
+if chunk[&quot;type&quot;] == &quot;messages&quot;:
+msg, metadata = chunk[&quot;data&quot;]
+if metadata[&quot;tags&quot;] == [&quot;joke&quot;]:
+print(msg.content, end=&quot;|&quot;, flush=True)</code></pre></div>
+</details>
+<h4 id="从流中排除消息">从流中排除消息</h4>
+<p>使用 <code>nostream</code> 标签可完全不让 LLM 输出进入流中。带 <code>nostream</code> 标记的调用仍会执行并产生输出，只是其 token 不会在 <code>messages</code> 模式中发出。</p>
+<p>适用场景：</p>
+<ul>
+<li>需要 LLM 输出做内部处理（例如结构化输出），但不想流式传给客户端</li>
+<li>已通过其他通道（例如自定义 UI 消息）流式输出相同内容，希望避免 <code>messages</code> 流中重复</li>
+</ul>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import Any, TypedDict
+
+from langchain_anthropic import ChatAnthropic
+from langgraph.graph import START, StateGraph
+
+stream_model = ChatAnthropic(model_name=&quot;claude-haiku-4-5-20251001&quot;)
+internal_model = ChatAnthropic(model_name=&quot;claude-haiku-4-5-20251001&quot;).with_config(
+    {&quot;tags&quot;: [&quot;nostream&quot;]}
+)
+
+
+class State(TypedDict):
+    topic: str
+    answer: str
+    notes: str
+
+
+def answer(state: State) -&gt; dict[str, Any]:
+    r = stream_model.invoke(
+        [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Reply briefly about {state[&#x27;topic&#x27;]}&quot;}]
+    )
+    return {&quot;answer&quot;: r.content}
+
+
+def internal_notes(state: State) -&gt; dict[str, Any]:
+    # Tokens from this model are omitted from stream_mode=&quot;messages&quot; because of nostream
+    r = internal_model.invoke(
+        [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Private notes on {state[&#x27;topic&#x27;]}&quot;}]
+    )
+    return {&quot;notes&quot;: r.content}
+
+
+graph = (
+    StateGraph(State)
+    .add_node(&quot;write_answer&quot;, answer)
+    .add_node(&quot;internal_notes&quot;, internal_notes)
+    .add_edge(START, &quot;write_answer&quot;)
+    .add_edge(&quot;write_answer&quot;, &quot;internal_notes&quot;)
+    .compile()
+)
+
+initial_state: State = {&quot;topic&quot;: &quot;AI&quot;, &quot;answer&quot;: &quot;&quot;, &quot;notes&quot;: &quot;&quot;}
+stream = graph.stream(initial_state, stream_mode=&quot;messages&quot;, version=&quot;v2&quot;)</code></pre></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="https://smith.langchain.com/public/3c64eb07-7708-4106-926d-a6df3786c64d/r" target="_blank" rel="noopener noreferrer">View example trace</a><br>打开本示例的公开 LangSmith 运行记录。</div></div>
+<h4 id="按节点过滤">按节点过滤</h4>
+<p>要只流式输出特定节点的 token，可使用 <code>stream_mode="messages"</code> 并按流式元数据中的 <code>langgraph_node</code> 字段过滤：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python"># The &quot;messages&quot; stream mode streams LLM tokens with metadata
+# Use version=&quot;v2&quot; for a unified StreamPart format
+for chunk in graph.stream(
+    inputs,
+    stream_mode=&quot;messages&quot;,  # [!code highlight]
+    version=&quot;v2&quot;,  # [!code highlight]
+):
+    if chunk[&quot;type&quot;] == &quot;messages&quot;:
+        msg, metadata = chunk[&quot;data&quot;]
+        # Filter the streamed tokens by the langgraph_node field in the metadata
+        # to only include the tokens from the specified node
+        if msg.content and metadata[&quot;langgraph_node&quot;] == &quot;some_node_name&quot;:
+            ...</code></pre></div>
+<details class="accordion" open><summary>扩展示例：流式输出指定节点的 LLM token</summary>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import TypedDict
+from langgraph.graph import START, StateGraph
+from langchain_openai import ChatOpenAI
+
+model = ChatOpenAI(model=&quot;gpt-5.4-mini&quot;)
+
+
+class State(TypedDict):
+topic: str
+joke: str
+poem: str
+
+
+def write_joke(state: State):
+topic = state[&quot;topic&quot;]
+joke_response = model.invoke(
+[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Write a joke about {topic}&quot;}]
+)
+return {&quot;joke&quot;: joke_response.content}
+
+
+def write_poem(state: State):
+topic = state[&quot;topic&quot;]
+poem_response = model.invoke(
+[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Write a short poem about {topic}&quot;}]
+)
+return {&quot;poem&quot;: poem_response.content}
+
+
+graph = (
+StateGraph(State)
+.add_node(write_joke)
+.add_node(write_poem)
+# write both the joke and the poem concurrently
+.add_edge(START, &quot;write_joke&quot;)
+.add_edge(START, &quot;write_poem&quot;)
+.compile()
+)
+
+# The &quot;messages&quot; stream mode streams LLM tokens with metadata
+# Use version=&quot;v2&quot; for a unified StreamPart format
+for chunk in graph.stream(
+{&quot;topic&quot;: &quot;cats&quot;},
+stream_mode=&quot;messages&quot;,  # [!code highlight]
+version=&quot;v2&quot;,  # [!code highlight]
+):
+if chunk[&quot;type&quot;] == &quot;messages&quot;:
+msg, metadata = chunk[&quot;data&quot;]
+# Filter the streamed tokens by the langgraph_node field in the metadata
+# to only include the tokens from the write_poem node
+if msg.content and metadata[&quot;langgraph_node&quot;] == &quot;write_poem&quot;:
+print(msg.content, end=&quot;|&quot;, flush=True)</code></pre></div>
+</details>
+<h3 id="自定义数据">自定义数据</h3>
+<p>要从 LangGraph 节点或工具内部发送<strong>自定义用户数据</strong>，步骤如下：</p>
+<ol>
+<li>使用 <a href="https://reference.langchain.com/python/langgraph/config/get_stream_writer" target="_blank" rel="noopener noreferrer"><code>get_stream_writer</code></a> 获取流写入器并发出自定义数据。</li>
+<li>调用 <code>.stream()</code> 或 <code>.astream()</code> 时设置 <code>stream_mode="custom"</code> 以在流中获取自定义数据。可组合多种模式（如 <code>["updates", "custom"]</code>），但至少包含 <code>"custom"</code>。</li>
+</ol>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div>
+<div class="callout-body"><strong>Python &lt; 3.11 异步中无 <a href="https://reference.langchain.com/python/langgraph/config/get_stream_writer" target="_blank" rel="noopener noreferrer"><code>get_stream_writer</code></a></strong><br>在 Python &lt; 3.11 的异步代码中，<a href="https://reference.langchain.com/python/langgraph/config/get_stream_writer" target="_blank" rel="noopener noreferrer"><code>get_stream_writer</code></a> 不起作用。<br>请改为在节点或工具中添加 <code>writer</code> 参数并手动传递。<br>用法示例见 <a href="#自定义数据">Async with Python \&lt; 3.11</a>。</div>
+</div>
+<div class="tab-label">节点</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import TypedDict
+from langgraph.config import get_stream_writer
+from langgraph.graph import StateGraph, START
+
+class State(TypedDict):
+query: str
+answer: str
+
+def node(state: State):
+# Get the stream writer to send custom data
+writer = get_stream_writer()
+# Emit a custom key-value pair (e.g., progress update)
+writer({&quot;custom_key&quot;: &quot;Generating custom data inside node&quot;})
+return {&quot;answer&quot;: &quot;some data&quot;}
+
+graph = (
+StateGraph(State)
+.add_node(node)
+.add_edge(START, &quot;node&quot;)
+.compile()
+)
+
+inputs = {&quot;query&quot;: &quot;example&quot;}
+
+# Set stream_mode=&quot;custom&quot; to receive the custom data in the stream
+for chunk in graph.stream(inputs, stream_mode=&quot;custom&quot;, version=&quot;v2&quot;):
+if chunk[&quot;type&quot;] == &quot;custom&quot;:
+print(f&quot;Custom event: {chunk[&#x27;data&#x27;][&#x27;custom_key&#x27;]}&quot;)</code></pre></div>
+<div class="tab-label">工具</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain.tools import tool
+from langgraph.config import get_stream_writer
+
+@tool
+def query_database(query: str) -&gt; str:
+&quot;&quot;&quot;Query the database.&quot;&quot;&quot;
+# Access the stream writer to send custom data
+writer = get_stream_writer()  # [!code highlight]
+# Emit a custom key-value pair (e.g., progress update)
+writer({&quot;data&quot;: &quot;Retrieved 0/100 records&quot;, &quot;type&quot;: &quot;progress&quot;})  # [!code highlight]
+# perform query
+# Emit another custom key-value pair
+writer({&quot;data&quot;: &quot;Retrieved 100/100 records&quot;, &quot;type&quot;: &quot;progress&quot;})
+return &quot;some-answer&quot;
+
+
+graph = ... # define a graph that uses this tool
+
+# Set stream_mode=&quot;custom&quot; to receive the custom data in the stream
+for chunk in graph.stream(inputs, stream_mode=&quot;custom&quot;, version=&quot;v2&quot;):
+if chunk[&quot;type&quot;] == &quot;custom&quot;:
+print(f&quot;{chunk[&#x27;data&#x27;][&#x27;type&#x27;]}: {chunk[&#x27;data&#x27;][&#x27;data&#x27;]}&quot;)</code></pre></div>
+<h3 id="子图输出">子图输出</h3>
+<p>要把 <a href="use-subgraphs.html">子图</a> 的输出纳入流式结果，可在父图的 <code>.stream()</code> 方法中设置 <code>subgraphs=True</code>，这样父图与所有子图的输出都会流式输出。</p>
+<p>输出以元组 <code>(namespace, data)</code> 形式流式传输，其中 <code>namespace</code> 是调用子图所在节点路径的元组，例如 <code>("parent_node:&lt;task_id&gt;", "child_node:&lt;task_id&gt;")</code>。</p>
+<div class="tab-label">v2（LangGraph 1.1 或更高）</div>
+<div class="callout callout-note"><div class="callout-body">使用 <code>version="v2"</code> 时，子图事件采用相同的 <code>StreamPart</code> 格式，<code>ns</code> 字段标识来源：</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">for chunk in graph.stream(
+{&quot;foo&quot;: &quot;foo&quot;},
+subgraphs=True,  # [!code highlight]
+stream_mode=&quot;updates&quot;,
+version=&quot;v2&quot;, # [!code highlight]
+):
+print(chunk[&quot;type&quot;])  # &quot;updates&quot;
+print(chunk[&quot;ns&quot;])    # () for root, (&quot;node_name:&lt;task_id&gt;&quot;,) for subgraph
+print(chunk[&quot;data&quot;])  # {&quot;node_name&quot;: {&quot;key&quot;: &quot;value&quot;}}</code></pre></div>
+<div class="tab-label">v1（默认）</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">for chunk in graph.stream(
+{&quot;foo&quot;: &quot;foo&quot;},
+# Set subgraphs=True to stream outputs from subgraphs
+subgraphs=True,  # [!code highlight]
+stream_mode=&quot;updates&quot;,
+):
+print(chunk)</code></pre></div>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">适用于每种 <code>stream_mode</code>，包括 <code>"messages"</code>。像 <a href="https://reference.langchain.com/python/langchain/agents/factory/create_agent" target="_blank" rel="noopener noreferrer"><code>create_agent</code></a> 这样的智能体构建器返回的是<strong>已编译的图</strong>，将其作为节点加入后就成为子图。不设置 <code>subgraphs=True</code> 时，父图上的 <code>stream_mode="messages"</code> 不会发出内部智能体 LLM 调用的 token 块；直接调用 <code>agent.stream(...)</code> 则会，因此包装后常会注意到这一差异。</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain.agents import create_agent
+from langgraph.graph import END, START, StateGraph
+
+graph = (
+StateGraph(State)
+.add_node(&quot;agent&quot;, create_agent(model, tools, state_schema=State))
+.add_edge(START, &quot;agent&quot;)
+.add_edge(&quot;agent&quot;, END)
+.compile()
+)
+
+for chunk in graph.stream(
+{&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;...&quot;}]},
+stream_mode=&quot;messages&quot;,
+subgraphs=True,  # [!code highlight]
+version=&quot;v2&quot;,
+):
+print(chunk[&quot;type&quot;])  # &quot;messages&quot;
+print(chunk[&quot;ns&quot;])    # () for root, (&quot;agent:&lt;task_id&gt;&quot;,) for subgraph
+print(chunk[&quot;data&quot;])  # (token, metadata)</code></pre></div>
+</div>
+<details class="accordion" open><summary>扩展示例：从子图流式输出</summary>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import START, StateGraph
+from typing import TypedDict
+
+# Define subgraph
+class SubgraphState(TypedDict):
+foo: str  # note that this key is shared with the parent graph state
+bar: str
+
+def subgraph_node_1(state: SubgraphState):
+return {&quot;bar&quot;: &quot;bar&quot;}
+
+def subgraph_node_2(state: SubgraphState):
+return {&quot;foo&quot;: state[&quot;foo&quot;] + state[&quot;bar&quot;]}
+
+subgraph_builder = StateGraph(SubgraphState)
+subgraph_builder.add_node(subgraph_node_1)
+subgraph_builder.add_node(subgraph_node_2)
+subgraph_builder.add_edge(START, &quot;subgraph_node_1&quot;)
+subgraph_builder.add_edge(&quot;subgraph_node_1&quot;, &quot;subgraph_node_2&quot;)
+subgraph = subgraph_builder.compile()
+
+# Define parent graph
+class ParentState(TypedDict):
+foo: str
+
+def node_1(state: ParentState):
+return {&quot;foo&quot;: &quot;hi! &quot; + state[&quot;foo&quot;]}
+
+builder = StateGraph(ParentState)
+builder.add_node(&quot;node_1&quot;, node_1)
+builder.add_node(&quot;node_2&quot;, subgraph)
+builder.add_edge(START, &quot;node_1&quot;)
+builder.add_edge(&quot;node_1&quot;, &quot;node_2&quot;)
+graph = builder.compile()
+
+for chunk in graph.stream(
+{&quot;foo&quot;: &quot;foo&quot;},
+stream_mode=&quot;updates&quot;,
+# Set subgraphs=True to stream outputs from subgraphs
+subgraphs=True,  # [!code highlight]
+version=&quot;v2&quot;,  # [!code highlight]
+):
+if chunk[&quot;type&quot;] == &quot;updates&quot;:
+if chunk[&quot;ns&quot;]:
+print(f&quot;Subgraph {chunk[&#x27;ns&#x27;]}: {chunk[&#x27;data&#x27;]}&quot;)
+else:
+print(f&quot;Root: {chunk[&#x27;data&#x27;]}&quot;)</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">Root: {&#x27;node_1&#x27;: {&#x27;foo&#x27;: &#x27;hi! foo&#x27;}}
+Subgraph (&#x27;node_2:dfddc4ba-c3c5-6887-5012-a243b5b377c2&#x27;,): {&#x27;subgraph_node_1&#x27;: {&#x27;bar&#x27;: &#x27;bar&#x27;}}
+Subgraph (&#x27;node_2:dfddc4ba-c3c5-6887-5012-a243b5b377c2&#x27;,): {&#x27;subgraph_node_2&#x27;: {&#x27;foo&#x27;: &#x27;hi! foobar&#x27;}}
+Root: {&#x27;node_2&#x27;: {&#x27;foo&#x27;: &#x27;hi! foobar&#x27;}}</code></pre></div>
+<div class="accordion-body"><strong>注意</strong>我们不仅收到节点更新，还收到命名空间，用于判断流式输出来自哪张图（或子图）。</div>
+</details>
+<h3 id="检查点">检查点</h3>
+<p>使用 <code>checkpoints</code> 流式模式在图执行时接收检查点事件，格式与 <code>get_state()</code> 的输出相同，需要 <a href="persistence.html">检查点保存器</a>。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.checkpoint.memory import MemorySaver
+
+graph = (
+    StateGraph(State)
+    .add_node(refine_topic)
+    .add_node(generate_joke)
+    .add_edge(START, &quot;refine_topic&quot;)
+    .add_edge(&quot;refine_topic&quot;, &quot;generate_joke&quot;)
+    .add_edge(&quot;generate_joke&quot;, END)
+    .compile(checkpointer=MemorySaver())
+)
+
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;1&quot;}}
+
+for chunk in graph.stream(
+    {&quot;topic&quot;: &quot;ice cream&quot;},
+    config=config,
+    stream_mode=&quot;checkpoints&quot;,  # [!code highlight]
+    version=&quot;v2&quot;,  # [!code highlight]
+):
+    if chunk[&quot;type&quot;] == &quot;checkpoints&quot;:
+        print(chunk[&quot;data&quot;])</code></pre></div>
+<h3 id="任务">任务</h3>
+<p>使用 <code>tasks</code> 流式模式接收任务开始与完成事件，包含正在运行的节点、结果与错误，需要 <a href="persistence.html">检查点保存器</a>。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.checkpoint.memory import MemorySaver
+
+graph = (
+    StateGraph(State)
+    .add_node(refine_topic)
+    .add_node(generate_joke)
+    .add_edge(START, &quot;refine_topic&quot;)
+    .add_edge(&quot;refine_topic&quot;, &quot;generate_joke&quot;)
+    .add_edge(&quot;generate_joke&quot;, END)
+    .compile(checkpointer=MemorySaver())
+)
+
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;1&quot;}}
+
+for chunk in graph.stream(
+    {&quot;topic&quot;: &quot;ice cream&quot;},
+    config=config,
+    stream_mode=&quot;tasks&quot;,  # [!code highlight]
+    version=&quot;v2&quot;,  # [!code highlight]
+):
+    if chunk[&quot;type&quot;] == &quot;tasks&quot;:
+        print(chunk[&quot;data&quot;])</code></pre></div>
+<h3 id="调试">调试</h3>
+<p>使用 <code>debug</code> 流式模式在图执行期间输出尽可能多的信息，包括节点名与完整状态。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">for chunk in graph.stream(
+    {&quot;topic&quot;: &quot;ice cream&quot;},
+    stream_mode=&quot;debug&quot;,  # [!code highlight]
+    version=&quot;v2&quot;,  # [!code highlight]
+):
+    if chunk[&quot;type&quot;] == &quot;debug&quot;:
+        print(chunk[&quot;data&quot;])</code></pre></div>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body"><code>debug</code> 模式结合 <code>checkpoints</code> 与 <code>tasks</code> 事件并附加额外元数据；若只需部分调试信息，请直接使用 <code>checkpoints</code> 或 <code>tasks</code>。</div>
+</div>
+<h3 id="同时使用多种模式">同时使用多种模式</h3>
+<p>可将列表作为 <code>stream_mode</code> 参数传入，一次流式输出多种模式。</p>
+<p>使用 <code>version="v2"</code> 时每个块都是 <code>StreamPart</code> 字典，可用 <code>chunk["type"]</code> 区分模式：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">for chunk in graph.stream(inputs, stream_mode=[&quot;updates&quot;, &quot;custom&quot;], version=&quot;v2&quot;):
+    if chunk[&quot;type&quot;] == &quot;updates&quot;:
+        for node_name, state in chunk[&quot;data&quot;].items():
+            print(f&quot;Node `{node_name}` updated: {state}&quot;)
+    elif chunk[&quot;type&quot;] == &quot;custom&quot;:
+        print(f&quot;Custom event: {chunk[&#x27;data&#x27;]}&quot;)</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">for mode, chunk in graph.stream(inputs, stream_mode=[&quot;updates&quot;, &quot;custom&quot;]):
+    print(chunk)</code></pre></div>
+<h2 id="进阶">进阶</h2>
+<h3 id="与任意-llm-配合使用">与任意 LLM 配合使用</h3>
+<p>可用 <code>stream_mode="custom"</code> 从<strong>任意 LLM API</strong> 流式输出数据，即使该 API <strong>没有</strong>实现 LangChain 聊天模型接口。</p>
+<p>这让你可以集成原始 LLM 客户端或自带流式接口的外部服务，使 LangGraph 对自定义配置高度灵活。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.config import get_stream_writer
+
+def call_arbitrary_model(state):
+    &quot;&quot;&quot;Example node that calls an arbitrary model and streams the output&quot;&quot;&quot;
+    # Get the stream writer to send custom data
+    writer = get_stream_writer()  # [!code highlight]
+    # Assume you have a streaming client that yields chunks
+    # Generate LLM tokens using your custom streaming client
+    for chunk in your_custom_streaming_client(state[&quot;topic&quot;]):
+        # Use the writer to send custom data to the stream
+        writer({&quot;custom_llm_chunk&quot;: chunk})  # [!code highlight]
+    return {&quot;result&quot;: &quot;completed&quot;}
+
+graph = (
+    StateGraph(State)
+    .add_node(call_arbitrary_model)
+    # Add other nodes and edges as needed
+    .compile()
+)
+# Set stream_mode=&quot;custom&quot; to receive the custom data in the stream
+for chunk in graph.stream(
+    {&quot;topic&quot;: &quot;cats&quot;},
+    stream_mode=&quot;custom&quot;,  # [!code highlight]
+    version=&quot;v2&quot;,  # [!code highlight]
+):
+    if chunk[&quot;type&quot;] == &quot;custom&quot;:
+        # The chunk data will contain the custom data streamed from the llm
+        print(chunk[&quot;data&quot;])</code></pre></div>
+<details class="accordion" open><summary>扩展示例：流式输出任意聊天模型</summary>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import operator
+import json
+
+from typing import TypedDict
+from typing_extensions import Annotated
+from langgraph.graph import StateGraph, START
+
+from openai import AsyncOpenAI
+
+openai_client = AsyncOpenAI()
+model_name = &quot;gpt-5.4-mini&quot;
+
+
+async def stream_tokens(model_name: str, messages: list[dict]):
+response = await openai_client.chat.completions.create(
+messages=messages, model=model_name, stream=True
+)
+role = None
+async for chunk in response:
+delta = chunk.choices[0].delta
+
+if delta.role is not None:
+role = delta.role
+
+if delta.content:
+yield {&quot;role&quot;: role, &quot;content&quot;: delta.content}
+
+
+# this is our tool
+async def get_items(place: str) -&gt; str:
+&quot;&quot;&quot;Use this tool to list items one might find in a place you&#x27;re asked about.&quot;&quot;&quot;
+writer = get_stream_writer()
+response = &quot;&quot;
+async for msg_chunk in stream_tokens(
+model_name,
+[
+{
+&quot;role&quot;: &quot;user&quot;,
+&quot;content&quot;: (
+&quot;Can you tell me what kind of items &quot;
+f&quot;i might find in the following place: &#x27;{place}&#x27;. &quot;
+&quot;List at least 3 such items separating them by a comma. &quot;
+&quot;And include a brief description of each item.&quot;
+),
+}
+],
+):
+response += msg_chunk[&quot;content&quot;]
+writer(msg_chunk)
+
+return response
+
+
+class State(TypedDict):
+messages: Annotated[list[dict], operator.add]
+
+
+# this is the tool-calling graph node
+async def call_tool(state: State):
+ai_message = state[&quot;messages&quot;][-1]
+tool_call = ai_message[&quot;tool_calls&quot;][-1]
+
+function_name = tool_call[&quot;function&quot;][&quot;name&quot;]
+if function_name != &quot;get_items&quot;:
+raise ValueError(f&quot;Tool {function_name} not supported&quot;)
+
+function_arguments = tool_call[&quot;function&quot;][&quot;arguments&quot;]
+arguments = json.loads(function_arguments)
+
+function_response = await get_items(**arguments)
+tool_message = {
+&quot;tool_call_id&quot;: tool_call[&quot;id&quot;],
+&quot;role&quot;: &quot;tool&quot;,
+&quot;name&quot;: function_name,
+&quot;content&quot;: function_response,
+}
+return {&quot;messages&quot;: [tool_message]}
+
+
+graph = (
+StateGraph(State)
+.add_node(call_tool)
+.add_edge(START, &quot;call_tool&quot;)
+.compile()
+)</code></pre></div>
+<div class="accordion-body">用包含工具调用的 <a href="https://reference.langchain.com/python/langchain-core/messages/ai/AIMessage" target="_blank" rel="noopener noreferrer"><code>AIMessage</code></a> 调用图：</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">inputs = {
+&quot;messages&quot;: [
+{
+&quot;content&quot;: None,
+&quot;role&quot;: &quot;assistant&quot;,
+&quot;tool_calls&quot;: [
+{
+&quot;id&quot;: &quot;1&quot;,
+&quot;function&quot;: {
+&quot;arguments&quot;: &#x27;{&quot;place&quot;:&quot;bedroom&quot;}&#x27;,
+&quot;name&quot;: &quot;get_items&quot;,
+},
+&quot;type&quot;: &quot;function&quot;,
+}
+],
+}
+]
+}
+
+async for chunk in graph.astream(
+inputs,
+stream_mode=&quot;custom&quot;,
+version=&quot;v2&quot;,
+):
+if chunk[&quot;type&quot;] == &quot;custom&quot;:
+print(chunk[&quot;data&quot;][&quot;content&quot;], end=&quot;|&quot;, flush=True)</code></pre></div>
+</details>
+<h3 id="为特定聊天模型禁用流式">为特定聊天模型禁用流式</h3>
+<p>如果应用混用了支持流式与不支持流式 的模型，可能需要对不支持的模型显式禁用流式。</p>
+<p>初始化模型时设置 <code>streaming=False</code>。</p>
+<div class="tab-label">初始化聊天模型</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain.chat_models import init_chat_model
+
+model = init_chat_model(
+&quot;claude-sonnet-4-6&quot;,
+# Set streaming=False to disable streaming for the chat model
+streaming=False  # [!code highlight]
+)</code></pre></div>
+<div class="tab-label">聊天模型接口</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain_openai import ChatOpenAI
+
+# Set streaming=False to disable streaming for the chat model
+model = ChatOpenAI(model=&quot;gpt-6.1-sol&quot;, streaming=False)</code></pre></div>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">并非所有聊天模型集成都支持 <code>streaming</code> 参数；若模型不支持，请改用 <code>disable_streaming=True</code>，该参数通过基类在所有聊天模型上可用。</div>
+</div>
+<h3 id="迁移到-v2">迁移到 v2</h3>
+<p>v2 流式格式（本页通篇使用）提供统一输出格式，主要差异与迁移方式如下：</p>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>v1（默认）</th><th>v2（<code>version="v2"</code>）</th></tr></thead><tbody>
+<tr><td>单一流式模式</td><td>原始数据（字典）</td><td>含 <code>StreamPart</code>、<code>type</code>、<code>ns</code>、<code>data</code> 的字典</td></tr>
+<tr><td>多种流式模式</td><td><code>(mode, data)</code> 元组</td><td>同样的 <code>StreamPart</code> 字典，按 <code>chunk["type"]</code> 过滤</td></tr>
+<tr><td>子图流式</td><td><code>(namespace, data)</code> 元组</td><td>同样的 <code>StreamPart</code> 字典，检查 <code>chunk["ns"]</code></td></tr>
+<tr><td>多模式 + 子图</td><td><code>(namespace, mode, data)</code> 三元组</td><td>同样的 <code>StreamPart</code> 字典</td></tr>
+<tr><td><code>invoke()</code> 返回类型</td><td>普通字典（状态）</td><td>含 <code>.value</code> 与 <code>.interrupts</code> 的 <code>GraphOutput</code></td></tr>
+<tr><td>中断位置（流式）</td><td>状态字典中的 <code>__interrupt__</code> 键</td><td><code>values</code> 流片段上的 <code>interrupts</code> 字段</td></tr>
+<tr><td>中断位置（invoke）</td><td>结果字典中的 <code>__interrupt__</code> 键</td><td><code>GraphOutput</code> 上的 <code>.interrupts</code> 属性</td></tr>
+<tr><td>Pydantic/dataclass 输出</td><td>返回普通字典</td><td>强制转换为模型/dataclass 实例</td></tr>
+</tbody></table></div>
+<h4 id="v2-invoke-格式">v2 invoke 格式</h4>
+<p>向 <code>invoke()</code> 或 <code>ainvoke()</code> 传入 <code>version="v2"</code> 时，返回带 <code>.value</code> 与 <code>.interrupts</code> 属性的 <a href="https://reference.langchain.com/python/langgraph/types/GraphOutput" target="_blank" rel="noopener noreferrer"><code>GraphOutput</code></a> 对象：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.types import GraphOutput
+
+result = graph.invoke(inputs, version=&quot;v2&quot;)
+
+assert isinstance(result, GraphOutput)
+result.value       # your output — dict, Pydantic model, or dataclass
+result.interrupts  # tuple[Interrupt, ...], empty if none occurred</code></pre></div>
+<p>若使用默认 <code>"values"</code> 以外的流式模式，<code>invoke(..., stream_mode="updates", version="v2")</code> 返回 <code>list[StreamPart]</code> 而非 <code>list[tuple]</code>。</p>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div>
+<div class="callout-body">为向后兼容，<code>GraphOutput</code> 的字典式访问（<code>result["key"]</code>、<code>"key" in result</code>、<code>result["__interrupt__"]</code>）仍可用，但<strong>已弃用</strong>，未来版本将移除，请迁移到 <code>result.value</code> 与 <code>result.interrupts</code>。</div>
+</div>
+<p>这把状态与中断元数据分离开来；v1 中中断嵌在返回字典的 <code>__interrupt__</code> 键下：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;thread-1&quot;}}
+result = graph.invoke(inputs, config=config, version=&quot;v2&quot;)
+
+if result.interrupts:
+    print(result.interrupts[0].value)
+    graph.invoke(Command(resume=True), config=config, version=&quot;v2&quot;)</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;thread-1&quot;}}
+result = graph.invoke(inputs, config=config)
+
+if &quot;__interrupt__&quot; in result:
+    print(result[&quot;__interrupt__&quot;][0].value)
+    graph.invoke(Command(resume=True), config=config)</code></pre></div>
+<h4 id="pydantic-与-dataclass-状态强制转换">Pydantic 与 dataclass 状态强制转换</h4>
+<p>当图状态是 Pydantic 模型或 dataclass 时，v2 <code>values</code> 模式会自动把输出强制转换为正确类型：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from pydantic import BaseModel
+from typing import Annotated
+import operator
+
+class MyState(BaseModel):
+    value: str
+    items: Annotated[list[str], operator.add]
+
+# With version=&quot;v2&quot;, chunk[&quot;data&quot;] is a MyState instance
+for chunk in graph.stream(
+    {&quot;value&quot;: &quot;x&quot;, &quot;items&quot;: []}, stream_mode=&quot;values&quot;, version=&quot;v2&quot;
+):
+    print(type(chunk[&quot;data&quot;]))  # &lt;class &#x27;MyState&#x27;&gt;</code></pre></div>
+<h3 id="python--311-下的异步">Python &lt; 3.11 下的异步</h3>
+<p>在低于 3.11 的 Python 版本中，<a href="https://docs.python.org/3/library/asyncio-task.html#asyncio.create_task" target="_blank" rel="noopener noreferrer">asyncio tasks</a> 不支持 <code>context</code> 参数。 这限制了 LangGraph 自动传播上下文的能力，并在两方面影响流式机制：</p>
+<ol>
+<li><strong>必须</strong>显式把 <a href="https://reference.langchain.com/python/langchain-core/runnables/config/RunnableConfig" target="_blank" rel="noopener noreferrer"><code>RunnableConfig</code></a> 传入异步 LLM 调用（如 <code>ainvoke()</code>），因为回调不会自动传播。</li>
+<li><strong>不能</strong>在异步节点或工具中使用 <a href="https://reference.langchain.com/python/langgraph/config/get_stream_writer" target="_blank" rel="noopener noreferrer"><code>get_stream_writer</code></a>，必须直接传入 <code>writer</code> 参数。</li>
+</ol>
+<details class="accordion" open><summary>扩展示例：带手动配置的异步 LLM 调用</summary>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import TypedDict
+from langgraph.graph import START, StateGraph
+from langchain.chat_models import init_chat_model
+
+model = init_chat_model(model=&quot;gpt-5.4-mini&quot;)
+
+class State(TypedDict):
+topic: str
+joke: str
+
+# Accept config as an argument in the async node function
+async def call_model(state, config):
+topic = state[&quot;topic&quot;]
+print(&quot;Generating joke...&quot;)
+# Pass config to model.ainvoke() to ensure proper context propagation
+joke_response = await model.ainvoke(  # [!code highlight]
+[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Write a joke about {topic}&quot;}],
+config,
+)
+return {&quot;joke&quot;: joke_response.content}
+
+graph = (
+StateGraph(State)
+.add_node(call_model)
+.add_edge(START, &quot;call_model&quot;)
+.compile()
+)
+
+# Set stream_mode=&quot;messages&quot; to stream LLM tokens
+async for chunk in graph.astream(
+{&quot;topic&quot;: &quot;ice cream&quot;},
+stream_mode=&quot;messages&quot;,  # [!code highlight]
+version=&quot;v2&quot;,  # [!code highlight]
+):
+if chunk[&quot;type&quot;] == &quot;messages&quot;:
+message_chunk, metadata = chunk[&quot;data&quot;]
+if message_chunk.content:
+print(message_chunk.content, end=&quot;|&quot;, flush=True)</code></pre></div>
+</details>
+<details class="accordion" open><summary>扩展示例：使用流写入器的异步自定义流式</summary>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import TypedDict
+from langgraph.types import StreamWriter
+
+class State(TypedDict):
+topic: str
+joke: str
+
+# Add writer as an argument in the function signature of the async node or tool
+# LangGraph will automatically pass the stream writer to the function
+async def generate_joke(state: State, writer: StreamWriter):  # [!code highlight]
+writer({&quot;custom_key&quot;: &quot;Streaming custom data while generating a joke&quot;})
+return {&quot;joke&quot;: f&quot;This is a joke about {state[&#x27;topic&#x27;]}&quot;}
+
+graph = (
+StateGraph(State)
+.add_node(generate_joke)
+.add_edge(START, &quot;generate_joke&quot;)
+.compile()
+)
+
+# Set stream_mode=&quot;custom&quot; to receive the custom data in the stream  # [!code highlight]
+async for chunk in graph.astream(
+{&quot;topic&quot;: &quot;ice cream&quot;},
+stream_mode=&quot;custom&quot;,
+version=&quot;v2&quot;,
+):
+if chunk[&quot;type&quot;] == &quot;custom&quot;:
+print(chunk[&quot;data&quot;])</code></pre></div>
+</details></article>
+<div class="pager"><a class="pager-link" href="fault-tolerance.html"><span>← 上一篇</span><strong>Fault tolerance</strong></a><a class="pager-link next" href="interrupts.html"><span>下一篇 →</span><strong>Interrupts</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#开始使用">开始使用</a></li><li class="toc-l3"><a href="#基本用法">基本用法</a></li><li class="toc-l3"><a href="#流式输出格式v2">流式输出格式（v2）</a></li><li class="toc-l2"><a href="#流式模式">流式模式</a></li><li class="toc-l3"><a href="#图状态">图状态</a></li><li class="toc-l3"><a href="#llm-token">LLM token</a></li><li class="toc-l3"><a href="#自定义数据">自定义数据</a></li><li class="toc-l3"><a href="#子图输出">子图输出</a></li><li class="toc-l3"><a href="#检查点">检查点</a></li><li class="toc-l3"><a href="#任务">任务</a></li><li class="toc-l3"><a href="#调试">调试</a></li><li class="toc-l3"><a href="#同时使用多种模式">同时使用多种模式</a></li><li class="toc-l2"><a href="#进阶">进阶</a></li><li class="toc-l3"><a href="#与任意-llm-配合使用">与任意 LLM 配合使用</a></li><li class="toc-l3"><a href="#为特定聊天模型禁用流式">为特定聊天模型禁用流式</a></li><li class="toc-l3"><a href="#迁移到-v2">迁移到 v2</a></li><li class="toc-l3"><a href="#python--311-下的异步">Python &lt; 3.11 下的异步</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

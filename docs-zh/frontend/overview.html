@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>概览 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="../index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="../quickstart.html">Quickstart</a></li>
+<li><a href="../changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="../persistence.html">Persistence</a></li>
+<li><a href="../checkpointers.html">Checkpointers</a></li>
+<li><a href="../stores.html">Stores</a></li>
+<li><a href="../fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="../streaming.html">Streaming</a></li>
+<li><a href="../interrupts.html">Interrupts</a></li>
+<li><a href="../use-time-travel.html">Time travel</a></li>
+<li><a href="../add-memory.html">Memory</a></li>
+<li><a href="../use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="../workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="../thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="../use-graph-api.html">Build checklist</a></li>
+<li><a href="../graph-api.html">Graph API</a></li>
+<li><a href="../graph-api-state.html">Define and update state</a></li>
+<li><a href="../graph-api-control-flow.html">Control flow</a></li>
+<li><a href="../graph-api-send-command.html">Send and Command</a></li>
+<li><a href="../graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="../graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="../local-server.html">Local server</a></li>
+<li><a href="../application-structure.html">Application structure</a></li>
+<li><a href="../test.html">Test</a></li>
+<li><a href="../backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="../studio.html">LangSmith Studio</a></li>
+<li><a href="../ui.html">Build a chat UI</a></li>
+<li><a href="../deploy.html">Deployment</a></li>
+<li><a href="../observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a class="active" href="../frontend/overview.html">Overview</a></li>
+<li><a href="../frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="../frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="../functional-api.html">Functional API</a></li>
+<li><a href="../pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="../agentic-rag.html">agentic-rag</a></li>
+<li><a href="../case-studies.html">case-studies</a></li>
+<li><a href="../choosing-apis.html">choosing-apis</a></li>
+<li><a href="../errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="../errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="../errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="../errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="../errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="../errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="../event-streaming.html">event-streaming</a></li>
+<li><a href="../install.html">install</a></li>
+<li><a href="../overview.html">overview</a></li>
+<li><a href="../sql-agent.html">sql-agent</a></li>
+<li><a href="../thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="../use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="../index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="../index.html">首页</a> / <span>概览</span></div>
+<article><h1 id="概览">概览</h1>
+<div class="callout callout-note"><div class="callout-body">将 LangGraph 智能体渲染到前端</div></div>
+<p>构建能够实时可视化 LangGraph 流水线的前端。这些模式展示如何渲染多步图执行，包括每个节点的状态，以及流式内容， 这些内容来自自定义 <code>StateGraph</code> 工作流。</p>
+<p>LangGraph 的前端优势在于：界面可以遵循与图相同的结构。节点、状态键、检查点、中断、子图和流式消息都是可见的运行时概念，因此你可以构建能解释系统正在做什么的界面，而不是把执行过程隐藏在一条助手消息背后。 the graph. Nodes, state keys, checkpoints, interrupts, subgraphs, and streamed messages are all visible runtime concepts, so you can build interfaces that explain what the system is doing instead of hiding execution behind one assistant message.</p>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">这些模式使用 <code>@langchain/react</code> 2.0。如果你使用更早版本，请参阅 <a href="https://docs.langchain.com/oss/javascript/migrate/react-v2" target="_blank" rel="noopener noreferrer"><code>@langchain/react</code> 2.0 migration guide</a>。Vue、Svelte 和 Angular 包已不再维护；在这些框架中请改用 <code>@langchain/langgraph-sdk</code> 中的 <code>client.runs.stream</code>，见 <a href="../event-streaming.html#stream-from-a-deployment">Stream from a deployment</a>。</div>
+</div>
+<h2 id="架构">架构</h2>
+<p>LangGraph 图由通过边连接的命名节点组成。每个节点执行一个步骤（分类、检索、分析、综合），并把输出写入特定的状态键。在前端，SDK 的 stream 句柄提供对节点输出、流式 token 以及已发现子图的响应式访问，因此你可以把每个节点映射为一张 UI 卡片。</p>
+<div class="code-wrap"><div class="code-head"><span>mermaid</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-mermaid">%%{
+  init: {
+    &quot;fontFamily&quot;: &quot;monospace&quot;,
+    &quot;flowchart&quot;: {
+      &quot;curve&quot;: &quot;curve&quot;
+    }
+  }
+}%%
+graph LR
+  FRONTEND[&quot;useStream()&quot;]
+  GRAPH[&quot;StateGraph&quot;]
+  N1[&quot;Node A&quot;]
+  N2[&quot;Node B&quot;]
+  N3[&quot;Node C&quot;]
+
+  GRAPH --&quot;stream&quot;--&gt; FRONTEND
+  FRONTEND --&quot;submit&quot;--&gt; GRAPH
+  GRAPH --&gt; N1
+  N1 --&gt; N2
+  N2 --&gt; N3
+
+  classDef blueHighlight fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A;
+  classDef greenHighlight fill:#DCFCE7,stroke:#16A34A,color:#14532D;
+  classDef orangeHighlight fill:#FEF3C7,stroke:#D97706,color:#92400E;
+  class FRONTEND blueHighlight;
+  class GRAPH greenHighlight;
+  class N1,N2,N3 orangeHighlight;</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import StateGraph, MessagesState, START, END
+
+class State(MessagesState):
+    classification: str
+    research: str
+    analysis: str
+    synthesis: str
+
+graph = StateGraph(State)
+graph.add_node(&quot;classify&quot;, classify_node)
+graph.add_node(&quot;do_research&quot;, research_node)
+graph.add_node(&quot;analyze&quot;, analyze_node)
+graph.add_node(&quot;synthesize&quot;, synthesize_node)
+graph.add_edge(START, &quot;classify&quot;)
+graph.add_edge(&quot;classify&quot;, &quot;do_research&quot;)
+graph.add_edge(&quot;do_research&quot;, &quot;analyze&quot;)
+graph.add_edge(&quot;analyze&quot;, &quot;synthesize&quot;)
+graph.add_edge(&quot;synthesize&quot;, END)
+
+app = graph.compile()</code></pre></div>
+<p>在前端，<a href="https://reference.langchain.com/javascript/langchain-react/index/useStream" target="_blank" rel="noopener noreferrer"><code>useStream</code></a> 暴露 <code>stream.subgraphs</code> 用于发现图节点， 并提供诸如 <code>useMessages(stream, node)</code> 这样的选择器辅助函数，用于按节点范围获取 流式内容。<code>stream.values</code> 仍保存完整图状态， 当需要最终 <code>synthesis</code> 等字段时。</p>
+<div class="code-wrap"><div class="code-head"><span>ts</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-ts">import { useStream } from &quot;@langchain/react&quot;;
+
+function Pipeline() {
+  const stream = useStream&lt;typeof graph&gt;({
+    apiUrl: &quot;http://localhost:2024&quot;,
+    assistantId: &quot;pipeline&quot;,
+  });
+
+  const classification = stream.values?.classification;
+  const research = stream.values?.research;
+  const analysis = stream.values?.analysis;
+  const graphNodes = [...stream.subgraphs.values()];
+}</code></pre></div>
+<h2 id="与聊天流有何不同">与聊天流有何不同</h2>
+<p>自定义图常常驱动产品工作流：研究流水线、审批流程、数据流水线、数据增强、代码审查、规划和多步分析。前端 SDK 让你用图原生的信号渲染这些工作流： data pipelines, data enrichment, code review, planning, and multi-step analysis. The frontend SDK lets you render these workflows using graph-native signals:</p>
+<div class="table-wrap"><table><thead><tr><th>运行时概念</th><th>前端体验</th></tr></thead><tbody>
+<tr><td><strong>命名节点</strong></td><td>每个图节点对应一张卡片、时间线步骤或状态徽章。</td></tr>
+<tr><td><strong>状态键</strong></td><td>为分类、来源、分析、最终综合等类型化输出准备专门的 UI 区域。</td></tr>
+<tr><td><strong>流式元数据</strong></td><td>把局部消息路由到产生它的节点。</td></tr>
+<tr><td><strong>检查点</strong></td><td>查看或从先前的图状态恢复，便于调试与审计。</td></tr>
+<tr><td><strong>中断</strong></td><td>暂停某个节点等待人工输入、审批或修正，然后继续。</td></tr>
+<tr><td><strong>子图</strong></td><td>仅在用户需要更多细节时展开嵌套执行。</td></tr>
+</tbody></table></div>
+<p>由于 SDK 直接暴露这些概念，你可以从简单的 聊天面板平滑扩展到完整的工作流调试器，而无需更改后端协议。</p>
+<h2 id="模式">模式</h2>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="../frontend/graph-execution.html">图执行</a><br>可视化多步图流水线，展示每个节点的状态与流式内容。</div></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="../frontend/custom-stream-channels.html">自定义流通道</a><br>把自定义服务端数据流式传到前端，并用 <code>useChannel</code> 与 <code>useChannelEffect</code> 读取。</div></div>
+<h2 id="相关模式">相关模式</h2>
+<p><a href="../overview.html">LangChain frontend patterns</a>（markdown 消息、工具调用、人在回路、可恢复流式与时间旅行）适用于任何 LangGraph 图。无论使用 <code>createAgent</code>、<code>createDeepAgent</code> 还是自定义 <code>StateGraph</code>，流式 API 都提供相同的核心数据模型。</p></article>
+<div class="pager"><a class="pager-link" href="../observability.html"><span>← 上一篇</span><strong>LangSmith Observability</strong></a><a class="pager-link next" href="../frontend/graph-execution.html"><span>下一篇 →</span><strong>Graph execution</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#架构">架构</a></li><li class="toc-l2"><a href="#与聊天流有何不同">与聊天流有何不同</a></li><li class="toc-l2"><a href="#模式">模式</a></li><li class="toc-l2"><a href="#相关模式">相关模式</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

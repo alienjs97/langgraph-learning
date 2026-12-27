@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>子图 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a class="active" href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>子图</span></div>
+<article><h1 id="子图">子图</h1>
+<p>本指南讲解子图的使用机制。子图就是被当作另一张图中 <a href="graph-api.html#nodes">node</a> 使用的 <a href="graph-api.html#graphs">graph</a>。</p>
+<p>子图适用于：</p>
+<ul>
+<li>构建 <a href="https://docs.langchain.com/oss/python/langchain/multi-agent.md" target="_blank" rel="noopener noreferrer">multi-agent systems</a></li>
+<li>在多个图中复用一组节点</li>
+<li>分布式开发：让不同团队独立开发图的不同部分，只要遵守子图接口（输入与输出模式），父图无需了解子图内部细节即可构建</li>
+</ul>
+<h2 id="环境设置">环境设置</h2>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">pip install -U langgraph</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">uv add langgraph</code></pre></div>
+<div class="callout callout-tip"><div class="callout-title">TIP</div>
+<div class="callout-body"><strong>为 LangGraph 开发配置 LangSmith</strong><br>注册 <a href="https://smith.langchain.com?utm_source=docs&amp;amp;utm_medium=cta&amp;amp;utm_campaign=langsmith-signup&amp;amp;utm_content=oss-langgraph-use-subgraphs" target="_blank" rel="noopener noreferrer">LangSmith</a> 可快速发现问题并提升 LangGraph 项目性能。LangSmith 让你用追踪数据调试、测试并监控用 LangGraph 构建的 LLM 应用，详见 <a href="observability.html">how to get started with LangSmith</a>。</div>
+</div>
+<h2 id="定义子图通信方式">定义子图通信方式</h2>
+<p>添加子图时，需要定义父图与子图如何通信：</p>
+<div class="table-wrap"><table><thead><tr><th>模式</th><th>使用时机</th><th>状态模式</th></tr></thead><tbody>
+<tr><td><a href="#在节点内调用子图">Call a subgraph inside a node</a></td><td>父图与子图具有<strong>不同的状态模式</strong>（无共享键），或需要在两者之间转换状态</td><td>编写包装函数，把父状态映射为子图输入，再把子图输出映射回父状态</td></tr>
+<tr><td><a href="#将子图作为节点添加">Add a subgraph as a node</a></td><td>父图与子图<strong>共享状态键</strong>——子图读写与父图相同的通道</td><td>直接把编译后的子图传给 <code>add_node</code>，无需包装函数</td></tr>
+</tbody></table></div>
+<h3 id="在节点内调用子图">在节点内调用子图</h3>
+<p>当父图与子图具有<strong>不同的状态模式</strong>（无共享键）时，在节点函数内调用子图。这在 <a href="https://docs.langchain.com/oss/python/langchain/multi-agent.md" target="_blank" rel="noopener noreferrer">multi-agent</a> 系统中为每个智能体保留私有消息历史时很常见。</p>
+<p>节点函数在调用子图前把父状态转换为子图状态，返回前再把结果转换回父状态。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing_extensions import TypedDict
+from langgraph.graph.state import StateGraph, START
+
+class SubgraphState(TypedDict):
+    bar: str
+
+# Subgraph
+
+def subgraph_node_1(state: SubgraphState):
+    return {&quot;bar&quot;: &quot;hi! &quot; + state[&quot;bar&quot;]}
+
+subgraph_builder = StateGraph(SubgraphState)
+subgraph_builder.add_node(subgraph_node_1)
+subgraph_builder.add_edge(START, &quot;subgraph_node_1&quot;)
+subgraph = subgraph_builder.compile()
+
+# Parent graph
+
+class State(TypedDict):
+    foo: str
+
+def call_subgraph(state: State):
+    # Transform the state to the subgraph state
+    subgraph_output = subgraph.invoke({&quot;bar&quot;: state[&quot;foo&quot;]})  # [!code highlight]
+    # Transform response back to the parent state
+    return {&quot;foo&quot;: subgraph_output[&quot;bar&quot;]}
+
+builder = StateGraph(State)
+builder.add_node(&quot;node_1&quot;, call_subgraph)
+builder.add_edge(START, &quot;node_1&quot;)
+graph = builder.compile()</code></pre></div>
+<details class="accordion" open><summary>完整示例：不同状态模式</summary>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing_extensions import TypedDict
+from langgraph.graph.state import StateGraph, START
+
+# Define subgraph
+class SubgraphState(TypedDict):
+# note that none of these keys are shared with the parent graph state
+bar: str
+baz: str
+
+def subgraph_node_1(state: SubgraphState):
+return {&quot;baz&quot;: &quot;baz&quot;}
+
+def subgraph_node_2(state: SubgraphState):
+return {&quot;bar&quot;: state[&quot;bar&quot;] + state[&quot;baz&quot;]}
+
+subgraph_builder = StateGraph(SubgraphState)
+subgraph_builder.add_node(subgraph_node_1)
+subgraph_builder.add_node(subgraph_node_2)
+subgraph_builder.add_edge(START, &quot;subgraph_node_1&quot;)
+subgraph_builder.add_edge(&quot;subgraph_node_1&quot;, &quot;subgraph_node_2&quot;)
+subgraph = subgraph_builder.compile()
+
+# Define parent graph
+class ParentState(TypedDict):
+foo: str
+
+def node_1(state: ParentState):
+return {&quot;foo&quot;: &quot;hi! &quot; + state[&quot;foo&quot;]}
+
+def node_2(state: ParentState):
+# Transform the state to the subgraph state
+response = subgraph.invoke({&quot;bar&quot;: state[&quot;foo&quot;]})
+# Transform response back to the parent state
+return {&quot;foo&quot;: response[&quot;bar&quot;]}
+
+
+builder = StateGraph(ParentState)
+builder.add_node(&quot;node_1&quot;, node_1)
+builder.add_node(&quot;node_2&quot;, node_2)
+builder.add_edge(START, &quot;node_1&quot;)
+builder.add_edge(&quot;node_1&quot;, &quot;node_2&quot;)
+graph = builder.compile()
+
+for chunk in graph.stream({&quot;foo&quot;: &quot;foo&quot;}, subgraphs=True, version=&quot;v2&quot;):
+if chunk[&quot;type&quot;] == &quot;updates&quot;:
+print(chunk[&quot;ns&quot;], chunk[&quot;data&quot;])</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">() {&#x27;node_1&#x27;: {&#x27;foo&#x27;: &#x27;hi! foo&#x27;}}
+(&#x27;node_2:577b710b-64ae-31fb-9455-6a4d4cc2b0b9&#x27;,) {&#x27;subgraph_node_1&#x27;: {&#x27;baz&#x27;: &#x27;baz&#x27;}}
+(&#x27;node_2:577b710b-64ae-31fb-9455-6a4d4cc2b0b9&#x27;,) {&#x27;subgraph_node_2&#x27;: {&#x27;bar&#x27;: &#x27;hi! foobaz&#x27;}}
+() {&#x27;node_2&#x27;: {&#x27;foo&#x27;: &#x27;hi! foobaz&#x27;}}</code></pre></div>
+</details>
+<details class="accordion" open><summary>完整示例：不同状态模式（两层子图）</summary>
+<div class="accordion-body">这是含两层子图的示例：父图 → 子图 → 孙图。</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python"># Grandchild graph
+from typing_extensions import TypedDict
+from langgraph.graph.state import StateGraph, START, END
+
+class GrandChildState(TypedDict):
+my_grandchild_key: str
+
+def grandchild_1(state: GrandChildState) -&gt; GrandChildState:
+# NOTE: child or parent keys will not be accessible here
+return {&quot;my_grandchild_key&quot;: state[&quot;my_grandchild_key&quot;] + &quot;, how are you&quot;}
+
+
+grandchild = StateGraph(GrandChildState)
+grandchild.add_node(&quot;grandchild_1&quot;, grandchild_1)
+
+grandchild.add_edge(START, &quot;grandchild_1&quot;)
+grandchild.add_edge(&quot;grandchild_1&quot;, END)
+
+grandchild_graph = grandchild.compile()
+
+# Child graph
+class ChildState(TypedDict):
+my_child_key: str
+
+def call_grandchild_graph(state: ChildState) -&gt; ChildState:
+# NOTE: parent or grandchild keys won&#x27;t be accessible here
+grandchild_graph_input = {&quot;my_grandchild_key&quot;: state[&quot;my_child_key&quot;]}
+grandchild_graph_output = grandchild_graph.invoke(grandchild_graph_input)
+return {&quot;my_child_key&quot;: grandchild_graph_output[&quot;my_grandchild_key&quot;] + &quot; today?&quot;}
+
+child = StateGraph(ChildState)
+# We&#x27;re passing a function here instead of just compiled graph (`grandchild_graph`)
+child.add_node(&quot;child_1&quot;, call_grandchild_graph)
+child.add_edge(START, &quot;child_1&quot;)
+child.add_edge(&quot;child_1&quot;, END)
+child_graph = child.compile()
+
+# Parent graph
+class ParentState(TypedDict):
+my_key: str
+
+def parent_1(state: ParentState) -&gt; ParentState:
+# NOTE: child or grandchild keys won&#x27;t be accessible here
+return {&quot;my_key&quot;: &quot;hi &quot; + state[&quot;my_key&quot;]}
+
+def parent_2(state: ParentState) -&gt; ParentState:
+return {&quot;my_key&quot;: state[&quot;my_key&quot;] + &quot; bye!&quot;}
+
+def call_child_graph(state: ParentState) -&gt; ParentState:
+child_graph_input = {&quot;my_child_key&quot;: state[&quot;my_key&quot;]}
+child_graph_output = child_graph.invoke(child_graph_input)
+return {&quot;my_key&quot;: child_graph_output[&quot;my_child_key&quot;]}
+
+parent = StateGraph(ParentState)
+parent.add_node(&quot;parent_1&quot;, parent_1)
+# We&#x27;re passing a function here instead of just a compiled graph (`child_graph`)
+parent.add_node(&quot;child&quot;, call_child_graph)
+parent.add_node(&quot;parent_2&quot;, parent_2)
+
+parent.add_edge(START, &quot;parent_1&quot;)
+parent.add_edge(&quot;parent_1&quot;, &quot;child&quot;)
+parent.add_edge(&quot;child&quot;, &quot;parent_2&quot;)
+parent.add_edge(&quot;parent_2&quot;, END)
+
+parent_graph = parent.compile()
+
+for chunk in parent_graph.stream({&quot;my_key&quot;: &quot;Bob&quot;}, subgraphs=True, version=&quot;v2&quot;):
+if chunk[&quot;type&quot;] == &quot;updates&quot;:
+print(chunk[&quot;ns&quot;], chunk[&quot;data&quot;])</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">() {&#x27;parent_1&#x27;: {&#x27;my_key&#x27;: &#x27;hi Bob&#x27;}}
+(&#x27;child:2e26e9ce-602f-862c-aa66-1ea5a4655e3b&#x27;, &#x27;child_1:781bb3b1-3971-84ce-810b-acf819a03f9c&#x27;) {&#x27;grandchild_1&#x27;: {&#x27;my_grandchild_key&#x27;: &#x27;hi Bob, how are you&#x27;}}
+(&#x27;child:2e26e9ce-602f-862c-aa66-1ea5a4655e3b&#x27;,) {&#x27;child_1&#x27;: {&#x27;my_child_key&#x27;: &#x27;hi Bob, how are you today?&#x27;}}
+() {&#x27;child&#x27;: {&#x27;my_key&#x27;: &#x27;hi Bob, how are you today?&#x27;}}
+() {&#x27;parent_2&#x27;: {&#x27;my_key&#x27;: &#x27;hi Bob, how are you today? bye!&#x27;}}</code></pre></div>
+</details>
+<h3 id="将子图作为节点添加">将子图作为节点添加</h3>
+<p>当父图与子图<strong>共享状态键</strong>时，可直接把编译好的子图传给 <code>add_node</code>，无需包装函数，子图会自动读写父图的状态通道。例如在 <a href="https://docs.langchain.com/oss/python/langchain/multi-agent.md" target="_blank" rel="noopener noreferrer">multi-agent</a> 系统中，智能体常通过共享的 <a href="graph-api.html#why-use-messages">messages</a> 键通信。</p>
+<p><img src="https://mintcdn.com/langchain-5e9cc07a/ybiAaBfoBvFquMDz/oss/images/subgraph.png?fit=max&amp;amp;auto=format&amp;amp;n=ybiAaBfoBvFquMDz&amp;amp;q=85&amp;amp;s=c280df5c968cd4237b0b5d03823d8946" alt="SQL agent graph" loading="lazy"></p>
+<p>若子图与父图共享状态键，可按以下步骤添加到图中：</p>
+<ol>
+<li>定义子图工作流（下例中的 <code>subgraph_builder</code>）并编译</li>
+<li>定义父图工作流时，把编译后的子图传给 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_node" target="_blank" rel="noopener noreferrer"><code>add_node</code></a> 方法</li>
+</ol>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing_extensions import TypedDict
+from langgraph.graph.state import StateGraph, START
+
+class State(TypedDict):
+    foo: str
+
+# Subgraph
+
+def subgraph_node_1(state: State):
+    return {&quot;foo&quot;: &quot;hi! &quot; + state[&quot;foo&quot;]}
+
+subgraph_builder = StateGraph(State)
+subgraph_builder.add_node(subgraph_node_1)
+subgraph_builder.add_edge(START, &quot;subgraph_node_1&quot;)
+subgraph = subgraph_builder.compile()
+
+# Parent graph
+
+builder = StateGraph(State)
+builder.add_node(&quot;node_1&quot;, subgraph)  # [!code highlight]
+builder.add_edge(START, &quot;node_1&quot;)
+graph = builder.compile()</code></pre></div>
+<details class="accordion" open><summary>完整示例：共享状态模式</summary>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing_extensions import TypedDict
+from langgraph.graph.state import StateGraph, START
+
+# Define subgraph
+class SubgraphState(TypedDict):
+foo: str  # shared with parent graph state
+bar: str  # private to SubgraphState
+
+def subgraph_node_1(state: SubgraphState):
+return {&quot;bar&quot;: &quot;bar&quot;}
+
+def subgraph_node_2(state: SubgraphState):
+# note that this node is using a state key (&#x27;bar&#x27;) that is only available in the subgraph
+# and is sending update on the shared state key (&#x27;foo&#x27;)
+return {&quot;foo&quot;: state[&quot;foo&quot;] + state[&quot;bar&quot;]}
+
+subgraph_builder = StateGraph(SubgraphState)
+subgraph_builder.add_node(subgraph_node_1)
+subgraph_builder.add_node(subgraph_node_2)
+subgraph_builder.add_edge(START, &quot;subgraph_node_1&quot;)
+subgraph_builder.add_edge(&quot;subgraph_node_1&quot;, &quot;subgraph_node_2&quot;)
+subgraph = subgraph_builder.compile()
+
+# Define parent graph
+class ParentState(TypedDict):
+foo: str
+
+def node_1(state: ParentState):
+return {&quot;foo&quot;: &quot;hi! &quot; + state[&quot;foo&quot;]}
+
+builder = StateGraph(ParentState)
+builder.add_node(&quot;node_1&quot;, node_1)
+builder.add_node(&quot;node_2&quot;, subgraph)
+builder.add_edge(START, &quot;node_1&quot;)
+builder.add_edge(&quot;node_1&quot;, &quot;node_2&quot;)
+graph = builder.compile()
+
+for chunk in graph.stream({&quot;foo&quot;: &quot;foo&quot;}, version=&quot;v2&quot;):
+if chunk[&quot;type&quot;] == &quot;updates&quot;:
+print(chunk[&quot;data&quot;])</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">{&#x27;node_1&#x27;: {&#x27;foo&#x27;: &#x27;hi! foo&#x27;}}
+{&#x27;node_2&#x27;: {&#x27;foo&#x27;: &#x27;hi! foobar&#x27;}}</code></pre></div>
+</details>
+<h2 id="子图持久化">子图持久化</h2>
+<p>使用子图时，需要决定其数据在多次调用之间如何处理。设想一个委派给专家子智能体的客服机器人：「账单专家」子智能体应记住客户之前的问题，还是每次调用都从头开始？</p>
+<p><code>.compile()</code> 上的 <code>checkpointer</code> 参数控制子图持久化：</p>
+<div class="table-wrap"><table><thead><tr><th>模式</th><th><code>checkpointer=</code></th><th>行为</th></tr></thead><tbody>
+<tr><td><a href="#按次调用默认">Per-invocation</a></td><td><code>None</code>（默认）</td><td>每次调用从头开始，继承父图的检查点保存器以支持单次调用内的 <a href="interrupts.html">interrupts</a> 与 <a href="persistence.html">durable execution</a>。</td></tr>
+<tr><td><a href="#按线程per-thread">Per-thread</a></td><td><code>True</code></td><td>同一线程上多次调用之间状态持续累积，每次调用从上一次结束处继续。</td></tr>
+<tr><td><a href="#无状态stateless">Stateless</a></td><td><code>False</code></td><td>完全不做检查点保存，像普通函数调用一样运行，无中断或持久化执行。</td></tr>
+</tbody></table></div>
+<p>大多数应用（包括子智能体处理独立请求的 <a href="https://docs.langchain.com/oss/python/langchain/multi-agent.md" target="_blank" rel="noopener noreferrer">multi-agent</a> 系统）适合按次调用模式；当子智能体需要多轮对话记忆（例如跨多次交流累积上下文的研究助手）时，使用按线程模式。</p>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">父图必须使用检查点保存器编译，子图持久化特性（中断、状态查看、按线程记忆）才能生效，见 <a href="persistence.html">持久化</a>。</div>
+</div>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">下面示例使用 LangChain 的 <a href="https://reference.langchain.com/python/langchain/agents/factory/create_agent" target="_blank" rel="noopener noreferrer"><code>create_agent</code></a>，这是构建智能体的常见方式；<code>create_agent</code> 底层会生成 <a href="graph-api.html">LangGraph graph</a>，因此所有子图持久化概念都直接适用。若使用原生 LangGraph <code>StateGraph</code>，相同模式与配置选项也适用，详见 <a href="graph-api.html">图 API</a>。</div>
+</div>
+<h3 id="有状态stateful">有状态（Stateful）</h3>
+<p>有状态子图继承父图的检查点保存器，从而支持 <a href="interrupts.html">interrupts</a>、<a href="persistence.html">持久化</a> 与状态查看。两种有状态模式的区别在于状态保留时长。</p>
+<h4 id="按次调用默认">按次调用（默认）</h4>
+<div class="callout callout-tip"><div class="callout-title">TIP</div>
+<div class="callout-body">这是大多数应用的推荐模式，包括子智能体作为工具被调用的 <a href="https://docs.langchain.com/oss/python/langchain/multi-agent.md" target="_blank" rel="noopener noreferrer">multi-agent</a> 系统。它支持 <a href="interrupts.html">interrupts</a>、<a href="persistence.html">持久化</a> 与并行调用，同时保持每次调用相互隔离。</div>
+</div>
+<p>当每次子图调用相互独立、子智能体无需记住先前调用时使用按次调用持久化。这是最常见模式，尤其适合 <a href="https://docs.langchain.com/oss/python/langchain/multi-agent.md" target="_blank" rel="noopener noreferrer">multi-agent</a> 系统中子智能体处理一次性请求（如「查询该客户订单」或「总结此文档」）。</p>
+<p>省略 <code>checkpointer</code> 或设为 <code>None</code>。每次调用从头开始，但单次调用内子图继承父图检查点保存器，可用 <code>interrupt()</code> 暂停与恢复。</p>
+<p>下面示例将两个子智能体（水果专家、蔬菜专家）包装为外层智能体的工具：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain.agents import create_agent
+from langchain.tools import tool
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.types import Command, interrupt
+
+@tool
+def fruit_info(fruit_name: str) -&gt; str:
+    &quot;&quot;&quot;Look up fruit info.&quot;&quot;&quot;
+    return f&quot;Info about {fruit_name}&quot;
+
+@tool
+def veggie_info(veggie_name: str) -&gt; str:
+    &quot;&quot;&quot;Look up veggie info.&quot;&quot;&quot;
+    return f&quot;Info about {veggie_name}&quot;
+
+# Subagents - no checkpointer setting (inherits parent)
+fruit_agent = create_agent(
+    model=&quot;gpt-5.4-mini&quot;,
+    tools=[fruit_info],
+    system_prompt=&quot;You are a fruit expert. Use the fruit_info tool. Respond in one sentence.&quot;,
+)
+
+veggie_agent = create_agent(
+    model=&quot;gpt-5.4-mini&quot;,
+    tools=[veggie_info],
+    system_prompt=&quot;You are a veggie expert. Use the veggie_info tool. Respond in one sentence.&quot;,
+)
+
+# Wrap subagents as tools for the outer agent
+@tool
+def ask_fruit_expert(question: str) -&gt; str:
+    &quot;&quot;&quot;Ask the fruit expert. Use for ALL fruit questions.&quot;&quot;&quot;
+    response = fruit_agent.invoke(
+        {&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: question}]},
+    )
+    return response[&quot;messages&quot;][-1].content
+
+@tool
+def ask_veggie_expert(question: str) -&gt; str:
+    &quot;&quot;&quot;Ask the veggie expert. Use for ALL veggie questions.&quot;&quot;&quot;
+    response = veggie_agent.invoke(
+        {&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: question}]},
+    )
+    return response[&quot;messages&quot;][-1].content
+
+# Outer agent with checkpointer
+agent = create_agent(
+    model=&quot;gpt-5.4-mini&quot;,
+    tools=[ask_fruit_expert, ask_veggie_expert],
+    system_prompt=(
+        &quot;You have two experts: ask_fruit_expert and ask_veggie_expert. &quot;
+        &quot;ALWAYS delegate questions to the appropriate expert.&quot;
+    ),
+    checkpointer=MemorySaver(),
+)</code></pre></div>
+<div class="tab-label">中断</div>
+<div class="callout callout-note"><div class="callout-body">每次调用都可用 <code>interrupt()</code> 暂停与恢复。在工具函数中添加 <code>interrupt()</code> 可要求用户批准后再继续：</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">@tool
+def fruit_info(fruit_name: str) -&gt; str:
+&quot;&quot;&quot;Look up fruit info.&quot;&quot;&quot;
+interrupt(&quot;continue?&quot;)  # [!code highlight]
+return f&quot;Info about {fruit_name}&quot;</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.types import Command
+
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;1&quot;}}
+
+# Invoke - the subagent&#x27;s tool calls interrupt()
+response = agent.invoke(
+{&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Tell me about apples&quot;}]},
+config=config,
+version=&quot;v2&quot;,
+)
+# response.interrupts contains pending interrupts
+
+# Resume - approve the interrupt
+response = agent.invoke(Command(resume=True), config=config, version=&quot;v2&quot;)</code></pre></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="https://smith.langchain.com/public/d465600d-8cac-4db1-9287-8b5a53a4ee25/r" target="_blank" rel="noopener noreferrer">View example trace</a><br>打开本示例的公开 LangSmith 运行记录。</div></div>
+<div class="tab-label">多轮</div>
+<div class="callout callout-note"><div class="callout-body">每次调用都以全新的子智能体状态开始，子智能体不记得之前的调用：</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;1&quot;}}
+
+# First call
+response = agent.invoke(
+{&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Tell me about apples&quot;}]},
+config=config,
+)
+# Subagent message count: 4
+
+# Second call - subagent starts fresh, no memory of apples
+response = agent.invoke(
+{&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Now tell me about bananas&quot;}]},
+config=config,
+)
+# Subagent message count: 4 (still fresh!)</code></pre></div>
+<div class="tab-label">多次调用子图</div>
+<div class="callout callout-note"><div class="callout-body">对同一子图的多次调用不会冲突，因为每次调用都有独立的检查点命名空间：</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;1&quot;}}
+
+# LLM calls ask_fruit_expert for both apples and bananas
+response = agent.invoke(
+{&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Tell me about apples and bananas&quot;}]},
+config=config,
+)
+# Subagent message count: 4 (apples - fresh)
+# Subagent message count: 4 (bananas - fresh)</code></pre></div>
+<h4 id="按线程per-thread">按线程（Per-thread）</h4>
+<p>当子智能体需要记住先前交互时使用按线程持久化，例如跨多次交流累积上下文的研究助手，或跟踪已编辑文件的编程助手。子智能体的对话历史与数据在同一线程上的多次调用间累积，每次调用从上一次结束处继续。</p>
+<p>编译时传入 <code>checkpointer=True</code> 启用此行为。</p>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div>
+<div class="callout-body">按线程子图不支持并行工具调用。当 LLM 把按线程子智能体作为工具时，可能尝试并行调用多次（例如同时向水果专家询问苹果和香蕉），这会因写入同一命名空间而引发检查点冲突。<br>下面示例使用 LangChain 的 <code>ToolCallLimitMiddleware</code> 避免此问题；若使用纯 LangGraph <code>StateGraph</code>，需自行阻止并行工具调用，例如配置模型禁用并行工具调用，或加逻辑确保同一子图不被并行调用多次。</div>
+</div>
+<p>下面示例使用以 <code>checkpointer=True</code> 编译的水果专家子智能体：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain.agents import create_agent
+from langchain.agents.middleware import ToolCallLimitMiddleware
+from langchain.tools import tool
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.types import Command, interrupt
+
+@tool
+def fruit_info(fruit_name: str) -&gt; str:
+    &quot;&quot;&quot;Look up fruit info.&quot;&quot;&quot;
+    return f&quot;Info about {fruit_name}&quot;
+
+# Subagent with checkpointer=True for persistent state
+fruit_agent = create_agent(
+    model=&quot;gpt-5.4-mini&quot;,
+    tools=[fruit_info],
+    system_prompt=&quot;You are a fruit expert. Use the fruit_info tool. Respond in one sentence.&quot;,
+    checkpointer=True,  # [!code highlight]
+)
+
+# Wrap subagent as a tool for the outer agent
+@tool
+def ask_fruit_expert(question: str) -&gt; str:
+    &quot;&quot;&quot;Ask the fruit expert. Use for ALL fruit questions.&quot;&quot;&quot;
+    response = fruit_agent.invoke(
+        {&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: question}]},
+    )
+    return response[&quot;messages&quot;][-1].content
+
+# Outer agent with checkpointer
+# Use ToolCallLimitMiddleware to prevent parallel calls to per-thread subagents,
+# which would cause checkpoint conflicts.
+agent = create_agent(
+    model=&quot;gpt-5.4-mini&quot;,
+    tools=[ask_fruit_expert],
+    system_prompt=&quot;You have a fruit expert. ALWAYS delegate fruit questions to ask_fruit_expert.&quot;,
+    middleware=[  # [!code highlight]
+        ToolCallLimitMiddleware(tool_name=&quot;ask_fruit_expert&quot;, run_limit=1),  # [!code highlight]
+    ],  # [!code highlight]
+    checkpointer=MemorySaver(),
+)</code></pre></div>
+<div class="tab-label">中断</div>
+<div class="callout callout-note"><div class="callout-body">按线程子智能体与按次调用一样支持 <code>interrupt()</code>，在工具函数中添加 <code>interrupt()</code> 即可要求用户批准：</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">@tool
+def fruit_info(fruit_name: str) -&gt; str:
+&quot;&quot;&quot;Look up fruit info.&quot;&quot;&quot;
+interrupt(&quot;continue?&quot;)  # [!code highlight]
+return f&quot;Info about {fruit_name}&quot;</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.types import Command
+
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;1&quot;}}
+
+# Invoke - the subagent&#x27;s tool calls interrupt()
+response = agent.invoke(
+{&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Tell me about apples&quot;}]},
+config=config,
+version=&quot;v2&quot;,
+)
+# response.interrupts contains pending interrupts
+
+# Resume - approve the interrupt
+response = agent.invoke(Command(resume=True), config=config, version=&quot;v2&quot;)</code></pre></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="https://smith.langchain.com/public/d465600d-8cac-4db1-9287-8b5a53a4ee25/r" target="_blank" rel="noopener noreferrer">View example trace</a><br>打开本示例的公开 LangSmith 运行记录。</div></div>
+<div class="tab-label">多轮</div>
+<div class="callout callout-note"><div class="callout-body">状态在多次调用之间累积，子智能体记得过往对话：</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;1&quot;}}
+
+# First call
+response = agent.invoke(
+{&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Tell me about apples&quot;}]},
+config=config,
+)
+# Subagent message count: 4
+
+# Second call - subagent REMEMBERS apples conversation
+response = agent.invoke(
+{&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Now tell me about bananas&quot;}]},
+config=config,
+)
+# Subagent message count: 8 (accumulated!)</code></pre></div>
+<div class="tab-label">多次调用子图</div>
+<div class="callout callout-note"><div class="callout-body">当有多个<strong>不同</strong>的按线程子图（例如水果专家与蔬菜专家）时，各自需要独立存储空间，以免检查点互相覆盖，这称为<strong>命名空间隔离</strong>。<br>如果 <a href="#在节点内调用子图">call subgraphs inside a node</a>，LangGraph 按调用顺序分配命名空间（第一次、第二次……），调整调用顺序会导致子图加载错乱。为避免这种情况，用带有唯一节点名的 <code>StateGraph</code> 包装每个子智能体，为每个子图提供稳定、唯一的命名空间：</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import MessagesState, StateGraph
+
+def create_sub_agent(model, *, name, **kwargs):
+&quot;&quot;&quot;Wrap an agent with a unique node name for namespace isolation.&quot;&quot;&quot;
+agent = create_agent(model=model, name=name, **kwargs)
+return (
+StateGraph(MessagesState)
+.add_node(name, agent)  # unique name → stable namespace  # [!code highlight]
+.add_edge(&quot;__start__&quot;, name)
+.compile()
+)
+
+fruit_agent = create_sub_agent(
+&quot;gpt-5.4-mini&quot;, name=&quot;fruit_agent&quot;,
+tools=[fruit_info], system_prompt=&quot;...&quot;, checkpointer=True,
+)
+veggie_agent = create_sub_agent(
+&quot;gpt-5.4-mini&quot;, name=&quot;veggie_agent&quot;,
+tools=[veggie_info], system_prompt=&quot;...&quot;, checkpointer=True,
+)
+
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;1&quot;}}
+
+# First call - LLM calls both fruit and veggie experts
+response = agent.invoke(
+{&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Tell me about cherries and broccoli&quot;}]},
+config=config,
+)
+# Fruit subagent message count: 4
+# Veggie subagent message count: 4
+
+# Second call - both agents accumulate independently
+response = agent.invoke(
+{&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Now tell me about oranges and carrots&quot;}]},
+config=config,
+)
+# Fruit subagent message count: 8 (remembers cherries!)
+# Veggie subagent message count: 8 (remembers broccoli!)</code></pre></div>
+<div class="callout callout-note"><div class="callout-body"><a href="#将子图作为节点添加">added as nodes</a> 的子图会自动获得基于名称的命名空间，无需此包装。</div></div>
+<h3 id="无状态stateless">无状态（Stateless）</h3>
+<p>希望子智能体像普通函数调用一样运行、不产生检查点开销时使用。子图无法暂停/恢复，也不受益于 <a href="persistence.html">durable execution</a>，编译时传入 <code>checkpointer=False</code>。</p>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div>
+<div class="callout-body">没有检查点，子图就没有持久化执行；若进程运行中崩溃，子图无法恢复，必须从头重跑。</div>
+</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">subgraph_builder = StateGraph(...)
+subgraph = subgraph_builder.compile(checkpointer=False)  # [!code highlight]</code></pre></div>
+<h3 id="检查点保存器参考">检查点保存器参考</h3>
+<p>通过 <code>.compile()</code> 上的 <code>checkpointer</code> 参数控制子图持久化：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">subgraph = builder.compile(checkpointer=False)  # or True / None</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>特性</th><th>按次调用（默认）</th><th>按线程</th><th>无状态</th></tr></thead><tbody>
+<tr><td><code>checkpointer=</code></td><td><code>None</code></td><td><code>True</code></td><td><code>False</code></td></tr>
+<tr><td>中断（HITL）</td><td>✅</td><td>✅</td><td>❌</td></tr>
+<tr><td>多轮记忆</td><td>❌</td><td>✅</td><td>❌</td></tr>
+<tr><td>多次调用（不同子图）</td><td>✅</td><td>⚠️（同一节点调用多个按线程子图可能引发命名空间冲突，有变通方案）</td><td>✅</td></tr>
+<tr><td>多次调用（同一子图）</td><td>✅</td><td>❌</td><td>✅</td></tr>
+<tr><td>状态查看</td><td>⚠️（按次调用持久化的状态查看仅适用于当前调用，即中断期间；每次调用从头开始，完成后无累积状态可查看）</td><td>✅</td><td>❌</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>中断（HITL）</strong>：子图可用 <a href="interrupts.html">interrupt()</a> 暂停执行、等待用户输入，再从暂停处恢复。</li>
+<li><strong>多轮记忆</strong>：子图在同一 <a href="checkpointers.html#threads">thread</a> 内的多次调用之间保留状态，每次调用从上一次结束处继续而非从头开始。</li>
+<li><strong>多次调用（不同子图）</strong>：在单个节点内可调用多个不同子图实例而不发生检查点命名空间冲突。</li>
+<li><strong>多次调用（同一子图）</strong>：在单个节点内可多次调用同一子图实例；有状态持久化下这些调用写入同一检查点命名空间会冲突，应改用按次调用持久化。</li>
+<li><strong>状态查看</strong>：可通过 <code>get_state(config, subgraphs=True)</code> 获取子图状态，便于调试与监控。</li>
+</ul>
+<h2 id="查看子图状态">查看子图状态</h2>
+<p>启用 <a href="persistence.html">持久化</a> 后，可通过 subgraphs 选项查看子图状态；采用 <a href="#无状态stateless">stateless</a> 检查点（<code>checkpointer=False</code>）时不保存子图检查点，因此无法查看子图状态。</p>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">查看子图状态要求 LangGraph 能<strong>静态发现</strong>该子图，即它是 <a href="#将子图作为节点添加">added as a node</a> 或 <a href="#在节点内调用子图">called inside a node</a>；若在 <a href="https://docs.langchain.com/oss/python/langchain/tools.md" target="_blank" rel="noopener noreferrer">tool</a> 函数或其他间接方式（如 <a href="https://docs.langchain.com/oss/python/langchain/multi-agent/subagents.md" target="_blank" rel="noopener noreferrer">subagents</a> 模式）中调用子图则无法查看。无论嵌套多深，中断仍会向上传播到顶层图。</div>
+</div>
+<div class="tab-label">按次调用</div>
+<div class="callout callout-note"><div class="callout-body">仅返回<strong>当前调用</strong>的子图状态，每次调用从头开始。</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import START, StateGraph
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.types import interrupt, Command
+from typing_extensions import TypedDict
+
+class State(TypedDict):
+foo: str
+
+# Subgraph
+def subgraph_node_1(state: State):
+value = interrupt(&quot;Provide value:&quot;)
+return {&quot;foo&quot;: state[&quot;foo&quot;] + value}
+
+subgraph_builder = StateGraph(State)
+subgraph_builder.add_node(subgraph_node_1)
+subgraph_builder.add_edge(START, &quot;subgraph_node_1&quot;)
+subgraph = subgraph_builder.compile()  # inherits parent checkpointer
+
+# Parent graph
+builder = StateGraph(State)
+builder.add_node(&quot;node_1&quot;, subgraph)
+builder.add_edge(START, &quot;node_1&quot;)
+
+checkpointer = MemorySaver()
+graph = builder.compile(checkpointer=checkpointer)
+
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;1&quot;}}
+
+graph.invoke({&quot;foo&quot;: &quot;&quot;}, config)
+
+# View subgraph state for the current invocation
+subgraph_state = graph.get_state(config, subgraphs=True).tasks[0].state  # [!code highlight]
+
+# Resume the subgraph
+graph.invoke(Command(resume=&quot;bar&quot;), config)</code></pre></div>
+<div class="tab-label">按线程</div>
+<div class="callout callout-note"><div class="callout-body">返回该线程所有调用<strong>累积</strong>的子图状态。</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import START, StateGraph, MessagesState
+from langgraph.checkpoint.memory import MemorySaver
+
+# Subgraph with its own persistent state
+subgraph_builder = StateGraph(MessagesState)
+# ... add nodes and edges
+subgraph = subgraph_builder.compile(checkpointer=True)  # [!code highlight]
+
+# Parent graph
+builder = StateGraph(MessagesState)
+builder.add_node(&quot;agent&quot;, subgraph)
+builder.add_edge(START, &quot;agent&quot;)
+
+checkpointer = MemorySaver()
+graph = builder.compile(checkpointer=checkpointer)
+
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;1&quot;}}
+
+graph.invoke({&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;hi&quot;}]}, config)
+graph.invoke({&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;what did I say?&quot;}]}, config)
+
+# View accumulated subgraph state (includes messages from both invocations)
+subgraph_state = graph.get_state(config, subgraphs=True).tasks[0].state  # [!code highlight]</code></pre></div>
+<h2 id="流式输出子图结果">流式输出子图结果</h2>
+<p>要把子图输出纳入流式结果，在父图的 <code>stream</code> 方法中设置 <code>subgraphs</code> 选项，即可同时流式输出父图与所有子图的结果。</p>
+<div class="tab-label">v2（LangGraph 1.1 或更高）</div>
+<div class="callout callout-note"><div class="callout-body">使用 <code>version="v2"</code> 时，子图事件采用相同的 <code>StreamPart</code> 格式，<code>ns</code> 字段标识来源图：</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">for chunk in graph.stream(
+{&quot;foo&quot;: &quot;foo&quot;},
+subgraphs=True, # [!code highlight]
+stream_mode=&quot;updates&quot;,
+version=&quot;v2&quot;, # [!code highlight]
+):
+print(chunk[&quot;type&quot;])  # &quot;updates&quot;
+print(chunk[&quot;ns&quot;])    # () for root, (&quot;node_2:&lt;task_id&gt;&quot;,) for subgraph
+print(chunk[&quot;data&quot;])  # {&quot;node_name&quot;: {&quot;key&quot;: &quot;value&quot;}}</code></pre></div>
+<div class="tab-label">v1（默认）</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">for chunk in graph.stream(
+{&quot;foo&quot;: &quot;foo&quot;},
+subgraphs=True, # [!code highlight]
+stream_mode=&quot;updates&quot;,
+):
+print(chunk)</code></pre></div>
+<details class="accordion" open><summary>从子图流式输出</summary>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing_extensions import TypedDict
+from langgraph.graph.state import StateGraph, START
+
+# Define subgraph
+class SubgraphState(TypedDict):
+foo: str
+bar: str
+
+def subgraph_node_1(state: SubgraphState):
+return {&quot;bar&quot;: &quot;bar&quot;}
+
+def subgraph_node_2(state: SubgraphState):
+# note that this node is using a state key (&#x27;bar&#x27;) that is only available in the subgraph
+# and is sending update on the shared state key (&#x27;foo&#x27;)
+return {&quot;foo&quot;: state[&quot;foo&quot;] + state[&quot;bar&quot;]}
+
+subgraph_builder = StateGraph(SubgraphState)
+subgraph_builder.add_node(subgraph_node_1)
+subgraph_builder.add_node(subgraph_node_2)
+subgraph_builder.add_edge(START, &quot;subgraph_node_1&quot;)
+subgraph_builder.add_edge(&quot;subgraph_node_1&quot;, &quot;subgraph_node_2&quot;)
+subgraph = subgraph_builder.compile()
+
+# Define parent graph
+class ParentState(TypedDict):
+foo: str
+
+def node_1(state: ParentState):
+return {&quot;foo&quot;: &quot;hi! &quot; + state[&quot;foo&quot;]}
+
+builder = StateGraph(ParentState)
+builder.add_node(&quot;node_1&quot;, node_1)
+builder.add_node(&quot;node_2&quot;, subgraph)
+builder.add_edge(START, &quot;node_1&quot;)
+builder.add_edge(&quot;node_1&quot;, &quot;node_2&quot;)
+graph = builder.compile()
+
+for chunk in graph.stream(
+{&quot;foo&quot;: &quot;foo&quot;},
+stream_mode=&quot;updates&quot;,
+subgraphs=True, # [!code highlight]
+version=&quot;v2&quot;, # [!code highlight]
+):
+if chunk[&quot;type&quot;] == &quot;updates&quot;:
+print(chunk[&quot;ns&quot;], chunk[&quot;data&quot;])</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">() {&#x27;node_1&#x27;: {&#x27;foo&#x27;: &#x27;hi! foo&#x27;}}
+(&#x27;node_2:e58e5673-a661-ebb0-70d4-e298a7fc28b7&#x27;,) {&#x27;subgraph_node_1&#x27;: {&#x27;bar&#x27;: &#x27;bar&#x27;}}
+(&#x27;node_2:e58e5673-a661-ebb0-70d4-e298a7fc28b7&#x27;,) {&#x27;subgraph_node_2&#x27;: {&#x27;foo&#x27;: &#x27;hi! foobar&#x27;}}
+() {&#x27;node_2&#x27;: {&#x27;foo&#x27;: &#x27;hi! foobar&#x27;}}</code></pre></div>
+</details></article>
+<div class="pager"><a class="pager-link" href="add-memory.html"><span>← 上一篇</span><strong>Memory</strong></a><a class="pager-link next" href="workflows-agents.html"><span>下一篇 →</span><strong>Workflows + agents</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#环境设置">环境设置</a></li><li class="toc-l2"><a href="#定义子图通信方式">定义子图通信方式</a></li><li class="toc-l3"><a href="#在节点内调用子图">在节点内调用子图</a></li><li class="toc-l3"><a href="#将子图作为节点添加">将子图作为节点添加</a></li><li class="toc-l2"><a href="#子图持久化">子图持久化</a></li><li class="toc-l3"><a href="#有状态stateful">有状态（Stateful）</a></li><li class="toc-l3"><a href="#无状态stateless">无状态（Stateless）</a></li><li class="toc-l3"><a href="#检查点保存器参考">检查点保存器参考</a></li><li class="toc-l2"><a href="#查看子图状态">查看子图状态</a></li><li class="toc-l2"><a href="#流式输出子图结果">流式输出子图结果</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

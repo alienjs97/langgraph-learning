@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>运行本地服务器 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a class="active" href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>运行本地服务器</span></div>
+<article><h1 id="运行本地服务器">运行本地服务器</h1>
+<p>本指南介绍如何在本地运行 LangGraph 智能体。</p>
+<h2 id="前置条件">前置条件</h2>
+<p>开始之前，请确保具备以下条件：</p>
+<ul>
+<li><a href="https://smith.langchain.com/settings" target="_blank" rel="noopener noreferrer">LangSmith</a> 的 API 密钥 —— 可免费注册</li>
+</ul>
+<h2 id="1-安装-langgraph-cli">1. 安装 LangGraph CLI</h2>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash"># Python &gt;= 3.11 is required.
+pip install -U &quot;langgraph-cli[inmem]&quot;</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash"># Python &gt;= 3.11 is required.
+uv add &quot;langgraph-cli[inmem]&quot;</code></pre></div>
+<h2 id="2-创建-langgraph-智能体">2. 创建 LangGraph 智能体</h2>
+<p>基于 <a href="https://github.com/langchain-ai/new-langgraph-project" target="_blank" rel="noopener noreferrer"><code>new-langgraph-project-python</code> template</a> 创建智能体代码。该模板展示了一个单节点图，你可以在此基础上扩展自己的逻辑。</p>
+<div class="code-wrap"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-shell">langgraph new path/to/your/app --template new-langgraph-project-python</code></pre></div>
+<div class="callout callout-tip"><div class="callout-title">TIP</div>
+<div class="callout-body"><strong>更多模板</strong><br>如果运行 <code>langgraph new</code> 时未指定模板，会出现交互式菜单，供你从可用模板列表中选择。</div>
+</div>
+<h2 id="3-安装依赖">3. 安装依赖</h2>
+<p>在新 LangGraph 应用的根目录中，以 <code>edit</code> 模式安装依赖，让服务器使用你的本地改动：</p>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">cd path/to/your/app
+pip install -e .</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">cd path/to/your/app
+uv sync</code></pre></div>
+<h2 id="4-创建-env-文件">4. 创建 <code>.env</code> 文件</h2>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">发送追踪数据前先调用 <a href="https://docs.langchain.com/langsmith/create-an-agent.md" target="_blank" rel="noopener noreferrer">Create an agent</a> 一次。使用 <a href="https://docs.langchain.com/langsmith/log-traces-to-agent.md" target="_blank" rel="noopener noreferrer">agent addressing</a> 选择其标识符与环境。如果某个集成需要 <code>project_name</code>，请使用所选环境的 <a href="https://docs.langchain.com/langsmith/create-an-agent#use-an-environment-project" target="_blank" rel="noopener noreferrer"><code>tracer_session_name</code></a>。</div>
+</div>
+<p>新 LangGraph 应用根目录中会有 <code>.env.example</code>。在根目录创建 <code>.env</code> 文件，把 <code>.env.example</code> 文件的内容复制进去，并填入必要的 API 密钥：</p>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">LANGSMITH_API_KEY=lsv2...
+LANGSMITH_AGENT_ID=&quot;&lt;your-agent-id&gt;&quot;
+LANGSMITH_AGENT_ENVIRONMENT=&quot;local&quot;</code></pre></div>
+<h2 id="5-启动-agent-服务器">5. 启动 Agent 服务器</h2>
+<p>在本地启动 LangGraph API 服务器：</p>
+<div class="code-wrap"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-shell">langgraph dev</code></pre></div>
+<p>示例输出：</p>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">INFO:langgraph_api.cli:
+
+        Welcome to
+
+╦  ┌─┐┌┐┌┌─┐╔═╗┬─┐┌─┐┌─┐┬ ┬
+║  ├─┤││││ ┬║ ╦├┬┘├─┤├─┘├─┤
+╩═╝┴ ┴┘└┘└─┘╚═╝┴└─┴ ┴┴  ┴ ┴
+
+- 🚀 API: http://127.0.0.1:2024
+- 🎨 Studio UI: https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024
+- 📚 API Docs: http://127.0.0.1:2024/docs
+
+This in-memory server is designed for development and testing.
+For production use, please use LangSmith Agent Server.</code></pre></div>
+<p><code>langgraph dev</code> 命令以内存模式启动 Agent Server。该模式适合开发与测试。生产环境请部署 Agent Server 并接入持久化存储后端。更多信息见 <a href="https://docs.langchain.com/langsmith/platform-setup.md" target="_blank" rel="noopener noreferrer">Platform setup overview</a>。</p>
+<h2 id="6-在-studio-中测试智能体">6. 在 Studio 中测试智能体</h2>
+<p><a href="studio.html">Studio</a> 是一个专用界面，可连接 LangGraph API 服务器，用于本地可视化、交互和调试智能体。访问 <code>langgraph dev</code> 命令输出中给出的 URL，即可在 Studio 中测试你的图：</p>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">&gt;    - LangGraph Studio Web UI: https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024</code></pre></div>
+<p>如果 Agent Server 运行在自定义主机/端口上，请更新 URL 中的 <code>baseUrl</code> 查询参数。例如服务器运行在 <code>http://myhost:3000</code> 时：</p>
+<div class="code-wrap"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-text">https://smith.langchain.com/studio/?baseUrl=http://myhost:3000</code></pre></div>
+<details class="accordion" open><summary>Safari 兼容性</summary>
+<div class="accordion-body">由于 Safari 连接 localhost 服务器存在限制，请在命令中加入 <code>--tunnel</code> 参数以创建安全隧道：</div>
+<div class="code-wrap"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-shell">langgraph dev --tunnel</code></pre></div>
+</details>
+<h2 id="7-测试-api">7. 测试 API</h2>
+<div class="tab-label">Python SDK（异步）</div>
+<div class="callout callout-note"><div class="callout-body">1. 安装 LangGraph Python SDK：</div></div>
+<div class="code-wrap"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-shell">pip install langgraph-sdk</code></pre></div>
+<div class="callout callout-note"><div class="callout-body">2. 向助手发送消息（无线程运行）：</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph_sdk import get_client
+import asyncio
+
+client = get_client(url=&quot;http://localhost:2024&quot;)
+
+async def main():
+async for chunk in client.runs.stream(
+None,  # Threadless run
+&quot;agent&quot;, # Name of assistant. Defined in langgraph.json.
+input={
+&quot;messages&quot;: [{
+&quot;role&quot;: &quot;human&quot;,
+&quot;content&quot;: &quot;What is LangGraph?&quot;,
+}],
+},
+):
+print(f&quot;Receiving new event of type: {chunk.event}...&quot;)
+print(chunk.data)
+print(&quot;\n\n&quot;)
+
+asyncio.run(main())</code></pre></div>
+<div class="tab-label">Python SDK（同步）</div>
+<div class="callout callout-note"><div class="callout-body">1. 安装 LangGraph Python SDK：</div></div>
+<div class="code-wrap"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-shell">pip install langgraph-sdk</code></pre></div>
+<div class="callout callout-note"><div class="callout-body">2. 向助手发送消息（无线程运行）：</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph_sdk import get_sync_client
+
+client = get_sync_client(url=&quot;http://localhost:2024&quot;)
+
+for chunk in client.runs.stream(
+None,  # Threadless run
+&quot;agent&quot;, # Name of assistant. Defined in langgraph.json.
+input={
+&quot;messages&quot;: [{
+&quot;role&quot;: &quot;human&quot;,
+&quot;content&quot;: &quot;What is LangGraph?&quot;,
+}],
+},
+stream_mode=&quot;messages-tuple&quot;,
+):
+print(f&quot;Receiving new event of type: {chunk.event}...&quot;)
+print(chunk.data)
+print(&quot;\n\n&quot;)</code></pre></div>
+<div class="tab-label">Rest API</div>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">curl -s --request POST \
+--url &quot;http://localhost:2024/runs/stream&quot; \
+--header &#x27;Content-Type: application/json&#x27; \
+--data &quot;{
+\&quot;assistant_id\&quot;: \&quot;agent\&quot;,
+\&quot;input\&quot;: {
+\&quot;messages\&quot;: [
+{
+\&quot;role\&quot;: \&quot;human\&quot;,
+\&quot;content\&quot;: \&quot;What is LangGraph?\&quot;
+}
+]
+},
+\&quot;stream_mode\&quot;: \&quot;messages-tuple\&quot;
+}&quot;</code></pre></div>
+<h2 id="下一步">下一步</h2>
+<p>现在你已经在本地运行了 LangGraph 应用，可以继续探索部署与高级特性：</p>
+<ul>
+<li><a href="https://docs.langchain.com/langsmith/deployment-quickstart.md" target="_blank" rel="noopener noreferrer">Deployment quickstart</a>：使用 LangSmith 部署 LangGraph 应用。</li>
+</ul>
+<ul>
+<li><a href="observability.html">LangSmith</a>：了解 LangSmith 基础概念。</li>
+</ul>
+<ul>
+<li><a href="https://reference.langchain.com/python/langsmith/deployment-sdk" target="_blank" rel="noopener noreferrer">SDK Reference</a>：查看 SDK API 参考。</li>
+</ul></article>
+<div class="pager"><a class="pager-link" href="graph-api-visualize.html"><span>← 上一篇</span><strong>Visualize your graph</strong></a><a class="pager-link next" href="application-structure.html"><span>下一篇 →</span><strong>Application structure</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#前置条件">前置条件</a></li><li class="toc-l2"><a href="#1-安装-langgraph-cli">1. 安装 LangGraph CLI</a></li><li class="toc-l2"><a href="#2-创建-langgraph-智能体">2. 创建 LangGraph 智能体</a></li><li class="toc-l2"><a href="#3-安装依赖">3. 安装依赖</a></li><li class="toc-l2"><a href="#4-创建-env-文件">4. 创建 <code>.env</code> 文件</a></li><li class="toc-l2"><a href="#5-启动-agent-服务器">5. 启动 Agent 服务器</a></li><li class="toc-l2"><a href="#6-在-studio-中测试智能体">6. 在 Studio 中测试智能体</a></li><li class="toc-l2"><a href="#7-测试-api">7. 测试 API</a></li><li class="toc-l2"><a href="#下一步">下一步</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

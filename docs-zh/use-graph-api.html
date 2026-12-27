@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图 API 构建清单 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a class="active" href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>图 API 构建清单</span></div>
+<article><h1 id="图-api-构建清单">图 API 构建清单</h1>
+<div class="callout callout-note"><div class="callout-body">使用图 API 构建时，逐项确定状态、控制流、Send、Command 与节点选项。</div></div>
+<p>本指南梳理构建图时需要做的各项决策。安装与端到端智能体示例见 <a href="quickstart.html">LangGraph quickstart</a>；设计思路讲解见 <a href="thinking-in-graph-api.html">Thinking in the Graph API</a>；核心概念见 <a href="graph-api.html">Graph API overview</a>。</p>
+<h2 id="构建你的图">构建你的图</h2>
+<p>按顺序完成以下决策。每一步都附有简短示例以及指向完整操作指南的链接。</p>
+<p><strong>1. 定义共享状态</strong></p>
+<p>确定节点之间共享哪些数据，以及更新如何合并。</p>
+<ul>
+<li>选择一种模式（<code>TypedDict</code>、dataclass，或 TypeScript 中的 <code>StateSchema</code>）。</li>
+<li>对多个节点都会写入的键添加 <a href="graph-api.html#reducers">归约器</a>（例如追加消息）。</li>
+<li>当图需要对调用方隐藏内部通道时，使用私有模式或输入/输出模式。</li>
+</ul>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import operator
+from typing import Annotated
+
+from typing_extensions import TypedDict
+
+
+class State(TypedDict):
+    foo: int
+    bar: Annotated[list[str], operator.add]</code></pre></div>
+<p>这里 <code>foo</code> 会覆盖原值，<code>bar</code> 使用 <code>operator.add</code> 追加内容。</p>
+<p>关于模式、归约器、消息和私有状态，请参阅 <a href="graph-api-state.html">定义与更新状态</a>。</p>
+<p><strong>2. 选择控制流</strong></p>
+<p>决定工作如何在节点之间流转。</p>
+<ul>
+<li><strong>顺序</strong>：按固定次序执行各步骤。</li>
+<li><strong>分支</strong>：条件边根据状态选择下一个节点。</li>
+<li><strong>并行</strong>：扇出到多个节点，再扇入汇合（通常配合归约器）。</li>
+<li><strong>循环</strong>：一直循环直到满足终止条件，或使用 <a href="graph-api.html#recursion-limit">recursion limit</a> 限制运行次数。</li>
+</ul>
+<p>下面这个顺序流程检查一个数字是否为偶数，然后格式化消息：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing_extensions import TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+
+class State(TypedDict):
+    number: int
+    is_even: bool
+    message: str
+
+
+def check_even(state: State):
+    return {&quot;is_even&quot;: state[&quot;number&quot;] % 2 == 0}
+
+
+def format_message(state: State):
+    return {
+        &quot;message&quot;: (
+            &quot;The number is even.&quot; if state[&quot;is_even&quot;] else &quot;The number is odd.&quot;
+        )
+    }
+
+
+workflow = StateGraph(State)
+workflow.add_node(&quot;check_even&quot;, check_even)
+workflow.add_node(&quot;format_message&quot;, format_message)
+workflow.add_edge(START, &quot;check_even&quot;)
+workflow.add_edge(&quot;check_even&quot;, &quot;format_message&quot;)
+workflow.add_edge(&quot;format_message&quot;, END)
+graph = workflow.compile()
+
+graph.invoke({&quot;number&quot;: 7})</code></pre></div>
+<p>关于分支、并行路径与循环，请参阅 <a href="graph-api-control-flow.html">Build sequences, branches, and loops</a>。</p>
+<p><strong>3. 决定是否需要 Send 或 Command</strong></p>
+<p>大多数图只需要节点、边和条件边。除非遇到以下情况，否则请始终把路由逻辑放在边中。相关模式与示例见 <a href="graph-api-send-command.html">Use Send and Command</a>。</p>
+<p>当默认模型不够用时，再考虑这些扩展：</p>
+<ul>
+<li>当需要对每个条目分别运行同一节点、每个条目有独立输入，且条目数量仅在运行时才知道时，使用 <a href="https://reference.langchain.com/python/langgraph/types/Send" target="_blank" rel="noopener noreferrer"><code>Send</code></a>（map-reduce / 协调器-工作器模式）。</li>
+<li>当某一步既要更新状态又要选择下一个节点、要在 <a href="interrupts.html">中断</a> 之后恢复，或要从工具中更新状态时，使用 <a href="https://reference.langchain.com/python/langgraph/types/Command" target="_blank" rel="noopener noreferrer"><code>Command</code></a>。</li>
+</ul>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import Literal
+
+from langgraph.types import Command, Send
+
+
+# Send: fan out one worker per item
+def continue_to_jokes(state: OverallState):
+    return [Send(&quot;generate_joke&quot;, {&quot;subject&quot;: s}) for s in state[&quot;subjects&quot;]]
+
+
+# Command: update state and route in one return
+def my_node(state: State) -&gt; Command[Literal[&quot;my_other_node&quot;]]:
+    return Command(
+        update={&quot;foo&quot;: &quot;bar&quot;},
+        goto=&quot;my_other_node&quot;,
+    )</code></pre></div>
+<p><strong>4. 按需配置节点</strong></p>
+<p>当可靠性或成本重要时，添加运行时选项：</p>
+<ul>
+<li>对不稳定或缓慢步骤设置重试与超时</li>
+<li>错误处理与图级节点默认配置</li>
+<li>对开销大的重复工作启用缓存</li>
+<li>运行时上下文或配置，用于存放不应放入状态的依赖</li>
+</ul>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.types import RetryPolicy
+
+builder.add_node(
+    &quot;node_name&quot;,
+    node_function,
+    retry_policy=RetryPolicy(),
+)</code></pre></div>
+<p>详见 <a href="graph-api-nodes.html">配置节点</a>。</p>
+<p><strong>5. 可视化图</strong></p>
+<p>渲染 Mermaid 或 PNG 图，以检查拓扑结构并调试路由。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">print(graph.get_graph().draw_mermaid())</code></pre></div>
+<p>详见 <a href="graph-api-visualize.html">图可视化</a>。</p>
+<h2 id="下一步">下一步</h2>
+<ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a>：以邮件智能体为例的设计讲解</li>
+<li><a href="graph-api.html">Graph API overview</a>：状态、节点、边、<code>Send</code> 与 <code>Command</code> 的概念</li>
+<li><a href="graph-api-state.html">定义与更新状态</a></li>
+<li><a href="graph-api-control-flow.html">Build sequences, branches, and loops</a></li>
+<li><a href="graph-api-send-command.html">Use Send and Command</a></li>
+<li><a href="graph-api-nodes.html">配置节点</a></li>
+<li><a href="graph-api-visualize.html">图可视化</a></li>
+<li><a href="quickstart.html">LangGraph quickstart</a>：端到端计算器智能体</li>
+</ul></article>
+<div class="pager"><a class="pager-link" href="thinking-in-graph-api.html"><span>← 上一篇</span><strong>Thinking in the Graph API</strong></a><a class="pager-link next" href="graph-api.html"><span>下一篇 →</span><strong>Graph API</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#构建你的图">构建你的图</a></li><li class="toc-l2"><a href="#下一步">下一步</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

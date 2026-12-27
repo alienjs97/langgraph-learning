@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>事件流 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a class="active" href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>事件流</span></div>
+<article><h1 id="事件流">事件流</h1>
+<div class="callout callout-note"><div class="callout-body">以类型化投影方式流式输出 LangGraph 运行的消息、状态、子图、输出与扩展内容。</div></div>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div>
+<div class="callout-body">事件流已弃用，未来版本将移除。迁移到 <code>stream()</code> 与流式模式，见 <a href="event-streaming.html">Move from event streaming to stream()</a>。</div>
+</div>
+<p>本页记录已弃用的进程内事件流 API，供迁移期间参考。新项目请使用 <code>stream()</code> 与流式模式，见 <a href="streaming.html">流式输出</a> 和 <a href="event-streaming.html">Move from event streaming to stream()</a>。</p>
+<p>事件流返回一个运行流对象，可同时以多种方式消费。</p>
+<h2 id="基本用法">基本用法</h2>
+<div class="code-wrap"><div class="code-head"><span>py</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-py">stream = graph.stream_events({
+    &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;What is 42 * 17?&quot;}],
+}, version=&quot;v3&quot;)
+
+for message in stream.messages:
+    for token in message.text:
+        print(token, end=&quot;&quot;, flush=True)
+
+final_state = stream.output</code></pre></div>
+<p>要对部署在 Agent Server 后的图进行流式输出，见 <a href="streaming.html">LangSmith Streaming API</a>。</p>
+<h2 id="各组件如何协作">各组件如何协作</h2>
+<p>流式栈主要有两层：</p>
+<ol>
+<li><strong>流式（Streaming）</strong>：由 Pregel 引擎发出原始图执行事件。</li>
+<li><strong>事件流（Event streaming）</strong>：规范化这些事件，经流转换器处理，并暴露类型化投影。</li>
+</ol>
+<p>Pregel 引擎：运行图步骤</p>
+<p>发出</p>
+<p>原始 Pregel 事件：<code>updates</code>、<code>values</code>、<code>messages</code>、<code>custom</code>、<code>checkpoints</code>、<code>tasks</code>、<code>debug</code></p>
+<p>发送至</p>
+<p>事件路由器：把每个事件送入转换器流水线</p>
+<p>依次流经</p>
+<p>流转换器</p>
+<p>ValuesTransformer、MessagesTransformer……自定义转换器</p>
+<p>产出</p>
+<p>事件流：面向应用代码的投影事件</p>
+<p>事件路由器是两层之间的桥梁：接收规范化的 Pregel 事件，把每个事件传给已注册的流转换器。内置转换器创建 <code>stream.messages</code>、<code>stream.values</code>、<code>stream.subgraphs</code>、<code>stream.output</code> 等标准投影；自定义转换器可在 <code>stream.extensions</code> 下添加应用专用投影。</p>
+<h2 id="事件流提供什么">事件流提供什么</h2>
+<p>运行流在同一底层事件流之上暴露多种类型化投影：</p>
+<div class="table-wrap"><table><thead><tr><th>投影</th><th>用途</th></tr></thead><tbody>
+<tr><td><code>stream</code></td><td>遍历每个协议事件。</td></tr>
+<tr><td><code>stream.messages</code></td><td>流式输出聊天模型消息与 token 增量。</td></tr>
+<tr><td><code>stream.values</code></td><td>遍历状态快照并等待最终值。</td></tr>
+<tr><td><code>stream.output</code></td><td>等待最终输出。</td></tr>
+<tr><td><code>stream.subgraphs</code></td><td>发现并观察嵌套图执行。</td></tr>
+<tr><td><code>stream.interrupts</code></td><td>检查人在回路中断载荷。</td></tr>
+<tr><td><code>stream.interrupted</code></td><td>检查运行是否因等待人工输入而暂停。</td></tr>
+<tr><td><code>stream.extensions</code></td><td>消费自定义流转换器的投影。</td></tr>
+</tbody></table></div>
+<p>多个消费者可并发读取这些投影；读取 <code>stream.messages</code> 不会消耗 <code>stream.values</code>、<code>stream.subgraphs</code> 或 <code>stream.output</code> 所需的事件。</p>
+<p>事件流比 <a href="streaming.html">流式输出</a> 高一层：后者通过 <code>stream_mode</code> 等 <code>updates</code>、<code>values</code>、<code>messages</code>、<code>custom</code>、<code>checkpoints</code>、<code>tasks</code>、<code>debug</code> 模式暴露原始图执行事件。需要底层访问这些模式时用流式；应用代码受益于类型化投影时用事件流。</p>
+<h2 id="流式输出消息">流式输出消息</h2>
+<p>聊天模型输出使用 <code>stream.messages</code>：</p>
+<div class="code-wrap"><div class="code-head"><span>py</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-py">stream = graph.stream_events(input, version=&quot;v3&quot;)
+
+for message in stream.messages:
+    text = str(message.text)
+    usage = message.output.usage_metadata
+
+    print(text)
+    print(usage)</code></pre></div>
+<p><code>message.text</code> 在同步代码中可迭代，逐 token 遍历输出，或调用 <code>str(message.text)</code> 获取完整文本。</p>
+<p><code>message.reasoning</code> 暴露推理增量，<code>message.tool_calls</code> 暴露工具调用块，每块包含该调用的 <code>id</code>、<code>name</code> 以及 <code>args</code> 的新增部分。若需要按精确到达顺序获取文本、推理和工具调用块，请遍历消息流的原始事件，而不是分别遍历每个投影。</p>
+<h2 id="流式输出子图">流式输出子图</h2>
+<p>用 <code>stream.subgraphs</code> 观察嵌套图工作，无需解析命名空间字符串：</p>
+<div class="code-wrap"><div class="code-head"><span>py</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-py">stream = graph.stream_events(input, version=&quot;v3&quot;)
+
+for subgraph in stream.subgraphs:
+    print(subgraph.graph_name, subgraph.path)
+
+    for message in subgraph.messages:
+        print(message.text)</code></pre></div>
+<p><code>subgraph.graph_name</code> 是已编译图或智能体的 <code>name</code>。从工具中派发的命名智能体（例如通过 Deep Agents <code>task</code> 工具调用的 <code>create_agent(name=...)</code>）会以该名称出现在这里，开启作用域的 <code>lifecycle</code> 事件带有 <code>cause</code>，可回指发起该调用的工具。详见 <a href="#生命周期">Lifecycle</a>。</p>
+<p>产品专用流见 <a href="event-streaming.html">Deep Agents streaming</a>（子智能体流）与 <a href="streaming.html">LangChain agent streaming</a>（工具调用与中间件事件）。</p>
+<h2 id="流式输出状态">流式输出状态</h2>
+<p>用 <code>stream.values</code> 在每步之后流式输出完整状态快照：</p>
+<div class="code-wrap"><div class="code-head"><span>py</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-py">stream = graph.stream_events(input, version=&quot;v3&quot;)
+
+for snapshot in stream.values:
+    print(snapshot)
+
+final_state = stream.output</code></pre></div>
+<h2 id="同时流式输出多个投影">同时流式输出多个投影</h2>
+<p>异步代码中并发消费，使用 <code>astream_events</code> 配合 <code>asyncio.gather</code>：</p>
+<div class="code-wrap"><div class="code-head"><span>py</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-py">import asyncio
+
+stream = await graph.astream_events(input, version=&quot;v3&quot;)
+
+async def consume_messages():
+    async for message in stream.messages:
+        print(f&quot;[llm] node={message.node}&quot;)
+
+async def consume_subgraphs():
+    async for subgraph in stream.subgraphs:
+        print(f&quot;[subgraph] path={subgraph.path}&quot;)
+
+await asyncio.gather(consume_messages(), consume_subgraphs())</code></pre></div>
+<p>同步代码中使用 <code>stream.interleave(...)</code> 按严格到达顺序消费多个投影：</p>
+<div class="code-wrap"><div class="code-head"><span>py</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-py">stream = graph.stream_events(input, version=&quot;v3&quot;)
+
+for name, item in stream.interleave(&quot;values&quot;, &quot;messages&quot;, &quot;subgraphs&quot;):
+    if name == &quot;values&quot;:
+        print(f&quot;[state] keys={list(item)}&quot;)
+    elif name == &quot;messages&quot;:
+        print(f&quot;[llm] node={item.node}&quot;)
+    elif name == &quot;subgraphs&quot;:
+        print(f&quot;[subgraph] path={item.path}&quot;)</code></pre></div>
+<h2 id="中断后恢复">中断后恢复</h2>
+<p>图因等待人工输入而暂停时，检查 <code>stream.interrupted</code> 与 <code>stream.interrupts</code>，再用 <code>Command</code> 重新调用 <code>stream_events(..., version="v3")</code> 恢复。</p>
+<p>恢复需要使用检查点保存器编译的图，以及带线程 ID 的配置，见 <a href="persistence.html">持久化</a>。</p>
+<div class="code-wrap"><div class="code-head"><span>py</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-py">from langgraph.types import Command
+
+stream = graph.stream_events(input, version=&quot;v3&quot;)
+
+for message in stream.messages:
+    print(message.text)
+
+if stream.interrupted:
+    print(stream.interrupts)
+
+stream = graph.stream_events(
+    Command(resume={&quot;decisions&quot;: [{&quot;type&quot;: &quot;approve&quot;}]}),
+    version=&quot;v3&quot;,
+)
+final_state = stream.output</code></pre></div>
+<h2 id="流式输出全部协议事件">流式输出全部协议事件</h2>
+<p>需要原始协议事件流时，直接使用运行对象本身：</p>
+<div class="code-wrap"><div class="code-head"><span>py</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-py">stream = graph.stream_events({
+    &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;What is 42 * 17?&quot;}],
+}, version=&quot;v3&quot;)
+
+for event in stream:
+    namespace = event[&quot;params&quot;][&quot;namespace&quot;]
+    print(namespace, event[&quot;method&quot;], event[&quot;params&quot;][&quot;data&quot;])</code></pre></div>
+<p>每个事件是一个 <code>ProtocolEvent</code> 信封，包裹特定通道的载荷，这也是转换器 <code>process(event)</code> 收到的结构。</p>
+<div class="code-wrap"><div class="code-head"><span>py</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-py">class ProtocolEvent(TypedDict):
+    seq: int                    # strictly increasing within a run; use for ordering
+    method: str                 # channel name: &quot;messages&quot;, &quot;values&quot;, &quot;updates&quot;, &quot;custom&quot;, &quot;tools&quot;, &quot;lifecycle&quot;, ...
+    params: ProtocolEventParams
+
+
+class ProtocolEventParams(TypedDict):
+    namespace: list[str]        # path of &quot;&lt;name&gt;:&lt;runtime_id&gt;&quot; segments from the root graph; [] is the root
+    timestamp: int              # wall-clock milliseconds; can drift, don&#x27;t rely on for ordering
+    data: Any                   # channel-specific payload; shape depends on `method`</code></pre></div>
+<p><code>namespace</code> 是从根图到发出事件的作用域的路径，根为空数组 <code>[]</code>，每增加一层子执行就追加一个 <code>"name:runtime_id"</code> 段，因此子图内的嵌套工具调用形如 <code>["researcher:6f4d", "tools:91ac"]</code>。<code>:</code> 之前的名字是稳定的图或节点名，后缀是每次调用的运行时 ID。若只关心特定子树，可自行按命名空间过滤原始事件；对嵌套图执行，<code>stream.subgraphs</code> 已经帮你做了这件事。</p>
+<h2 id="通道与事件生命周期">通道与事件生命周期</h2>
+<p>原始事件在通道上流动，通道名显示为事件的 <code>method</code>，每个通道发出特定事件结构。</p>
+<div class="table-wrap"><table><thead><tr><th>通道</th><th>用途</th></tr></thead><tbody>
+<tr><td><code>values</code></td><td>完整图状态快照。</td></tr>
+<tr><td><code>updates</code></td><td>逐节点状态增量。</td></tr>
+<tr><td><code>messages</code></td><td>以内容块为中心的聊天模型输出。</td></tr>
+<tr><td><code>tools</code></td><td>工具调用开始、流式输出、完成与错误事件。</td></tr>
+<tr><td><code>lifecycle</code></td><td>运行、子图与子智能体状态变化。</td></tr>
+<tr><td><code>checkpoints</code></td><td>用于分支与时间旅行的轻量检查点信封。</td></tr>
+<tr><td><code>input</code></td><td>人在回路输入请求与响应。</td></tr>
+<tr><td><code>tasks</code></td><td>Pregel 任务创建与结果事件。</td></tr>
+<tr><td><code>custom</code></td><td>图代码产生的用户自定义载荷。</td></tr>
+<tr><td><code>custom:&lt;name&gt;</code></td><td>应用定义的流转换器输出。</td></tr>
+</tbody></table></div>
+<p>类型化投影（<code>stream.messages</code>、<code>stream.values</code> 等）由这些通道构建。直接迭代运行对象时，通道名显示为原始事件的 <code>method</code> 字段。</p>
+<h3 id="消息">消息</h3>
+<p><code>messages</code> 通道把输出建模为内容块，数据的 <code>event</code> 字段为以下之一：</p>
+<ul>
+<li><code>message-start</code></li>
+<li><code>content-block-start</code></li>
+<li><code>content-block-delta</code></li>
+<li><code>content-block-finish</code></li>
+<li><code>message-finish</code></li>
+</ul>
+<p>内容块有明确边界：一个块开始、发出零个或多个增量，并在同一消息中下一个块开始前结束。这让 token 流式、推理块、工具调用块和多模态内容都变得显式，无需依赖提供方专属格式。</p>
+<p><code>message-finish</code> 可包含 token 用量与模型停止原因，分别在 <code>finish_reason</code>、<code>normalized_finish_reason</code> 和 <code>finish_state</code> 中，取值见 <a href="https://docs.langchain.com/oss/python/langchain/messages.md#finish-reason" target="_blank" rel="noopener noreferrer">Finish reason</a>。</p>
+<p>不可恢复的模型调用失败会以消息错误事件到达。</p>
+<p>每条 <code>content-block-delta</code> 事件为其 <code>index</code> 处的块携带一个增量：</p>
+<div class="table-wrap"><table><thead><tr><th>增量 <code>type</code></th><th>对块的影响</th></tr></thead><tbody>
+<tr><td><code>text-delta</code></td><td>把 <code>text</code> 追加到块的 <code>text</code>。</td></tr>
+<tr><td><code>reasoning-delta</code></td><td>把 <code>reasoning</code> 追加到块的 <code>reasoning</code>。</td></tr>
+<tr><td><code>data-delta</code></td><td>把 <code>data</code> 追加到块的 <code>base64</code>。</td></tr>
+<tr><td><code>tool-call-delta</code></td><td>把 <code>args</code> 追加到块的 <code>args</code>。</td></tr>
+<tr><td><code>block-delta</code></td><td>把 <code>fields</code> 中的每个键设到块上，替换早先的值。</td></tr>
+</tbody></table></div>
+<p><code>content-block-finish</code> 携带完整块。忽略不认识的增量类型，继续读取流即可。</p>
+<p>要直接消费原始内容块事件而非 <code>stream.messages</code> 投影：</p>
+<div class="code-wrap"><div class="code-head"><span>py</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-py">for event in stream:
+    if event[&quot;method&quot;] != &quot;messages&quot;:
+        continue
+
+    data = event[&quot;params&quot;][&quot;data&quot;][0]
+    if not isinstance(data, dict):
+        continue
+    if data.get(&quot;event&quot;) != &quot;content-block-delta&quot;:
+        continue
+
+    block = data.get(&quot;delta&quot;) or {}
+    if block.get(&quot;type&quot;) == &quot;text-delta&quot;:
+        print(block.get(&quot;text&quot;, &quot;&quot;), end=&quot;&quot;, flush=True)
+    elif block.get(&quot;type&quot;) == &quot;reasoning-delta&quot;:
+        print(f&quot;[thinking]{block.get(&#x27;reasoning&#x27;, &#x27;&#x27;)}&quot;, end=&quot;&quot;, flush=True)
+    elif block.get(&quot;type&quot;) == &quot;tool-call-delta&quot;:
+        print(f&quot;[args]{block.get(&#x27;args&#x27;, &#x27;&#x27;)}&quot;, end=&quot;&quot;, flush=True)</code></pre></div>
+<h3 id="工具">工具</h3>
+<p><code>tools</code> 通道暴露工具执行，数据的 <code>event</code> 字段为以下之一：</p>
+<ul>
+<li><code>tool-started</code></li>
+<li><code>tool-output-delta</code></li>
+<li><code>tool-finished</code></li>
+<li><code>tool-error</code></li>
+</ul>
+<p>工具事件按工具调用 ID 关联，因此可把一次工具执行与 <code>messages</code> 通道上发起它的工具调用内容块对应起来。</p>
+<h3 id="生命周期">生命周期</h3>
+<p><code>lifecycle</code> 通道跟踪根运行、子图与子智能体状态，数据的 <code>event</code> 字段为以下之一：</p>
+<ul>
+<li><code>started</code></li>
+<li><code>running</code></li>
+<li><code>completed</code></li>
+<li><code>failed</code></li>
+<li><code>interrupted</code></li>
+</ul>
+<p>除 <code>event</code> 外，生命周期数据还可能包含可选的 <code>graph_name</code>、<code>error</code> 与 <code>cause</code>，说明子作用域为何启动（父工具调用、扇出 send、边转移）。</p>
+<h2 id="构建自己的投影">构建自己的投影</h2>
+<p>流转换器是事件流中的投影层，负责观察协议事件、维护自身状态并暴露运行的派生视图，例如工具活动、token 总数、进度事件、产物或转换为另一种协议的消息。<code>StreamChannel</code> 是转换器发布这些视图所用的投影原语。</p>
+<p>内置投影（<code>stream.messages</code>、<code>stream.values</code>、<code>stream.subgraphs</code>、<code>stream.output</code>）以及产品专用投影（LangChain 的 <code>stream.tool_calls</code>、Deep Agents 的 <code>stream.subagents</code>）本身都是遵循同一契约的转换器。用户转换器通过编译时或调用时注册叠加在其上，投影出现在 <code>stream.extensions</code> 下。</p>
+<p>当现有投影不符合应用所需结构时，就编写一个自己的转换器。</p>
+<h3 id="转换器如何工作">转换器如何工作</h3>
+<p>事件流始于 LangGraph Pregel 引擎的流式输出，运行时把块规范化为协议事件，流处理器再把每个事件路由给一组流转换器。</p>
+<div class="code-wrap"><div class="code-head"><span>mermaid</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-mermaid">flowchart TD
+    A[Pregel modes] --&gt; B[Events]
+    B --&gt; C[Built-in projections]
+    C --&gt; D[User transformers]
+    D --&gt; E[Run projections]</code></pre></div>
+<p>流处理器是单次流的中央调度器，对每个协议事件：</p>
+<ol>
+<li>按顺序调用每个已注册转换器的 <code>process(event)</code> 钩子。</li>
+<li>把具名的 <code>StreamChannel</code> 推送重新接入协议事件流。</li>
+<li>除非转换器抑制该事件，否则将其存入运行流。</li>
+<li>运行结束时调用每个转换器的 <code>finalize()</code> 或 <code>fail()</code>。</li>
+</ol>
+<p>转换器只做观察，不会回调图运行时，而是消费事件并把派生值推入 <code>StreamChannel</code>、promise 或其他投影对象。</p>
+<h3 id="转换器结构">转换器结构</h3>
+<p>转换器实现 <code>StreamTransformer</code> 接口：</p>
+<div class="code-wrap"><div class="code-head"><span>py</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-py">from langgraph.stream import ProtocolEvent, StreamTransformer
+
+
+class MyTransformer(StreamTransformer):
+    def init(self) -&gt; dict:
+        ...
+
+    def process(self, event: ProtocolEvent) -&gt; bool:
+        ...
+
+    def finalize(self) -&gt; None:
+        ...
+
+    def fail(self, err: BaseException) -&gt; None:
+        ...</code></pre></div>
+<ul>
+<li><code>init()</code> 创建投影对象；用户转换器的投影出现在 <code>stream.extensions</code> 下。</li>
+<li><code>process()</code> 观察每个协议事件，<code>ProtocolEvent</code> 的结构见 <a href="#流式输出全部协议事件">Stream all protocol events</a>；仅当你有意抑制原始事件时才返回 <code>false</code>。</li>
+<li><code>finalize()</code> 在流成功后关闭或 resolve 非通道投影。</li>
+<li><code>fail()</code> 向非通道投影传播错误。</li>
+</ul>
+<h3 id="声明所需流模式">声明所需流模式</h3>
+<p><code>required_stream_modes</code> 控制在流期间底层图发出哪些 Pregel 流模式。运行时取所有已注册转换器 <code>required_stream_modes</code> 的并集，并把它作为 <code>stream_mode</code> 参数传给图的 <code>.stream()</code> 调用。<strong>没有转换器请求的模式永远不会发出</strong>——声明 <code>("custom",)</code> 才会让 <code>custom</code> 事件真正流过运行。</p>
+<div class="code-wrap"><div class="code-head"><span>py</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-py">class CustomTransformer(StreamTransformer):
+    required_stream_modes = (&quot;custom&quot;,)  # [!code highlight]
+
+    def process(self, event: ProtocolEvent) -&gt; bool:
+        if event[&quot;method&quot;] == &quot;custom&quot;:
+            ...
+        return True</code></pre></div>
+<p><code>process()</code> 接收图发出的所有事件，并负责按 <code>event["method"]</code> 过滤。声明只是打开上游发射，不会收窄 <code>process()</code> 看到的内容。合法值为 Pregel 流模式：<code>"messages"</code>、<code>"tools"</code>、<code>"custom"</code>、<code>"values"</code>、<code>"updates"</code>、<code>"checkpoints"</code>、<code>"tasks"</code>、<code>"debug"</code>。每个转换器必须声明它要处理的所有模式，遗漏的模式不会由图发出，也就到不了 <code>process()</code>。</p>
+<h3 id="streamchannel">StreamChannel</h3>
+<p><code>StreamChannel</code> 是转换器用于流式输出值的投影原语，始终在 <code>stream.extensions.&lt;name&gt;</code> 上暴露可迭代流。构造参数决定每次 <code>push()</code> 是否也作为 <code>custom:&lt;name&gt;</code> 事件流入运行的主事件流，即投影值是否出现在原始协议事件的迭代中。</p>
+<div class="table-wrap"><table><thead><tr><th>需求</th><th>使用</th></tr></thead><tbody>
+<tr><td>仅作为旁路投影</td><td><code>StreamChannel()</code></td></tr>
+<tr><td>同时把每次推送流入主事件流</td><td><code>StreamChannel(name)</code></td></tr>
+</tbody></table></div>
+<p>具名通道载荷必须可序列化，因为每次推送的值也会成为主事件流中的 <code>custom:&lt;name&gt;</code> 协议事件；promise、异步可迭代对象、类实例等进程内句柄应放在未命名通道中。</p>
+<p>流处理器负责通道生命周期：<code>init()</code> 返回通道后，运行结束时由处理器关闭或置为失败，转换器只管推送值。</p>
+<h3 id="示例具名通道">示例：具名通道</h3>
+<p>向 <code>StreamChannel</code> 传入字符串名称，既通过 <code>stream.extensions</code> 暴露流式投影，<em>又</em>把每次推送的值作为 <code>custom:&lt;name&gt;</code> 协议事件转发到运行主事件流：</p>
+<div class="code-wrap"><div class="code-head"><span>py</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-py">from typing import TypedDict
+
+from langgraph.stream import ProtocolEvent, StreamChannel, StreamTransformer
+
+
+class ToolActivity(TypedDict):
+    name: str
+    status: str
+
+
+class ToolActivityTransformer(StreamTransformer):
+    required_stream_modes = (&quot;tools&quot;,)
+
+    def __init__(self, scope: tuple[str, ...] = ()) -&gt; None:
+        super().__init__(scope)
+        self.activity = StreamChannel[ToolActivity](&quot;tool_activity&quot;)
+
+    def init(self) -&gt; dict:
+        return {&quot;tool_activity&quot;: self.activity}
+
+    def process(self, event: ProtocolEvent) -&gt; bool:
+        if event[&quot;method&quot;] != &quot;tools&quot;:
+            return True
+
+        data = event[&quot;params&quot;][&quot;data&quot;]
+        if isinstance(data, dict) and data.get(&quot;tool_name&quot;) and data.get(&quot;event&quot;):
+            status = &quot;error&quot; if data[&quot;event&quot;] == &quot;tool-error&quot; else &quot;started&quot;
+            self.activity.push({&quot;name&quot;: data[&quot;tool_name&quot;], &quot;status&quot;: status})
+        return True</code></pre></div>
+<h3 id="示例未命名通道">示例：未命名通道</h3>
+<p>不传名称时，通道只是旁路投影，可在 <code>stream.extensions</code> 上访问，但对迭代原始事件的消费者不可见。适合承载无法序列化到主事件流的进程内句柄（promise、异步可迭代、类实例）。</p>
+<p>下面示例把未命名通道与 <code>get_stream_writer</code> 配对：图节点发出 <code>custom</code> 通道事件，转换器再将其排入投影：</p>
+<div class="code-wrap"><div class="code-head"><span>py</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-py">from langgraph.config import get_stream_writer
+from langgraph.stream import ProtocolEvent, StreamChannel, StreamTransformer
+
+
+def node(state):
+    writer = get_stream_writer()
+    writer({&quot;kind&quot;: &quot;progress&quot;, &quot;message&quot;: &quot;retrieving context&quot;})
+    return state
+
+
+class CustomTransformer(StreamTransformer):
+    required_stream_modes = (&quot;custom&quot;,)
+
+    def __init__(self, scope: tuple[str, ...] = ()) -&gt; None:
+        super().__init__(scope)
+        self.log = StreamChannel()
+
+    def init(self) -&gt; dict:
+        return {&quot;custom&quot;: self.log}
+
+    def process(self, event: ProtocolEvent) -&gt; bool:
+        if event[&quot;method&quot;] == &quot;custom&quot;:
+            self.log.push(event[&quot;params&quot;][&quot;data&quot;])
+        return True
+
+
+stream = graph.stream_events(input, version=&quot;v3&quot;, transformers=[CustomTransformer])
+
+for item in stream.extensions[&quot;custom&quot;]:
+    print(item)</code></pre></div>
+<h3 id="示例最终值投影">示例：最终值投影</h3>
+<p>当投影不应流入主事件流时，使用未命名流、promise 或其他进程内对象：</p>
+<div class="code-wrap"><div class="code-head"><span>py</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-py">from langgraph.stream import ProtocolEvent, StreamChannel, StreamTransformer
+
+
+class StatsTransformer(StreamTransformer):
+    required_stream_modes = (&quot;messages&quot;,)
+
+    def __init__(self, scope: tuple[str, ...] = ()) -&gt; None:
+        super().__init__(scope)
+        self.total_tokens = 0
+        self.total_tokens_log = StreamChannel[int]()
+
+    def init(self) -&gt; dict:
+        return {&quot;total_tokens&quot;: self.total_tokens_log}
+
+    def process(self, event: ProtocolEvent) -&gt; bool:
+        data = event[&quot;params&quot;][&quot;data&quot;]
+        if isinstance(data, dict):
+            usage = data.get(&quot;usage&quot;) or {}
+            self.total_tokens += usage.get(&quot;output_tokens&quot;) or 0
+        return True
+
+    def finalize(self) -&gt; None:
+        self.total_tokens_log.push(self.total_tokens)
+        self.total_tokens_log.close()</code></pre></div>
+<h3 id="调用时或编译时注册">调用时或编译时注册</h3>
+<p>本地实验可在调用时传入转换器：</p>
+<div class="code-wrap"><div class="code-head"><span>py</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-py">stream = graph.stream_events(
+    input,
+    version=&quot;v3&quot;,
+    transformers=[StatsTransformer, ToolActivityTransformer],
+)</code></pre></div>
+<p>若该图的每次运行都应产出该投影，则在编译时把转换器编入图：</p>
+<div class="code-wrap"><div class="code-head"><span>py</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-py">graph = builder.compile(
+    transformers=[StatsTransformer, ToolActivityTransformer],
+)</code></pre></div>
+<h3 id="内置toolcalltransformer">内置：<code>ToolCallTransformer</code></h3>
+<p>LangGraph 内置 <code>ToolCallTransformer</code>，注册后即可在普通 <code>StateGraph</code> 上暴露 <code>stream.tool_calls</code>：</p>
+<div class="code-wrap"><div class="code-head"><span>py</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-py">from langgraph.prebuilt import ToolCallTransformer
+
+stream = graph.stream_events(input, version=&quot;v3&quot;, transformers=[ToolCallTransformer])
+
+for tool_call in stream.tool_calls:
+    print(tool_call.tool_name, tool_call.input)</code></pre></div>
+<h2 id="相关">相关</h2>
+<p>LangGraph 定义流式原语。关于在 LangChain 或 Deep Agents 中使用流式，请查阅对应产品文档：</p>
+<ul>
+<li><a href="event-streaming.html">LangChain agent streaming</a> 涵盖 ReAct 风格智能体消息、工具调用与中间件更新。</li>
+<li><a href="event-streaming.html">Deep Agents streaming</a> 涵盖子智能体、嵌套消息与子智能体工具调用。</li>
+<li><a href="overview.html">LangChain frontend patterns</a> 与 <a href="frontend/overview.html">LangGraph frontend patterns</a> 展示基于流式状态的 UI 用例。</li>
+<li><a href="streaming.html">LangSmith Streaming API</a> 涵盖对部署在 Agent Server 后的图进行流式输出。</li>
+</ul>
+<p>线级事件与命令格式在 <a href="https://github.com/langchain-ai/agent-protocol" target="_blank" rel="noopener noreferrer">Agent Protocol</a> 仓库中定义，可通过 PyPI 的 <a href="https://pypi.org/project/langchain-protocol/" target="_blank" rel="noopener noreferrer"><code>langchain-protocol</code></a> 与 npm 的 <a href="https://www.npmjs.com/package/@langchain/protocol" target="_blank" rel="noopener noreferrer"><code>@langchain/protocol</code></a> 消费。</p></article>
+<div class="pager"><a class="pager-link" href="errors/MULTIPLE_SUBGRAPHS.html"><span>← 上一篇</span><strong>errors/MULTIPLE_SUBGRAPHS</strong></a><a class="pager-link next" href="install.html"><span>下一篇 →</span><strong>install</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#基本用法">基本用法</a></li><li class="toc-l2"><a href="#各组件如何协作">各组件如何协作</a></li><li class="toc-l2"><a href="#事件流提供什么">事件流提供什么</a></li><li class="toc-l2"><a href="#流式输出消息">流式输出消息</a></li><li class="toc-l2"><a href="#流式输出子图">流式输出子图</a></li><li class="toc-l2"><a href="#流式输出状态">流式输出状态</a></li><li class="toc-l2"><a href="#同时流式输出多个投影">同时流式输出多个投影</a></li><li class="toc-l2"><a href="#中断后恢复">中断后恢复</a></li><li class="toc-l2"><a href="#流式输出全部协议事件">流式输出全部协议事件</a></li><li class="toc-l2"><a href="#通道与事件生命周期">通道与事件生命周期</a></li><li class="toc-l3"><a href="#消息">消息</a></li><li class="toc-l3"><a href="#工具">工具</a></li><li class="toc-l3"><a href="#生命周期">生命周期</a></li><li class="toc-l2"><a href="#构建自己的投影">构建自己的投影</a></li><li class="toc-l3"><a href="#转换器如何工作">转换器如何工作</a></li><li class="toc-l3"><a href="#转换器结构">转换器结构</a></li><li class="toc-l3"><a href="#声明所需流模式">声明所需流模式</a></li><li class="toc-l3"><a href="#streamchannel">StreamChannel</a></li><li class="toc-l3"><a href="#示例具名通道">示例：具名通道</a></li><li class="toc-l3"><a href="#示例未命名通道">示例：未命名通道</a></li><li class="toc-l3"><a href="#示例最终值投影">示例：最终值投影</a></li><li class="toc-l3"><a href="#调用时或编译时注册">调用时或编译时注册</a></li><li class="toc-l3"><a href="#内置toolcalltransformer">内置：<code>ToolCallTransformer</code></a></li><li class="toc-l2"><a href="#相关">相关</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

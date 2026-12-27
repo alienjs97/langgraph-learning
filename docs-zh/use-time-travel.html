@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用时间旅行 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a class="active" href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>使用时间旅行</span></div>
+<article><h1 id="使用时间旅行">使用时间旅行</h1>
+<div class="callout callout-note"><div class="callout-body">重放过去的 executions，并分叉探索 LangGraph 中的其他路径</div></div>
+<h2 id="概览">概览</h2>
+<p>LangGraph 通过 <a href="checkpointers.html#checkpoints">checkpoints</a> 支持时间旅行：</p>
+<ul>
+<li><strong><a href="#重放replay">Replay</a></strong>：从先前的检查点重试。</li>
+<li><strong><a href="#分叉fork">Fork</a></strong>：从先前检查点带修改状态分叉，探索另一条路径。</li>
+</ul>
+<p>两者都通过从旧检查点恢复来工作。检查点之前的节点不会重新执行（结果已保存），之后的节点会重新执行，包括所有 LLM 调用、API 请求和 <a href="interrupts.html">interrupts</a>（可能产生不同结果）。</p>
+<h2 id="重放replay">重放（Replay）</h2>
+<p>用先前检查点的配置调用图，即可从该点重放。</p>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div>
+<div class="callout-body">重放是重新执行节点，而不只是读缓存。LLM 调用、API 请求和 <a href="interrupts.html">interrupts</a> 都会再次触发，可能返回不同结果。从最终检查点重放（没有 <code>next</code> 节点）相当于空操作。</div>
+</div>
+<p><img src="https://mintcdn.com/langchain-5e9cc07a/dL5Sn6Cmy9pwtY0V/oss/images/re_play.png?fit=max&amp;amp;auto=format&amp;amp;n=dL5Sn6Cmy9pwtY0V&amp;amp;q=85&amp;amp;s=d7b34b85c106e55d181ae1f4afb50251" alt="Replay" loading="lazy"></p>
+<p>用 <a href="https://reference.langchain.com/python/langgraph/graphs/#langgraph.graph.state.CompiledStateGraph.get_state_history" target="_blank" rel="noopener noreferrer"><code>get_state_history</code></a> 找到要重放的检查点，再用该检查点的配置调用 <a href="https://reference.langchain.com/python/langgraph/graphs/#langgraph.graph.state.CompiledStateGraph.invoke" target="_blank" rel="noopener noreferrer"><code>invoke</code></a>：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import StateGraph, START
+from langgraph.checkpoint.memory import InMemorySaver
+from typing_extensions import TypedDict, NotRequired
+from langchain_core.utils.uuid import uuid7
+
+class State(TypedDict):
+    topic: NotRequired[str]
+    joke: NotRequired[str]
+
+
+def generate_topic(state: State):
+    return {&quot;topic&quot;: &quot;socks in the dryer&quot;}
+
+
+def write_joke(state: State):
+    return {&quot;joke&quot;: f&quot;Why do {state[&#x27;topic&#x27;]} disappear? They elope!&quot;}
+
+
+checkpointer = InMemorySaver()
+graph = (
+    StateGraph(State)
+    .add_node(&quot;generate_topic&quot;, generate_topic)
+    .add_node(&quot;write_joke&quot;, write_joke)
+    .add_edge(START, &quot;generate_topic&quot;)
+    .add_edge(&quot;generate_topic&quot;, &quot;write_joke&quot;)
+    .compile(checkpointer=checkpointer)
+)
+
+# Step 1: Run the graph
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: str(uuid7())}}
+result = graph.invoke({}, config)
+
+# Step 2: Find a checkpoint to replay from
+history = list(graph.get_state_history(config))
+# History is in reverse chronological order
+for state in history:
+    print(f&quot;next={state.next}, checkpoint_id={state.config[&#x27;configurable&#x27;][&#x27;checkpoint_id&#x27;]}&quot;)
+
+# Step 3: Replay from a specific checkpoint
+# Find the checkpoint before write_joke
+before_joke = next(s for s in history if s.next == (&quot;write_joke&quot;,))
+replay_result = graph.invoke(None, before_joke.config)
+# write_joke re-executes (runs again), generate_topic does not</code></pre></div>
+<h2 id="分叉fork">分叉（Fork）</h2>
+<p>分叉会从过去的检查点带修改后的状态创建新分支。先对旧检查点调用 <a href="https://reference.langchain.com/python/langgraph/graphs/#langgraph.graph.state.CompiledStateGraph.update_state" target="_blank" rel="noopener noreferrer"><code>update_state</code></a> 创建分叉，再带 <code>None</code> 调用 <a href="https://reference.langchain.com/python/langgraph/graphs/#langgraph.graph.state.CompiledStateGraph.invoke" target="_blank" rel="noopener noreferrer"><code>invoke</code></a> 继续执行。</p>
+<p><img src="https://mintcdn.com/langchain-5e9cc07a/-_xGPoyjhyiDWTPJ/oss/images/checkpoints_full_story.jpg?fit=max&amp;amp;auto=format&amp;amp;n=-_xGPoyjhyiDWTPJ&amp;amp;q=85&amp;amp;s=a52016b2c44b57bd395d6e1eac47aa36" alt="Fork" loading="lazy"></p>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div>
+<div class="callout-body"><code>update_state</code> <strong>不会</strong>回滚线程，它只是从指定点创建新检查点分支，原有执行历史保持完整。</div>
+</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python"># Find checkpoint before write_joke
+history = list(graph.get_state_history(config))
+before_joke = next(s for s in history if s.next == (&quot;write_joke&quot;,))
+
+# Fork: update state to change the topic
+fork_config = graph.update_state(
+    before_joke.config,
+    values={&quot;topic&quot;: &quot;chickens&quot;},
+)
+
+# Resume from the fork — write_joke re-executes with the new topic
+fork_result = graph.invoke(None, fork_config)
+print(fork_result[&quot;joke&quot;])  # A joke about chickens, not socks</code></pre></div>
+<h3 id="从指定节点分叉">从指定节点分叉</h3>
+<p>调用 <a href="https://reference.langchain.com/python/langgraph/graphs/#langgraph.graph.state.CompiledStateGraph.update_state" target="_blank" rel="noopener noreferrer"><code>update_state</code></a> 时，值会通过指定节点的写入器应用（包括 <a href="graph-api.html#reducers">reducers</a>），检查点记录该节点产出了这次更新，执行从该节点的后继节点继续。</p>
+<p>默认情况下，LangGraph 会从检查点的版本历史推断 <code>as_node</code>。从特定检查点分叉时，这一推断几乎总是正确的。</p>
+<p>以下情况需要显式指定 <code>as_node</code>：</p>
+<ul>
+<li><strong>并行分支</strong>：同一步中有多个节点更新了状态，LangGraph 无法判断哪个最后写入（<code>InvalidUpdateError</code>）。</li>
+<li><strong>没有执行历史</strong>：在新线程上设置状态（<a href="test.html">testing</a> 中常见）。</li>
+<li><strong>跳过节点</strong>：把 <code>as_node</code> 设为更靠后的节点，让图认为该节点已经运行过。</li>
+</ul>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python"># graph: generate_topic -&gt; write_joke
+
+# Treat this update as if generate_topic produced it.
+# Execution resumes at write_joke (the successor of generate_topic).
+fork_config = graph.update_state(
+    before_joke.config,
+    values={&quot;topic&quot;: &quot;chickens&quot;},
+    as_node=&quot;generate_topic&quot;,
+)</code></pre></div>
+<h2 id="中断">中断</h2>
+<p>如果图使用 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 实现 <a href="interrupts.html">human-in-the-loop</a> 工作流，时间旅行时中断总会被再次触发：包含中断的节点重新执行，<code>interrupt()</code> 会等待新的 <code>Command(resume=...)</code>。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.types import interrupt, Command
+
+class State(TypedDict):
+    value: list[str]
+
+def ask_human(state: State):
+    answer = interrupt(&quot;What is your name?&quot;)
+    return {&quot;value&quot;: [f&quot;Hello, {answer}!&quot;]}
+
+def final_step(state: State):
+    return {&quot;value&quot;: [&quot;Done&quot;]}
+
+graph = (
+    StateGraph(State)
+    .add_node(&quot;ask_human&quot;, ask_human)
+    .add_node(&quot;final_step&quot;, final_step)
+    .add_edge(START, &quot;ask_human&quot;)
+    .add_edge(&quot;ask_human&quot;, &quot;final_step&quot;)
+    .compile(checkpointer=InMemorySaver())
+)
+
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;1&quot;}}
+
+# First run: hits interrupt
+graph.invoke({&quot;value&quot;: []}, config)
+# Resume with answer
+graph.invoke(Command(resume=&quot;Alice&quot;), config)
+
+# Replay from before ask_human
+history = list(graph.get_state_history(config))
+before_ask = [s for s in history if s.next == (&quot;ask_human&quot;,)][-1]
+
+replay_result = graph.invoke(None, before_ask.config)
+# Pauses at interrupt — waiting for new Command(resume=...)
+
+# Fork from before ask_human
+fork_config = graph.update_state(before_ask.config, {&quot;value&quot;: [&quot;forked&quot;]})
+fork_result = graph.invoke(None, fork_config)
+# Pauses at interrupt — waiting for new Command(resume=...)
+
+# Resume the forked interrupt with a different answer
+graph.invoke(Command(resume=&quot;Bob&quot;), fork_config)
+# Result: {&quot;value&quot;: [&quot;forked&quot;, &quot;Hello, Bob!&quot;, &quot;Done&quot;]}</code></pre></div>
+<h3 id="多个中断">多个中断</h3>
+<p>如果图在多个位置收集输入（例如多步表单），可以在中断之间分叉，只修改后面的答案而无需重新回答前面的问题。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">def ask_name(state):
+    name = interrupt(&quot;What is your name?&quot;)
+    return {&quot;value&quot;: [f&quot;name:{name}&quot;]}
+
+def ask_age(state):
+    age = interrupt(&quot;How old are you?&quot;)
+    return {&quot;value&quot;: [f&quot;age:{age}&quot;]}
+
+# Graph: ask_name -&gt; ask_age -&gt; final
+# After completing both interrupts:
+
+# Fork from BETWEEN the two interrupts (after ask_name, before ask_age)
+history = list(graph.get_state_history(config))
+between = [s for s in history if s.next == (&quot;ask_age&quot;,)][-1]
+
+fork_config = graph.update_state(between.config, {&quot;value&quot;: [&quot;modified&quot;]})
+result = graph.invoke(None, fork_config)
+# ask_name result preserved (&quot;name:Alice&quot;)
+# ask_age pauses at interrupt — waiting for new answer</code></pre></div>
+<h2 id="子图">子图</h2>
+<p>对 <a href="use-subgraphs.html">子图</a> 做时间旅行，取决于子图是否拥有自己的检查点保存器，这决定了可回溯的检查点粒度。</p>
+<div class="tab-label">继承检查点保存器（默认）</div>
+<div class="callout callout-note"><div class="callout-body">默认情况下子图继承父图的检查点保存器，父图把整个子图视为<strong>单个超步</strong>，整个子图执行只有一条父级检查点。从子图之前做时间旅行会从头重新执行子图。<br>默认子图无法回到其内部<em>节点之间</em>的某个点，只能从父级做时间旅行。</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python"># Subgraph without its own checkpointer (default)
+subgraph = (
+StateGraph(State)
+.add_node(&quot;step_a&quot;, step_a)       # Has interrupt()
+.add_node(&quot;step_b&quot;, step_b)       # Has interrupt()
+.add_edge(START, &quot;step_a&quot;)
+.add_edge(&quot;step_a&quot;, &quot;step_b&quot;)
+.compile()  # No checkpointer — inherits from parent
+)
+
+graph = (
+StateGraph(State)
+.add_node(&quot;subgraph_node&quot;, subgraph)
+.add_edge(START, &quot;subgraph_node&quot;)
+.compile(checkpointer=InMemorySaver())
+)
+
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;1&quot;}}
+
+# Complete both interrupts
+graph.invoke({&quot;value&quot;: []}, config)            # Hits step_a interrupt
+graph.invoke(Command(resume=&quot;Alice&quot;), config)  # Hits step_b interrupt
+graph.invoke(Command(resume=&quot;30&quot;), config)     # Completes
+
+# Time travel from before the subgraph
+history = list(graph.get_state_history(config))
+before_sub = [s for s in history if s.next == (&quot;subgraph_node&quot;,)][-1]
+
+fork_config = graph.update_state(before_sub.config, {&quot;value&quot;: [&quot;forked&quot;]})
+result = graph.invoke(None, fork_config)
+# The entire subgraph re-executes from scratch
+# You cannot time travel to a point between step_a and step_b</code></pre></div>
+<div class="tab-label">子图独立检查点保存器</div>
+<div class="callout callout-note"><div class="callout-body">给子图设置 <code>checkpointer=True</code>，让它拥有独立检查点历史，这样会在子图<strong>内部</strong>每一步创建检查点，可从子图内部特定点（例如两次中断之间）做时间旅行。<br>使用 <a href="https://reference.langchain.com/python/langgraph/graphs/#langgraph.graph.state.CompiledStateGraph.get_state" target="_blank" rel="noopener noreferrer"><code>get_state</code></a> 与 <code>subgraphs=True</code> 获取子图自身的检查点配置，再从该点分叉：</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python"># Subgraph with its own checkpointer
+subgraph = (
+StateGraph(State)
+.add_node(&quot;step_a&quot;, step_a)       # Has interrupt()
+.add_node(&quot;step_b&quot;, step_b)       # Has interrupt()
+.add_edge(START, &quot;step_a&quot;)
+.add_edge(&quot;step_a&quot;, &quot;step_b&quot;)
+.compile(checkpointer=True)  # Own checkpoint history
+)
+
+graph = (
+StateGraph(State)
+.add_node(&quot;subgraph_node&quot;, subgraph)
+.add_edge(START, &quot;subgraph_node&quot;)
+.compile(checkpointer=InMemorySaver())
+)
+
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;1&quot;}}
+
+# Run until step_a interrupt
+graph.invoke({&quot;value&quot;: []}, config)
+
+# Resume step_a -&gt; hits step_b interrupt
+graph.invoke(Command(resume=&quot;Alice&quot;), config)
+
+# Get the subgraph&#x27;s own checkpoint (between step_a and step_b)
+parent_state = graph.get_state(config, subgraphs=True)
+sub_config = parent_state.tasks[0].state.config
+
+# Fork from the subgraph checkpoint
+fork_config = graph.update_state(sub_config, {&quot;value&quot;: [&quot;forked&quot;]})
+result = graph.invoke(None, fork_config)
+# step_b re-executes, step_a&#x27;s result is preserved</code></pre></div>
+<p>配置子图检查点保存器的更多内容见 <a href="use-subgraphs.html#subgraph-persistence">subgraph persistence</a>。</p></article>
+<div class="pager"><a class="pager-link" href="interrupts.html"><span>← 上一篇</span><strong>Interrupts</strong></a><a class="pager-link next" href="add-memory.html"><span>下一篇 →</span><strong>Memory</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#概览">概览</a></li><li class="toc-l2"><a href="#重放replay">重放（Replay）</a></li><li class="toc-l2"><a href="#分叉fork">分叉（Fork）</a></li><li class="toc-l3"><a href="#从指定节点分叉">从指定节点分叉</a></li><li class="toc-l2"><a href="#中断">中断</a></li><li class="toc-l3"><a href="#多个中断">多个中断</a></li><li class="toc-l2"><a href="#子图">子图</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

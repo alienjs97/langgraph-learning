@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>持久化 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a class="active" href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>持久化</span></div>
+<article><h1 id="持久化">持久化</h1>
+<div class="callout callout-note"><div class="callout-body">LangGraph 的持久化层通过检查点保存器（checkpointer）为智能体提供短期记忆，通过存储（store）提供长期记忆。</div></div>
+<p>持久化让 LangGraph 应用能够在单次图运行之外保留有用信息。当智能体需要继续对话、在中断后恢复、从故障中恢复，或跨多次交互记住信息时，持久化就非常重要。</p>
+<p>LangGraph 提供两套互补的持久化系统：</p>
+<ul>
+<li><strong><a href="checkpointers.html">检查点保存器</a></strong> 将某个线程（thread）的图状态保存为检查点。用于短期、线程范围内的记忆，包括对话连续性、人在回路工作流、时间旅行和容错。</li>
+<li><strong><a href="stores.html">存储</a></strong> 在图状态之外保存应用自定义数据。用于长期、跨线程的记忆，包括用户偏好、事实和共享知识。</li>
+</ul>
+<p>大多数应用可以同时使用两者：<a href="checkpointers.html">检查点保存器</a> 跟踪当前线程，<a href="stores.html">存储</a> 跟踪跨线程的持久信息。</p>
+<h2 id="快速开始">快速开始</h2>
+<p>使用检查点保存器、存储，或两者一起编译图：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.store.memory import InMemoryStore
+
+checkpointer = InMemorySaver()
+store = InMemoryStore()
+
+graph = builder.compile(checkpointer=checkpointer, store=store)
+
+result = graph.invoke(
+    {&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Hi, my name is Bob.&quot;}]},
+    {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;thread-1&quot;}},
+)</code></pre></div>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body"><strong>Agent Server 会自动处理持久化</strong><br>使用 <a href="https://docs.langchain.com/langsmith/agent-server.md" target="_blank" rel="noopener noreferrer">Agent Server</a> 时，无需手动实现或配置检查点保存器与存储。服务器会在后台处理持久化基础设施。</div>
+</div>
+<h2 id="检查点保存器-vs-存储">检查点保存器 vs. 存储</h2>
+<div class="table-wrap"><table><thead><tr><th>对比项</th><th>Checkpointer（检查点保存器）</th><th>Store（存储）</th></tr></thead><tbody>
+<tr><td>保存内容</td><td>图状态快照</td><td>应用自定义的键值数据</td></tr>
+<tr><td>作用域</td><td>单个线程</td><td>跨线程</td></tr>
+<tr><td>记忆类型</td><td>短期、线程级记忆</td><td>长期、跨线程记忆</td></tr>
+<tr><td>适用场景</td><td>对话连续性、人在回路、时间旅行、容错</td><td>用户偏好、事实、共享知识</td></tr>
+<tr><td>访问方式</td><td>在图配置中传入 <code>thread_id</code></td><td>在节点或应用代码中读写条目</td></tr>
+<tr><td>完整指南</td><td><a href="checkpointers.html">检查点保存器</a></td><td><a href="stores.html">存储</a></td></tr>
+</tbody></table></div>
+<h2 id="常见问题排查">常见问题排查</h2>
+<h3 id="postgressaverthread_id-过长">PostgresSaver：<code>thread_id</code> 过长</h3>
+<p>使用 <code>PostgresSaver</code>（或 <code>AsyncPostgresSaver</code>）时，<code>thread_id</code> 存放在长度有限的列中。如果 <code>thread_id</code> 超出列长度，就会触发数据库错误。</p>
+<p><strong>解决办法：</strong> 让 <code>thread_id</code> 的值保持在 255 个字符以内。如果需要确定性 ID，可使用 UUID 或哈希值：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain_core.utils.uuid import uuid7
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: str(uuid7())[:255]}}</code></pre></div>
+<h3 id="memorysaver-在重启后无法保留"><code>MemorySaver</code> 在重启后无法保留</h3>
+<p><code>MemorySaver</code> 和 <code>InMemorySaver</code> 将检查点保存在内存中。进程重启后，所有检查点都会丢失。</p>
+<p><strong>解决办法：</strong> 生产环境请使用持久化检查点保存器：</p>
+<ul>
+<li><code>PostgresSaver</code>：支持异步操作的 PostgreSQL</li>
+<li><code>SqliteSaver</code>：用于开发的本地文件存储</li>
+</ul>
+<h3 id="检查点无限增长">检查点无限增长</h3>
+<p>在长时间对话中，检查点会不断累积，可能增加延迟和存储成本。</p>
+<p><strong>解决办法：</strong> 定期清理旧检查点，或设置保留策略：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.checkpoint.postgres import PostgresSaver
+
+checkpointer = PostgresSaver.from_conn_string(&quot;postgresql://...&quot;)
+checkpointer.setup()  # Creates tables with indexes
+# Consider adding a cron job to delete checkpoints older than N days</code></pre></div>
+<h3 id="父图访问子图状态">父图访问子图状态</h3>
+<p>当子图更新状态时，父图可能不会立即看到变化，因为每个子图各自管理独立的检查点命名空间。</p>
+<p><strong>解决办法：</strong> 对需要跨越图边界的数据使用 <a href="stores.html">shared state via Store</a>，或将子图配置为写入父图的检查点。</p>
+<h2 id="下一步">下一步</h2>
+<p>参阅 <a href="checkpointers.html">Use checkpointers</a>，了解如何持久化并查看线程状态。 参阅 <a href="stores.html">Use stores</a>，了解如何持久化跨线程的长期数据。</p></article>
+<div class="pager"><a class="pager-link" href="changelog.html"><span>← 上一篇</span><strong>Changelog</strong></a><a class="pager-link next" href="checkpointers.html"><span>下一篇 →</span><strong>Checkpointers</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#快速开始">快速开始</a></li><li class="toc-l2"><a href="#检查点保存器-vs-存储">检查点保存器 vs. 存储</a></li><li class="toc-l2"><a href="#常见问题排查">常见问题排查</a></li><li class="toc-l3"><a href="#postgressaverthread_id-过长">PostgresSaver：<code>thread_id</code> 过长</a></li><li class="toc-l3"><a href="#memorysaver-在重启后无法保留"><code>MemorySaver</code> 在重启后无法保留</a></li><li class="toc-l3"><a href="#检查点无限增长">检查点无限增长</a></li><li class="toc-l3"><a href="#父图访问子图状态">父图访问子图状态</a></li><li class="toc-l2"><a href="#下一步">下一步</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

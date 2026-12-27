@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LangSmith 可观测性 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a class="active" href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>LangSmith 可观测性</span></div>
+<article><h1 id="langsmith-可观测性">LangSmith 可观测性</h1>
+<p>追踪（Trace）是智能体从输入到输出所经历的一系列步骤，其中每个单独步骤都对应一次运行（Run）。你可以使用 <a href="https://smith.langchain.com?utm_source=docs&amp;amp;utm_medium=cta&amp;amp;utm_campaign=langsmith-signup&amp;amp;utm_content=oss-langgraph-observability" target="_blank" rel="noopener noreferrer">LangSmith</a> 可视化这些执行步骤。使用前需 <a href="https://docs.langchain.com/langsmith/trace-with-langgraph.md" target="_blank" rel="noopener noreferrer">enable tracing for your agent</a>。这使你可以：</p>
+<ul>
+<li><a href="https://docs.langchain.com/langsmith/observability-studio.md#debug-langsmith-traces" target="_blank" rel="noopener noreferrer">Debug a locally running agent</a>.</li>
+<li><a href="https://docs.langchain.com/oss/python/langchain/test/evals.md" target="_blank" rel="noopener noreferrer">Evaluate the agent performance</a>.</li>
+<li><a href="https://docs.langchain.com/langsmith/dashboards.md" target="_blank" rel="noopener noreferrer">Monitor the agent</a>.</li>
+</ul>
+<h2 id="前置条件">前置条件</h2>
+<p>开始之前，请确保具备以下条件：</p>
+<ul>
+<li><strong>LangSmith 账号</strong>：在 <a href="https://smith.langchain.com?utm_source=docs&amp;amp;utm_medium=cta&amp;amp;utm_campaign=langsmith-signup&amp;amp;utm_content=oss-langgraph-observability" target="_blank" rel="noopener noreferrer">smith.langchain.com</a> 免费注册或登录。</li>
+<li><strong>LangSmith API 密钥</strong>：按照 <a href="https://docs.langchain.com/langsmith/create-account-api-key.md" target="_blank" rel="noopener noreferrer">Create an API key</a> 指南获取。</li>
+</ul>
+<h2 id="启用追踪">启用追踪</h2>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">发送追踪数据前先调用 <a href="https://docs.langchain.com/langsmith/create-an-agent.md" target="_blank" rel="noopener noreferrer">Create an agent</a> 一次。使用 <a href="https://docs.langchain.com/langsmith/log-traces-to-agent.md" target="_blank" rel="noopener noreferrer">agent addressing</a> 选择其标识符与环境。如果某个集成需要 <code>project_name</code>，请使用所选环境的 <a href="https://docs.langchain.com/langsmith/create-an-agent#use-an-environment-project" target="_blank" rel="noopener noreferrer"><code>tracer_session_name</code></a>。</div>
+</div>
+<p>要为智能体启用追踪，请设置以下环境变量：</p>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">export LANGSMITH_AGENT_ID=&quot;&lt;your-agent-id&gt;&quot;
+export LANGSMITH_AGENT_ENVIRONMENT=&quot;local&quot;
+export LANGSMITH_TRACING=true
+export LANGSMITH_API_KEY=&lt;your-api-key&gt;</code></pre></div>
+<p>追踪数据将出现在配置时指定的目标位置。</p>
+<p>更多信息见 <a href="https://docs.langchain.com/langsmith/trace-with-langgraph.md" target="_blank" rel="noopener noreferrer">Trace with LangGraph</a>。</p>
+<h2 id="选择性追踪">选择性追踪</h2>
+<p>可以使用 LangSmith 的 <code>tracing_context</code> 上下文管理器，只追踪特定调用或智能体的某些部分：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import langsmith as ls
+
+# This WILL be traced
+with ls.tracing_context(enabled=True):
+    agent.invoke({&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Send a test email to alice@example.com&quot;}]})
+
+# This will NOT be traced (if LANGSMITH_TRACING is not set)
+agent.invoke({&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Send another email&quot;}]})</code></pre></div>
+<h2 id="选择智能体与环境">选择智能体与环境</h2>
+<p>使用 <code>LANGSMITH_AGENT_ID</code> 和 <code>LANGSMITH_AGENT_ENVIRONMENT</code> 选择已注册的智能体与环境。如需按请求路由，可在代码中传入智能体地址，详见 <a href="https://docs.langchain.com/langsmith/log-traces-to-agent.md" target="_blank" rel="noopener noreferrer">Log traces to an agent</a>。</p>
+<p>对于需要 <code>project_name</code> 的集成，请使用对应环境的 <a href="https://docs.langchain.com/langsmith/create-an-agent#use-an-environment-project" target="_blank" rel="noopener noreferrer"><code>tracer_session_name</code></a>。</p>
+<h2 id="为追踪添加元数据">为追踪添加元数据</h2>
+<p>可以用自定义元数据和标签标注追踪记录：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">response = agent.invoke(
+    {&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Send a welcome email&quot;}]},
+    config={
+        &quot;tags&quot;: [&quot;production&quot;, &quot;email-assistant&quot;, &quot;v1.0&quot;],
+        &quot;metadata&quot;: {
+            &quot;user_id&quot;: &quot;user_123&quot;,
+            &quot;session_id&quot;: &quot;session_456&quot;,
+            &quot;environment&quot;: &quot;production&quot;
+        }
+    }
+)</code></pre></div>
+<p><code>tracing_context</code> 同样接受标签和元数据，便于细粒度控制：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">with ls.tracing_context(
+    enabled=True,
+    tags=[&quot;production&quot;, &quot;email-assistant&quot;, &quot;v1.0&quot;],
+    metadata={&quot;user_id&quot;: &quot;user_123&quot;, &quot;session_id&quot;: &quot;session_456&quot;, &quot;environment&quot;: &quot;production&quot;}):
+    response = agent.invoke(
+        {&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Send a welcome email&quot;}]}
+    )</code></pre></div>
+<p>这些自定义元数据和标签会附加到 LangSmith 中的追踪记录上。</p>
+<div class="callout callout-tip"><div class="callout-title">TIP</div>
+<div class="callout-body">要进一步了解如何利用追踪记录调试、评估与监控智能体，请参阅 <a href="observability.html">LangSmith documentation</a>。</div>
+</div>
+<h2 id="使用匿名化器防止敏感数据写入追踪">使用匿名化器防止敏感数据写入追踪</h2>
+<p>你可能希望屏蔽敏感数据，避免其被记录到 LangSmith。可以创建 <a href="https://docs.langchain.com/langsmith/mask-inputs-outputs.md#rule-based-masking-of-inputs-and-outputs" target="_blank" rel="noopener noreferrer">anonymizers</a>，并通过配置应用到 你的图上。下面的示例会将发送到 LangSmith 的追踪中符合美国社保号格式 XXX-XX-XXXX 的内容全部打码。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain_core.tracers.langchain import LangChainTracer
+from langgraph.graph import StateGraph, MessagesState
+from langsmith import Client
+from langsmith.anonymizer import create_anonymizer
+
+anonymizer = create_anonymizer([
+    # Matches SSNs
+    { &quot;pattern&quot;: r&quot;\b\d{3}-?\d{2}-?\d{4}\b&quot;, &quot;replace&quot;: &quot;&lt;ssn&gt;&quot; }
+])
+
+tracer_client = Client(anonymizer=anonymizer)
+tracer = LangChainTracer(client=tracer_client)
+# Define the graph
+graph = (
+    StateGraph(MessagesState)
+    ...
+    .compile()
+    .with_config({&#x27;callbacks&#x27;: [tracer]})
+)</code></pre></div></article>
+<div class="pager"><a class="pager-link" href="deploy.html"><span>← 上一篇</span><strong>Deployment</strong></a><a class="pager-link next" href="frontend/overview.html"><span>下一篇 →</span><strong>Overview</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#前置条件">前置条件</a></li><li class="toc-l2"><a href="#启用追踪">启用追踪</a></li><li class="toc-l2"><a href="#选择性追踪">选择性追踪</a></li><li class="toc-l2"><a href="#选择智能体与环境">选择智能体与环境</a></li><li class="toc-l2"><a href="#为追踪添加元数据">为追踪添加元数据</a></li><li class="toc-l2"><a href="#使用匿名化器防止敏感数据写入追踪">使用匿名化器防止敏感数据写入追踪</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

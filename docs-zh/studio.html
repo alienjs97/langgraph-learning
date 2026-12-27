@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LangSmith Studio · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a class="active" href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>LangSmith Studio</span></div>
+<article><h1 id="langsmith-studio">LangSmith Studio</h1>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body"><strong>前置条件</strong><br>* <a href="observability.html">LangSmith</a><br>* <a href="https://docs.langchain.com/langsmith/agent-server.md" target="_blank" rel="noopener noreferrer">Agent Server</a><br>* <a href="https://docs.langchain.com/langsmith/cli.md" target="_blank" rel="noopener noreferrer">LangGraph CLI</a></div>
+</div>
+<p>Studio 是一个专门的智能体 IDE，可对实现 Agent Server API 协议的智能体系统进行可视化、交互与调试。Studio 还与 <a href="https://docs.langchain.com/langsmith/observability-concepts.md" target="_blank" rel="noopener noreferrer">tracing</a>、<a href="https://docs.langchain.com/langsmith/evaluation.md" target="_blank" rel="noopener noreferrer">evaluation</a> 和 <a href="https://docs.langchain.com/langsmith/prompt-context-hub.md#prompts" target="_blank" rel="noopener noreferrer">prompt engineering</a> 集成。</p>
+<h2 id="功能特性">功能特性</h2>
+<p>Studio 的主要功能：</p>
+<ul>
+<li>可视化你的图架构</li>
+<li><a href="https://docs.langchain.com/langsmith/use-studio.md#run-application" target="_blank" rel="noopener noreferrer">Run and interact with your agent</a></li>
+<li><a href="https://docs.langchain.com/langsmith/use-studio.md#manage-assistants" target="_blank" rel="noopener noreferrer">Manage assistants</a></li>
+<li><a href="https://docs.langchain.com/langsmith/use-studio.md#manage-threads" target="_blank" rel="noopener noreferrer">Manage threads</a></li>
+<li><a href="https://docs.langchain.com/langsmith/observability-studio.md" target="_blank" rel="noopener noreferrer">Iterate on prompts</a></li>
+<li><a href="https://docs.langchain.com/langsmith/observability-studio.md#run-experiments-over-a-dataset" target="_blank" rel="noopener noreferrer">Run experiments over a dataset</a></li>
+<li>管理 <a href="https://docs.langchain.com/oss/python/concepts/memory.md" target="_blank" rel="noopener noreferrer">long term memory</a></li>
+<li>通过 <a href="use-time-travel.html">time travel</a> 调试智能体状态</li>
+<li>一键部署到 LangSmith Cloud。</li>
+<li><a href="https://docs.langchain.com/langsmith/build-an-agent.md" target="_blank" rel="noopener noreferrer">Build a no-code agent</a>（通过描述来生成）</li>
+</ul>
+<div class="code-wrap"><div class="code-head"><span>mermaid</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-mermaid">flowchart
+    subgraph LangSmith Agent Server
+        A[LangGraph CLI] --&gt;|creates| B(Agent Server deployment)
+        B &lt;--&gt; D[Studio]
+        B &lt;--&gt; E[SDKs]
+        B &lt;--&gt; F[RemoteGraph]
+    end
+
+    classDef process fill:#E5F4FF,stroke:#006DDD,stroke-width:2px,color:#030710
+
+    class A,B,D,E,F process</code></pre></div>
+<p>Studio 既适用于部署在 <a href="https://docs.langchain.com/langsmith/deployment-quickstart.md" target="_blank" rel="noopener noreferrer">LangSmith</a> 上的图，也适用于通过 <a href="https://docs.langchain.com/langsmith/local-dev-testing.md" target="_blank" rel="noopener noreferrer">Agent Server</a> 在本地运行的图。</p>
+<p>Studio 支持两种模式：</p>
+<h3 id="图模式">图模式</h3>
+<p>图模式提供完整的功能集，适合需要尽可能详细了解智能体执行过程的场景，包括经过的节点、中间状态以及与 LangSmith 的集成（例如添加到数据集和 Playground）。</p>
+<h3 id="对话模式">对话模式</h3>
+<p>对话模式是更简洁的界面，用于迭代和测试对话类智能体。适合业务用户以及希望测试智能体整体行为的人员。只有状态包含或继承 <a href="graph-api-state.html#messagesstate"><code>MessagesState</code></a> 的图才支持对话模式。</p>
+<h2 id="构建无代码智能体">构建无代码智能体</h2>
+<p>Studio 也可以构建无代码智能体。描述你想要的智能体，<a href="https://docs.langchain.com/langsmith/ask-engine.md" target="_blank" rel="noopener noreferrer">Engine</a> 会起草其名称、描述和指令，然后建议连接、通道与调度方式。检查并保存配置后，即可在同一视图中与智能体对话并查看其追踪记录。更多信息参见 <a href="https://docs.langchain.com/langsmith/build-an-agent.md" target="_blank" rel="noopener noreferrer">Build an agent with LangSmith Studio</a>。</p>
+<h2 id="从-studio-部署">从 Studio 部署</h2>
+<p>可以直接在 Studio 中从 <a href="https://docs.langchain.com/langsmith/local-dev-testing.md" target="_blank" rel="noopener noreferrer">testing graphs locally</a> 一键部署到 LangSmith Cloud。你可以用它创建全新的部署用于快速原型验证，也可以重新部署已有部署。</p>
+<h2 id="了解更多">了解更多</h2>
+<ul>
+<li>参见此指南，了解如何<a href="https://docs.langchain.com/langsmith/quick-start-studio.md" target="_blank" rel="noopener noreferrer">get started</a> Studio。</li>
+</ul>
+<h2 id="视频教程">视频教程</h2>
+<p><a href="https://www.youtube.com/embed/Mi1gSlHwZLM?si=oWCeHQ640zPHoLwn" target="_blank" rel="noopener noreferrer">YouTube video player</a></p></article>
+<div class="pager"><a class="pager-link" href="backward-compatibility.html"><span>← 上一篇</span><strong>Backward compatibility</strong></a><a class="pager-link next" href="ui.html"><span>下一篇 →</span><strong>Build a chat UI</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#功能特性">功能特性</a></li><li class="toc-l3"><a href="#图模式">图模式</a></li><li class="toc-l3"><a href="#对话模式">对话模式</a></li><li class="toc-l2"><a href="#构建无代码智能体">构建无代码智能体</a></li><li class="toc-l2"><a href="#从-studio-部署">从 Studio 部署</a></li><li class="toc-l2"><a href="#了解更多">了解更多</a></li><li class="toc-l2"><a href="#视频教程">视频教程</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

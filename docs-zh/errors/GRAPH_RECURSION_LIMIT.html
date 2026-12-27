@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRAPH_RECURSION_LIMIT（图递归限制） · LangGraph 中文文档</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="../index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="../quickstart.html">Quickstart</a></li>
+<li><a href="../changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="../persistence.html">Persistence</a></li>
+<li><a href="../checkpointers.html">Checkpointers</a></li>
+<li><a href="../stores.html">Stores</a></li>
+<li><a href="../fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="../streaming.html">Streaming</a></li>
+<li><a href="../interrupts.html">Interrupts</a></li>
+<li><a href="../use-time-travel.html">Time travel</a></li>
+<li><a href="../add-memory.html">Memory</a></li>
+<li><a href="../use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="../workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="../thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="../use-graph-api.html">Build checklist</a></li>
+<li><a href="../graph-api.html">Graph API</a></li>
+<li><a href="../graph-api-state.html">Define and update state</a></li>
+<li><a href="../graph-api-control-flow.html">Control flow</a></li>
+<li><a href="../graph-api-send-command.html">Send and Command</a></li>
+<li><a href="../graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="../graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="../local-server.html">Local server</a></li>
+<li><a href="../application-structure.html">Application structure</a></li>
+<li><a href="../test.html">Test</a></li>
+<li><a href="../backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="../studio.html">LangSmith Studio</a></li>
+<li><a href="../ui.html">Build a chat UI</a></li>
+<li><a href="../deploy.html">Deployment</a></li>
+<li><a href="../observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="../frontend/overview.html">Overview</a></li>
+<li><a href="../frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="../frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="../functional-api.html">Functional API</a></li>
+<li><a href="../pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="../agentic-rag.html">agentic-rag</a></li>
+<li><a href="../case-studies.html">case-studies</a></li>
+<li><a href="../choosing-apis.html">choosing-apis</a></li>
+<li><a class="active" href="../errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="../errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="../errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="../errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="../errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="../errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="../event-streaming.html">event-streaming</a></li>
+<li><a href="../install.html">install</a></li>
+<li><a href="../overview.html">overview</a></li>
+<li><a href="../sql-agent.html">sql-agent</a></li>
+<li><a href="../thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="../use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="../index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="../index.html">首页</a> / <span>GRAPH_RECURSION_LIMIT（图递归限制）</span></div>
+<article><h1 id="graph_recursion_limit图递归限制">GRAPH_RECURSION_LIMIT（图递归限制）</h1>
+<p>你的 LangGraph <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph" target="_blank" rel="noopener noreferrer"><code>StateGraph</code></a> 在达到停止条件之前，已经超出了允许的最大执行步数。 这通常是由类似下面示例这样的代码引起的无限循环：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import TypedDict
+
+from langgraph.graph import StateGraph
+
+class State(TypedDict):
+    some_key: str
+
+builder = StateGraph(State)
+builder.add_node(&quot;a&quot;, ...)
+builder.add_node(&quot;b&quot;, ...)
+builder.add_edge(&quot;a&quot;, &quot;b&quot;)
+builder.add_edge(&quot;b&quot;, &quot;a&quot;)
+...
+
+graph = builder.compile()</code></pre></div>
+<p>不过，复杂的图也可能自然达到默认限制。</p>
+<h2 id="排查方法">排查方法</h2>
+<ul>
+<li>如果你并不预期图会经历很多次迭代，那么很可能存在循环。请检查逻辑中是否有无限循环。</li>
+</ul>
+<ul>
+<li>如果你的图确实很复杂，可以在调用图时向 <code>config</code> 对象传入更大的 <code>recursion_limit</code> 值：</li>
+</ul>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">graph.invoke({...}, {&quot;recursion_limit&quot;: 1000})</code></pre></div></article>
+<div class="pager"><a class="pager-link" href="../choosing-apis.html"><span>← 上一篇</span><strong>choosing-apis</strong></a><a class="pager-link next" href="../errors/INVALID_CHAT_HISTORY.html"><span>下一篇 →</span><strong>errors/INVALID_CHAT_HISTORY</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#排查方法">排查方法</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

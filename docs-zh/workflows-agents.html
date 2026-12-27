@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工作流与智能体 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a class="active" href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>工作流与智能体</span></div>
+<article><h1 id="工作流与智能体">工作流与智能体</h1>
+<p>本指南梳理常见的工作流与智能体模式。</p>
+<ul>
+<li>工作流具有预设的代码路径，按既定顺序执行。</li>
+<li>智能体是动态的，自行决定执行流程与工具使用。</li>
+</ul>
+<p><img src="https://mintcdn.com/langchain-5e9cc07a/-_xGPoyjhyiDWTPJ/oss/images/agent_workflow.png?fit=max&amp;amp;auto=format&amp;amp;n=-_xGPoyjhyiDWTPJ&amp;amp;q=85&amp;amp;s=c217c9ef517ee556cae3fc928a21dc55" alt="Agent Workflow" loading="lazy"></p>
+<p>使用 LangGraph 构建智能体与工作流时，可获得 <a href="persistence.html">持久化</a>、<a href="streaming.html">流式输出</a>、调试支持以及 <a href="deploy.html">deployment</a> 等优势。</p>
+<div class="callout callout-tip"><div class="callout-title">TIP</div>
+<div class="callout-body">使用 <a href="https://smith.langchain.com?utm_source=docs&amp;amp;utm_medium=cta&amp;amp;utm_campaign=langsmith-signup&amp;amp;utm_content=oss-langgraph-workflows-agents" target="_blank" rel="noopener noreferrer">LangSmith</a> 追踪并对比这些工作流模式。按照 <a href="https://docs.langchain.com/langsmith/trace-with-langgraph.md" target="_blank" rel="noopener noreferrer">tracing quickstart</a> 查看数据如何流经每一步。我们还建议配置 <a href="https://docs.langchain.com/langsmith/engine.md" target="_blank" rel="noopener noreferrer">LangSmith Engine</a>，它会监控追踪记录、发现问题并给出修复建议。</div>
+</div>
+<h2 id="环境准备">环境准备</h2>
+<p>构建工作流或智能体时，可以使用支持结构化输出和工具调用的 <a href="https://docs.langchain.com/oss/python/integrations/chat.md" target="_blank" rel="noopener noreferrer">any chat model</a>。以下示例使用 Anthropic：</p>
+<ol>
+<li>安装依赖：</li>
+</ol>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">pip install langchain_core langchain-anthropic langgraph</code></pre></div>
+<ol>
+<li>初始化 LLM：</li>
+</ol>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import os
+import getpass
+
+from langchain_anthropic import ChatAnthropic
+
+def _set_env(var: str):
+    if not os.environ.get(var):
+        os.environ[var] = getpass.getpass(f&quot;{var}: &quot;)
+
+
+_set_env(&quot;ANTHROPIC_API_KEY&quot;)
+
+llm = ChatAnthropic(model=&quot;claude-sonnet-4-6&quot;)</code></pre></div>
+<h2 id="llm-与增强方式">LLM 与增强方式</h2>
+<p>工作流与智能体系统建立在 LLM 及其各种增强之上。<a href="https://docs.langchain.com/oss/python/langchain/tools.md" target="_blank" rel="noopener noreferrer">Tool calling</a>、<a href="https://docs.langchain.com/oss/python/langchain/structured-output.md" target="_blank" rel="noopener noreferrer">structured outputs</a> 和 <a href="https://docs.langchain.com/oss/python/langchain/short-term-memory.md" target="_blank" rel="noopener noreferrer">short term memory</a> 是根据需求定制 LLM 的几种方式。</p>
+<p><img src="https://mintcdn.com/langchain-5e9cc07a/-_xGPoyjhyiDWTPJ/oss/images/augmented_llm.png?fit=max&amp;amp;auto=format&amp;amp;n=-_xGPoyjhyiDWTPJ&amp;amp;q=85&amp;amp;s=7ea9656f46649b3ebac19e8309ae9006" alt="LLM augmentations" loading="lazy"></p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python"># Schema for structured output
+from pydantic import BaseModel, Field
+
+
+class SearchQuery(BaseModel):
+    search_query: str | None = Field(
+        default=None, description=&quot;Query that is optimized web search.&quot;
+    )
+    justification: str | None = Field(
+        default=None, description=&quot;Why this query is relevant to the user&#x27;s request.&quot;
+    )
+
+
+# Augment the LLM with schema for structured output
+structured_llm = llm.with_structured_output(SearchQuery)
+
+# Invoke the augmented LLM
+output = structured_llm.invoke(&quot;How does Calcium CT score relate to high cholesterol?&quot;)
+print(output)  # The model returns an instance of SearchQuery.
+
+# Define a tool
+def multiply(a: int, b: int) -&gt; int:
+    return a * b
+
+# Augment the LLM with tools
+llm_with_tools = llm.bind_tools([multiply])
+
+# Invoke the LLM with input that triggers the tool call
+msg = llm_with_tools.invoke(&quot;What is 2 times 3?&quot;)
+print(msg.tool_calls)  # The model returns a request to call the tool.</code></pre></div>
+<h2 id="提示词链prompt-chaining">提示词链（Prompt chaining）</h2>
+<p>提示词链是指每次 LLM 调用都处理上一次调用的输出。它常用于可拆解为若干更小、可验证步骤的明确任务，例如：</p>
+<ul>
+<li>将文档翻译成不同语言</li>
+<li>校验生成内容的一致性</li>
+</ul>
+<p><img src="https://mintcdn.com/langchain-5e9cc07a/9rW70gS-wlDVa1Qw/oss/images/prompt_chain.png?fit=max&amp;amp;auto=format&amp;amp;n=9rW70gS-wlDVa1Qw&amp;amp;q=85&amp;amp;s=1e8bc2f59bc43bb4f321a6b3b8813eb4" alt="Prompt chaining" loading="lazy"></p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing_extensions import TypedDict
+from langgraph.graph import StateGraph, START, END
+from IPython.display import Image, display
+
+
+# Graph state
+class State(TypedDict):
+    topic: str
+    joke: str
+    improved_joke: str
+    final_joke: str
+
+
+# Nodes
+def generate_joke(state: State):
+    &quot;&quot;&quot;First LLM call to generate initial joke&quot;&quot;&quot;
+
+    msg = llm.invoke(f&quot;Write a short joke about {state[&#x27;topic&#x27;]}&quot;)
+    return {&quot;joke&quot;: msg.content}
+
+
+def check_punchline(state: State):
+    &quot;&quot;&quot;Gate function to check if the joke has a punchline&quot;&quot;&quot;
+
+    # Simple check - does the joke contain &quot;?&quot; or &quot;!&quot;
+    if &quot;?&quot; in state[&quot;joke&quot;] or &quot;!&quot; in state[&quot;joke&quot;]:
+        return &quot;Pass&quot;
+    return &quot;Fail&quot;
+
+
+def improve_joke(state: State):
+    &quot;&quot;&quot;Second LLM call to improve the joke&quot;&quot;&quot;
+
+    msg = llm.invoke(f&quot;Make this joke funnier by adding wordplay: {state[&#x27;joke&#x27;]}&quot;)
+    return {&quot;improved_joke&quot;: msg.content}
+
+
+def polish_joke(state: State):
+    &quot;&quot;&quot;Third LLM call for final polish&quot;&quot;&quot;
+    msg = llm.invoke(f&quot;Add a surprising twist to this joke: {state[&#x27;improved_joke&#x27;]}&quot;)
+    return {&quot;final_joke&quot;: msg.content}
+
+
+# Build workflow
+workflow = StateGraph(State)
+
+# Add nodes
+workflow.add_node(&quot;generate_joke&quot;, generate_joke)
+workflow.add_node(&quot;improve_joke&quot;, improve_joke)
+workflow.add_node(&quot;polish_joke&quot;, polish_joke)
+
+# Add edges to connect nodes
+workflow.add_edge(START, &quot;generate_joke&quot;)
+workflow.add_conditional_edges(
+    &quot;generate_joke&quot;, check_punchline, {&quot;Fail&quot;: &quot;improve_joke&quot;, &quot;Pass&quot;: END}
+)
+workflow.add_edge(&quot;improve_joke&quot;, &quot;polish_joke&quot;)
+workflow.add_edge(&quot;polish_joke&quot;, END)
+
+# Compile
+chain = workflow.compile()
+
+# Show workflow
+display(Image(chain.get_graph().draw_mermaid_png()))
+
+# Invoke
+state = chain.invoke({&quot;topic&quot;: &quot;cats&quot;})
+print(&quot;Initial joke:&quot;)
+print(state[&quot;joke&quot;])
+print(&quot;\n--- --- ---\n&quot;)
+if &quot;improved_joke&quot; in state:
+    print(&quot;Improved joke:&quot;)
+    print(state[&quot;improved_joke&quot;])
+    print(&quot;\n--- --- ---\n&quot;)
+
+    print(&quot;Final joke:&quot;)
+    print(state[&quot;final_joke&quot;])
+else:
+    print(&quot;Final joke:&quot;)
+    print(state[&quot;joke&quot;])</code></pre></div>
+<h2 id="并行化parallelization">并行化（Parallelization）</h2>
+<p>并行化让多个 LLM 同时处理一项任务：可以是同时运行多个独立子任务，也可以是多次运行同一任务以比较不同输出。并行化常用于：</p>
+<ul>
+<li>拆分 subtask 并并行执行，以提升速度</li>
+<li>多次运行任务以比较不同输出，提高可信度</li>
+</ul>
+<p>示例包括：</p>
+<ul>
+<li>一个子任务提取文档关键词，另一个子任务检查格式错误</li>
+<li>按不同标准（如引用数量、来源数量、来源质量）多次为文档准确性打分</li>
+</ul>
+<p><img src="https://mintcdn.com/langchain-5e9cc07a/dL5Sn6Cmy9pwtY0V/oss/images/parallelization.png?fit=max&amp;amp;auto=format&amp;amp;n=dL5Sn6Cmy9pwtY0V&amp;amp;q=85&amp;amp;s=8afe3c427d8cede6fed1e4b2a5107b71" alt="parallelization.png" loading="lazy"></p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python"># Graph state
+class State(TypedDict):
+    topic: str
+    joke: str
+    story: str
+    poem: str
+    combined_output: str
+
+
+# Nodes
+def call_llm_1(state: State):
+    &quot;&quot;&quot;First LLM call to generate initial joke&quot;&quot;&quot;
+
+    msg = llm.invoke(f&quot;Write a joke about {state[&#x27;topic&#x27;]}&quot;)
+    return {&quot;joke&quot;: msg.content}
+
+
+def call_llm_2(state: State):
+    &quot;&quot;&quot;Second LLM call to generate story&quot;&quot;&quot;
+
+    msg = llm.invoke(f&quot;Write a story about {state[&#x27;topic&#x27;]}&quot;)
+    return {&quot;story&quot;: msg.content}
+
+
+def call_llm_3(state: State):
+    &quot;&quot;&quot;Third LLM call to generate poem&quot;&quot;&quot;
+
+    msg = llm.invoke(f&quot;Write a poem about {state[&#x27;topic&#x27;]}&quot;)
+    return {&quot;poem&quot;: msg.content}
+
+
+def aggregator(state: State):
+    &quot;&quot;&quot;Combine the joke, story and poem into a single output&quot;&quot;&quot;
+
+    combined = f&quot;Here&#x27;s a story, joke, and poem about {state[&#x27;topic&#x27;]}!\n\n&quot;
+    combined += f&quot;STORY:\n{state[&#x27;story&#x27;]}\n\n&quot;
+    combined += f&quot;JOKE:\n{state[&#x27;joke&#x27;]}\n\n&quot;
+    combined += f&quot;POEM:\n{state[&#x27;poem&#x27;]}&quot;
+    return {&quot;combined_output&quot;: combined}
+
+
+# Build workflow
+parallel_builder = StateGraph(State)
+
+# Add nodes
+parallel_builder.add_node(&quot;call_llm_1&quot;, call_llm_1)
+parallel_builder.add_node(&quot;call_llm_2&quot;, call_llm_2)
+parallel_builder.add_node(&quot;call_llm_3&quot;, call_llm_3)
+parallel_builder.add_node(&quot;aggregator&quot;, aggregator)
+
+# Add edges to connect nodes
+parallel_builder.add_edge(START, &quot;call_llm_1&quot;)
+parallel_builder.add_edge(START, &quot;call_llm_2&quot;)
+parallel_builder.add_edge(START, &quot;call_llm_3&quot;)
+parallel_builder.add_edge(&quot;call_llm_1&quot;, &quot;aggregator&quot;)
+parallel_builder.add_edge(&quot;call_llm_2&quot;, &quot;aggregator&quot;)
+parallel_builder.add_edge(&quot;call_llm_3&quot;, &quot;aggregator&quot;)
+parallel_builder.add_edge(&quot;aggregator&quot;, END)
+parallel_workflow = parallel_builder.compile()
+
+# Show workflow
+display(Image(parallel_workflow.get_graph().draw_mermaid_png()))
+
+# Invoke
+state = parallel_workflow.invoke({&quot;topic&quot;: &quot;cats&quot;})
+print(state[&quot;combined_output&quot;])</code></pre></div>
+<h2 id="路由routing">路由（Routing）</h2>
+<p>路由工作流先处理输入，再将其导向与上下文匹配的任务。这使你能为复杂任务定义专门流程。例如，回答产品相关问题时，工作流可先识别问题类型，再把请求分派到定价、退款、退货等专门流程。</p>
+<p><img src="https://mintcdn.com/langchain-5e9cc07a/dL5Sn6Cmy9pwtY0V/oss/images/routing.png?fit=max&amp;amp;auto=format&amp;amp;n=dL5Sn6Cmy9pwtY0V&amp;amp;q=85&amp;amp;s=272e0e9b681b89cd7d35d5c812c50ee6" alt="routing.png" loading="lazy"></p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing_extensions import Literal
+from langchain.messages import HumanMessage, SystemMessage
+
+
+# Schema for structured output to use as routing logic
+class Route(BaseModel):
+    step: Literal[&quot;poem&quot;, &quot;story&quot;, &quot;joke&quot;] = Field(
+        None, description=&quot;The next step in the routing process&quot;
+    )
+
+
+# Augment the LLM with schema for structured output
+router = llm.with_structured_output(Route)
+
+
+# State
+class State(TypedDict):
+    input: str
+    decision: str
+    output: str
+
+
+# Nodes
+def llm_call_1(state: State):
+    &quot;&quot;&quot;Write a story&quot;&quot;&quot;
+
+    result = llm.invoke(state[&quot;input&quot;])
+    return {&quot;output&quot;: result.content}
+
+
+def llm_call_2(state: State):
+    &quot;&quot;&quot;Write a joke&quot;&quot;&quot;
+
+    result = llm.invoke(state[&quot;input&quot;])
+    return {&quot;output&quot;: result.content}
+
+
+def llm_call_3(state: State):
+    &quot;&quot;&quot;Write a poem&quot;&quot;&quot;
+
+    result = llm.invoke(state[&quot;input&quot;])
+    return {&quot;output&quot;: result.content}
+
+
+def llm_call_router(state: State):
+    &quot;&quot;&quot;Route the input to the appropriate node&quot;&quot;&quot;
+
+    # Run the augmented LLM with structured output to serve as routing logic
+    decision = router.invoke(
+        [
+            SystemMessage(
+                content=&quot;Route the input to story, joke, or poem based on the user&#x27;s request.&quot;
+            ),
+            HumanMessage(content=state[&quot;input&quot;]),
+        ]
+    )
+
+    return {&quot;decision&quot;: decision.step}
+
+
+# Conditional edge function to route to the appropriate node
+def route_decision(state: State):
+    # Return the node name you want to visit next
+    if state[&quot;decision&quot;] == &quot;story&quot;:
+        return &quot;llm_call_1&quot;
+    elif state[&quot;decision&quot;] == &quot;joke&quot;:
+        return &quot;llm_call_2&quot;
+    elif state[&quot;decision&quot;] == &quot;poem&quot;:
+        return &quot;llm_call_3&quot;
+
+
+# Build workflow
+router_builder = StateGraph(State)
+
+# Add nodes
+router_builder.add_node(&quot;llm_call_1&quot;, llm_call_1)
+router_builder.add_node(&quot;llm_call_2&quot;, llm_call_2)
+router_builder.add_node(&quot;llm_call_3&quot;, llm_call_3)
+router_builder.add_node(&quot;llm_call_router&quot;, llm_call_router)
+
+# Add edges to connect nodes
+router_builder.add_edge(START, &quot;llm_call_router&quot;)
+router_builder.add_conditional_edges(
+    &quot;llm_call_router&quot;,
+    route_decision,
+    {  # Name returned by route_decision : Name of next node to visit
+        &quot;llm_call_1&quot;: &quot;llm_call_1&quot;,
+        &quot;llm_call_2&quot;: &quot;llm_call_2&quot;,
+        &quot;llm_call_3&quot;: &quot;llm_call_3&quot;,
+    },
+)
+router_builder.add_edge(&quot;llm_call_1&quot;, END)
+router_builder.add_edge(&quot;llm_call_2&quot;, END)
+router_builder.add_edge(&quot;llm_call_3&quot;, END)
+
+# Compile workflow
+router_workflow = router_builder.compile()
+
+# Show the workflow
+display(Image(router_workflow.get_graph().draw_mermaid_png()))
+
+# Invoke
+state = router_workflow.invoke({&quot;input&quot;: &quot;Write me a joke about cats&quot;})
+print(state[&quot;output&quot;])</code></pre></div>
+<h2 id="协调器-工作器orchestrator-worker">协调器-工作器（Orchestrator-worker）</h2>
+<p>在协调器-工作器结构中，协调器负责：</p>
+<ul>
+<li>将任务拆解为子任务</li>
+<li>把子任务委派给工作器</li>
+<li>将工作器输出汇总为最终结果</li>
+</ul>
+<p><img src="https://mintcdn.com/langchain-5e9cc07a/ybiAaBfoBvFquMDz/oss/images/worker.png?fit=max&amp;amp;auto=format&amp;amp;n=ybiAaBfoBvFquMDz&amp;amp;q=85&amp;amp;s=2e423c67cd4f12e049cea9c169ff0676" alt="worker.png" loading="lazy"></p>
+<p>协调器-工作器工作流更灵活，常用于子任务无法像 <a href="#并行化parallelization">parallelization</a> 那样预先固定的场景，例如编写代码或跨多个文件更新内容。比如需要跨未知数量的文档更新多个 Python 库的安装说明时，就适合采用这种模式。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import Annotated, List
+import operator
+
+
+# Schema for structured output to use in planning
+class Section(BaseModel):
+    name: str = Field(
+        description=&quot;Name for this section of the report.&quot;,
+    )
+    description: str = Field(
+        description=&quot;Brief overview of the main topics and concepts to be covered in this section.&quot;,
+    )
+
+
+class Sections(BaseModel):
+    sections: List[Section] = Field(
+        description=&quot;Sections of the report.&quot;,
+    )
+
+
+# Augment the LLM with schema for structured output
+planner = llm.with_structured_output(Sections)</code></pre></div>
+<h3 id="在-langgraph-中创建工作器">在 LangGraph 中创建工作器</h3>
+<p>协调器-工作器工作流很常见，LangGraph 内置了支持。<code>Send</code> API 可动态创建工作器节点并传入各自输入。每个工作器拥有自己的状态，所有工作器输出都写入协调器图可访问的共享状态键，使协调器能汇总所有输出并生成最终结果。下面的示例遍历一个章节列表，使用 <code>Send</code> API 把每个章节发送给一个工作器。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.types import Send
+
+
+# Graph state
+class State(TypedDict):
+    topic: str  # Report topic
+    sections: list[Section]  # List of report sections
+    completed_sections: Annotated[
+        list, operator.add
+    ]  # All workers write to this key in parallel
+    final_report: str  # Final report
+
+
+# Worker state
+class WorkerState(TypedDict):
+    section: Section
+    completed_sections: Annotated[list, operator.add]
+
+
+# Nodes
+def orchestrator(state: State):
+    &quot;&quot;&quot;Orchestrator that generates a plan for the report&quot;&quot;&quot;
+
+    # Generate queries
+    report_sections = planner.invoke(
+        [
+            SystemMessage(content=&quot;Generate a plan for the report.&quot;),
+            HumanMessage(content=f&quot;Here is the report topic: {state[&#x27;topic&#x27;]}&quot;),
+        ]
+    )
+
+    return {&quot;sections&quot;: report_sections.sections}
+
+
+def llm_call(state: WorkerState):
+    &quot;&quot;&quot;Worker writes a section of the report&quot;&quot;&quot;
+
+    # Generate section
+    section = llm.invoke(
+        [
+            SystemMessage(
+                content=&quot;Write a report section following the provided name and description. Include no preamble for each section. Use markdown formatting.&quot;
+            ),
+            HumanMessage(
+                content=f&quot;Here is the section name: {state[&#x27;section&#x27;].name} and description: {state[&#x27;section&#x27;].description}&quot;
+            ),
+        ]
+    )
+
+    # Write the updated section to completed sections
+    return {&quot;completed_sections&quot;: [section.content]}
+
+
+def synthesizer(state: State):
+    &quot;&quot;&quot;Synthesize full report from sections&quot;&quot;&quot;
+
+    # List of completed sections
+    completed_sections = state[&quot;completed_sections&quot;]
+
+    # Format completed section to str to use as context for final sections
+    completed_report_sections = &quot;\n\n---\n\n&quot;.join(completed_sections)
+
+    return {&quot;final_report&quot;: completed_report_sections}
+
+
+# Conditional edge function to create llm_call workers that each write a section of the report
+def assign_workers(state: State):
+    &quot;&quot;&quot;Assign a worker to each section in the plan&quot;&quot;&quot;
+
+    # Kick off section writing in parallel via Send() API
+    return [Send(&quot;llm_call&quot;, {&quot;section&quot;: s}) for s in state[&quot;sections&quot;]]
+
+
+# Build workflow
+orchestrator_worker_builder = StateGraph(State)
+
+# Add the nodes
+orchestrator_worker_builder.add_node(&quot;orchestrator&quot;, orchestrator)
+orchestrator_worker_builder.add_node(&quot;llm_call&quot;, llm_call)
+orchestrator_worker_builder.add_node(&quot;synthesizer&quot;, synthesizer)
+
+# Add edges to connect nodes
+orchestrator_worker_builder.add_edge(START, &quot;orchestrator&quot;)
+orchestrator_worker_builder.add_conditional_edges(
+    &quot;orchestrator&quot;, assign_workers, [&quot;llm_call&quot;]
+)
+orchestrator_worker_builder.add_edge(&quot;llm_call&quot;, &quot;synthesizer&quot;)
+orchestrator_worker_builder.add_edge(&quot;synthesizer&quot;, END)
+
+# Compile the workflow
+orchestrator_worker = orchestrator_worker_builder.compile()
+
+# Show the workflow
+display(Image(orchestrator_worker.get_graph().draw_mermaid_png()))
+
+# Invoke
+state = orchestrator_worker.invoke({&quot;topic&quot;: &quot;Create a report on LLM scaling laws&quot;})
+
+from IPython.display import Markdown
+Markdown(state[&quot;final_report&quot;])</code></pre></div>
+<h2 id="评估器-优化器evaluator-optimizer">评估器-优化器（Evaluator-optimizer）</h2>
+<p>在评估器-优化器工作流中，一次 LLM 调用生成回复，另一次调用评估该回复。如果评估器或 <a href="interrupts.html">human-in-the-loop</a> 判断回复需要改进，就提供反馈并重新生成，如此循环直到产出可接受的回复。</p>
+<p>评估器-优化器适用于任务有明确成功标准、但需要迭代才能达到标准的场景。例如两种语言之间的文本翻译很难一次完美，可能需要几轮迭代才能得到语义一致、表达自然的译文。</p>
+<p><img src="https://mintcdn.com/langchain-5e9cc07a/-_xGPoyjhyiDWTPJ/oss/images/evaluator_optimizer.png?fit=max&amp;amp;auto=format&amp;amp;n=-_xGPoyjhyiDWTPJ&amp;amp;q=85&amp;amp;s=9bd0474f42b6040b14ed6968a9ab4e3c" alt="evaluator_optimizer.png" loading="lazy"></p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python"># Graph state
+class State(TypedDict):
+    joke: str
+    topic: str
+    feedback: str
+    funny_or_not: str
+
+
+# Schema for structured output to use in evaluation
+class Feedback(BaseModel):
+    grade: Literal[&quot;funny&quot;, &quot;not funny&quot;] = Field(
+        description=&quot;Decide if the joke is funny or not.&quot;,
+    )
+    feedback: str = Field(
+        description=&quot;If the joke is not funny, provide feedback on how to improve it.&quot;,
+    )
+
+
+# Augment the LLM with schema for structured output
+evaluator = llm.with_structured_output(Feedback)
+
+
+# Nodes
+def llm_call_generator(state: State):
+    &quot;&quot;&quot;LLM generates a joke&quot;&quot;&quot;
+
+    if state.get(&quot;feedback&quot;):
+        msg = llm.invoke(
+            f&quot;Write a joke about {state[&#x27;topic&#x27;]} but take into account the feedback: {state[&#x27;feedback&#x27;]}&quot;
+        )
+    else:
+        msg = llm.invoke(f&quot;Write a joke about {state[&#x27;topic&#x27;]}&quot;)
+    return {&quot;joke&quot;: msg.content}
+
+
+def llm_call_evaluator(state: State):
+    &quot;&quot;&quot;LLM evaluates the joke&quot;&quot;&quot;
+
+    grade = evaluator.invoke(f&quot;Grade the joke {state[&#x27;joke&#x27;]}&quot;)
+    return {&quot;funny_or_not&quot;: grade.grade, &quot;feedback&quot;: grade.feedback}
+
+
+# Conditional edge function to route back to joke generator or end based upon feedback from the evaluator
+def route_joke(state: State):
+    &quot;&quot;&quot;Route back to joke generator or end based upon feedback from the evaluator&quot;&quot;&quot;
+
+    if state[&quot;funny_or_not&quot;] == &quot;funny&quot;:
+        return &quot;Accepted&quot;
+    elif state[&quot;funny_or_not&quot;] == &quot;not funny&quot;:
+        return &quot;Rejected + Feedback&quot;
+
+
+# Build workflow
+optimizer_builder = StateGraph(State)
+
+# Add the nodes
+optimizer_builder.add_node(&quot;llm_call_generator&quot;, llm_call_generator)
+optimizer_builder.add_node(&quot;llm_call_evaluator&quot;, llm_call_evaluator)
+
+# Add edges to connect nodes
+optimizer_builder.add_edge(START, &quot;llm_call_generator&quot;)
+optimizer_builder.add_edge(&quot;llm_call_generator&quot;, &quot;llm_call_evaluator&quot;)
+optimizer_builder.add_conditional_edges(
+    &quot;llm_call_evaluator&quot;,
+    route_joke,
+    {  # Name returned by route_joke : Name of next node to visit
+        &quot;Accepted&quot;: END,
+        &quot;Rejected + Feedback&quot;: &quot;llm_call_generator&quot;,
+    },
+)
+
+# Compile the workflow
+optimizer_workflow = optimizer_builder.compile()
+
+# Show the workflow
+display(Image(optimizer_workflow.get_graph().draw_mermaid_png()))
+
+# Invoke
+state = optimizer_workflow.invoke({&quot;topic&quot;: &quot;Cats&quot;})
+print(state[&quot;joke&quot;])</code></pre></div>
+<h2 id="智能体agents">智能体（Agents）</h2>
+<p>智能体通常实现为通过 <a href="https://docs.langchain.com/oss/python/langchain/tools.md" target="_blank" rel="noopener noreferrer">tools</a> 执行动作的 LLM。它们在持续反馈循环中运行，适用于问题与解法都无法预先预测的场景。相比工作流，智能体自主性更高，可以自行决定使用哪些工具以及如何解决问题。你仍可限定可用工具集并制定智能体行为准则。</p>
+<p><img src="https://mintcdn.com/langchain-5e9cc07a/-_xGPoyjhyiDWTPJ/oss/images/agent.png?fit=max&amp;amp;auto=format&amp;amp;n=-_xGPoyjhyiDWTPJ&amp;amp;q=85&amp;amp;s=bd8da41dbf8b5e6fc9ea6bb10cb63e38" alt="agent.png" loading="lazy"></p>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">智能体入门请参阅 <a href="quickstart.html">quickstart</a>，或阅读 LangChain 中关于 <a href="https://docs.langchain.com/oss/python/langchain/agents.md" target="_blank" rel="noopener noreferrer">how they work</a> 的更多内容。</div>
+</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain.tools import tool
+
+
+# Define tools
+@tool
+def multiply(a: int, b: int) -&gt; int:
+    &quot;&quot;&quot;Multiply `a` and `b`.
+
+    Args:
+        a: First int
+        b: Second int
+    &quot;&quot;&quot;
+    return a * b
+
+
+@tool
+def add(a: int, b: int) -&gt; int:
+    &quot;&quot;&quot;Adds `a` and `b`.
+
+    Args:
+        a: First int
+        b: Second int
+    &quot;&quot;&quot;
+    return a + b
+
+
+@tool
+def divide(a: int, b: int) -&gt; float:
+    &quot;&quot;&quot;Divide `a` and `b`.
+
+    Args:
+        a: First int
+        b: Second int
+    &quot;&quot;&quot;
+    return a / b
+
+
+# Augment the LLM with tools
+tools = [add, multiply, divide]
+tools_by_name = {tool.name: tool for tool in tools}
+llm_with_tools = llm.bind_tools(tools)</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import MessagesState
+from langchain.messages import SystemMessage, HumanMessage, ToolMessage
+
+
+# Nodes
+def llm_call(state: MessagesState):
+    &quot;&quot;&quot;LLM decides whether to call a tool or not&quot;&quot;&quot;
+
+    return {
+        &quot;messages&quot;: [
+            llm_with_tools.invoke(
+                [
+                    SystemMessage(
+                        content=&quot;You are a helpful assistant tasked with performing arithmetic on a set of inputs.&quot;
+                    )
+                ]
+                + state[&quot;messages&quot;]
+            )
+        ]
+    }
+
+
+def tool_node(state: MessagesState):
+    &quot;&quot;&quot;Performs the tool call&quot;&quot;&quot;
+
+    result = []
+    for tool_call in state[&quot;messages&quot;][-1].tool_calls:
+        tool = tools_by_name[tool_call[&quot;name&quot;]]
+        observation = tool.invoke(tool_call[&quot;args&quot;])
+        result.append(ToolMessage(content=observation, tool_call_id=tool_call[&quot;id&quot;]))
+    return {&quot;messages&quot;: result}
+
+
+# Conditional edge function to route to the tool node or end based upon whether the LLM made a tool call
+def should_continue(state: MessagesState) -&gt; Literal[&quot;tool_node&quot;, END]:
+    &quot;&quot;&quot;Decide if we should continue the loop or stop based upon whether the LLM made a tool call&quot;&quot;&quot;
+
+    messages = state[&quot;messages&quot;]
+    last_message = messages[-1]
+
+    # If the LLM makes a tool call, then perform an action
+    if last_message.tool_calls:
+        return &quot;tool_node&quot;
+
+    # Otherwise, we stop (reply to the user)
+    return END
+
+
+# Build workflow
+agent_builder = StateGraph(MessagesState)
+
+# Add nodes
+agent_builder.add_node(&quot;llm_call&quot;, llm_call)
+agent_builder.add_node(&quot;tool_node&quot;, tool_node)
+
+# Add edges to connect nodes
+agent_builder.add_edge(START, &quot;llm_call&quot;)
+agent_builder.add_conditional_edges(
+    &quot;llm_call&quot;,
+    should_continue,
+    [&quot;tool_node&quot;, END]
+)
+agent_builder.add_edge(&quot;tool_node&quot;, &quot;llm_call&quot;)
+
+# Compile the agent
+agent = agent_builder.compile()
+
+# Show the agent
+display(Image(agent.get_graph(xray=True).draw_mermaid_png()))
+
+# Invoke
+messages = [HumanMessage(content=&quot;Add 3 and 4.&quot;)]
+messages = agent.invoke({&quot;messages&quot;: messages})
+for m in messages[&quot;messages&quot;]:
+    m.pretty_print()</code></pre></div>
+<h3 id="toolnode">ToolNode</h3>
+<p><a href="https://reference.langchain.com/python/langgraph/agents/#langgraph.prebuilt.tool_node.ToolNode" target="_blank" rel="noopener noreferrer"><code>ToolNode</code></a> 是 LangGraph 工作流中用于执行工具的预构建节点，自动处理并行工具执行、错误处理与状态注入。</p>
+<p>当你需要对图如何执行工具进行细粒度控制时，使用 <a href="https://reference.langchain.com/python/langgraph/agents/#langgraph.prebuilt.tool_node.ToolNode" target="_blank" rel="noopener noreferrer"><code>ToolNode</code></a>。它是许多 LangGraph 智能体模式中驱动工具执行的基础构件。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain.tools import tool
+from langgraph.prebuilt import ToolNode
+from langgraph.graph import MessagesState, StateGraph
+
+@tool
+def search(query: str) -&gt; str:
+    &quot;&quot;&quot;Search for information.&quot;&quot;&quot;
+    return f&quot;Results for: {query}&quot;
+
+@tool
+def calculator(expression: str) -&gt; str:
+    &quot;&quot;&quot;Evaluate a math expression.&quot;&quot;&quot;
+    return str(eval(expression))
+
+builder = StateGraph(MessagesState)
+builder.add_node(&quot;tools&quot;, ToolNode([search, calculator]))
+# ... add other nodes and edges
+graph = builder.compile()</code></pre></div>
+<h4 id="在工具中访问图状态与上下文">在工具中访问图状态与上下文</h4>
+<p>由 <code>ToolNode</code> 执行的工具，会把模型生成的参数作为 其第一个参数。若要读取并非由模型生成的图侧数据，可使用以下方式： model, use one of these options:</p>
+<ul>
+<li>在 Python 中，从注入的</li>
+</ul>
+<p><a href="https://reference.langchain.com/python/langchain/tools/#langchain.tools.ToolRuntime" target="_blank" rel="noopener noreferrer"><code>ToolRuntime</code></a> 参数读取状态与运行级上下文。</p>
+<ul>
+<li>在 JavaScript 中，从工具的第二个</li>
+</ul>
+<p>参数（类型为 <a href="https://reference.langchain.com/python/langchain/tools/#langchain.tools.ToolRuntime" target="_blank" rel="noopener noreferrer"><code>ToolRuntime</code></a>）读取状态与运行级上下文。</p>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">工具只能访问传给 <code>ToolNode</code> 的状态值。当<br><code>ToolNode</code> 直接作为 <code>StateGraph</code> 节点加入时，该输入就是当前<br>图状态。如果从另一个节点手动调用 <code>ToolNode</code>，当工具需要自定义状态字段时，请传入<br>完整状态。例如 <code>tool_node.invoke(state)</code><br>或 <code>toolNode.invoke(state, config)</code> 会暴露完整状态，而只传<br><code>{"messages": state["messages"]}</code> 或 <code>{ messages: state.messages }</code> 则只暴露<br><code>messages</code>.</div>
+</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from dataclasses import dataclass
+
+from langchain.messages import AIMessage
+from langchain.tools import ToolRuntime, tool
+from langgraph.graph import MessagesState, START, StateGraph
+from langgraph.prebuilt import ToolNode
+
+
+class State(MessagesState):
+    user_id: str
+
+
+@dataclass
+class Context:
+    organization_id: str
+
+
+@tool
+def get_user_info(runtime: ToolRuntime[Context, State]) -&gt; str:
+    &quot;&quot;&quot;Look up user information.&quot;&quot;&quot;
+    # Read the current graph state passed to the ToolNode.
+    user_id = runtime.state[&quot;user_id&quot;]
+
+    # Read explicit per-run values that are not part of graph state.
+    organization_id = runtime.context.organization_id
+
+    return f&quot;User {user_id} in organization {organization_id}&quot;
+
+
+builder = StateGraph(State, context_schema=Context)
+builder.add_node(&quot;tools&quot;, ToolNode([get_user_info]))
+builder.add_edge(START, &quot;tools&quot;)
+graph = builder.compile()
+
+result = graph.invoke(
+    {
+        &quot;messages&quot;: [
+            AIMessage(
+                content=&quot;&quot;,
+                tool_calls=[
+                    {
+                        &quot;name&quot;: &quot;get_user_info&quot;,
+                        &quot;args&quot;: {},
+                        &quot;id&quot;: &quot;call_user_info&quot;,
+                    }
+                ],
+            )
+        ],
+        &quot;user_id&quot;: &quot;user_123&quot;,
+    },
+    context=Context(organization_id=&quot;org_456&quot;),
+)</code></pre></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="https://smith.langchain.com/public/bc978b59-5068-4924-b5c8-26f58ec6743d/r" target="_blank" rel="noopener noreferrer">View example trace</a><br>打开本示例的公开 LangSmith 运行记录。</div></div></article>
+<div class="pager"><a class="pager-link" href="use-subgraphs.html"><span>← 上一篇</span><strong>Subgraphs</strong></a><a class="pager-link next" href="thinking-in-graph-api.html"><span>下一篇 →</span><strong>Thinking in the Graph API</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#环境准备">环境准备</a></li><li class="toc-l2"><a href="#llm-与增强方式">LLM 与增强方式</a></li><li class="toc-l2"><a href="#提示词链prompt-chaining">提示词链（Prompt chaining）</a></li><li class="toc-l2"><a href="#并行化parallelization">并行化（Parallelization）</a></li><li class="toc-l2"><a href="#路由routing">路由（Routing）</a></li><li class="toc-l2"><a href="#协调器-工作器orchestrator-worker">协调器-工作器（Orchestrator-worker）</a></li><li class="toc-l3"><a href="#在-langgraph-中创建工作器">在 LangGraph 中创建工作器</a></li><li class="toc-l2"><a href="#评估器-优化器evaluator-optimizer">评估器-优化器（Evaluator-optimizer）</a></li><li class="toc-l2"><a href="#智能体agents">智能体（Agents）</a></li><li class="toc-l3"><a href="#toolnode">ToolNode</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

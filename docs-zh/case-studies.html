@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>客户案例 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a class="active" href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>客户案例</span></div>
+<article><h1 id="客户案例">客户案例</h1>
+<p>以下使用 LangGraph 的公司及其成功案例整理自公开资料。如果你的公司正在使用 LangGraph，欢迎分享故事并加入列表；也欢迎根据其他公司的公开信息（如博客文章或新闻稿）补充更新。</p>
+<div class="table-wrap"><table><thead><tr><th>公司</th><th>行业</th><th>用例</th><th>参考</th></tr></thead><tbody>
+<tr><td><a href="https://www.airtop.ai/" target="_blank" rel="noopener noreferrer">AirTop</a></td><td>软件与科技（GenAI 原生）</td><td>AI 智能体浏览器自动化</td><td><a href="https://blog.langchain.dev/customers-airtop/" target="_blank" rel="noopener noreferrer">Case study, 2024</a></td></tr>
+<tr><td><a href="https://www.appfolio.com/" target="_blank" rel="noopener noreferrer">AppFolio</a></td><td>房地产</td><td>领域专项任务 Copilot</td><td><a href="https://blog.langchain.dev/customers-appfolio/" target="_blank" rel="noopener noreferrer">Case study, 2024</a></td></tr>
+<tr><td><a href="https://www.athenaintel.com/" target="_blank" rel="noopener noreferrer">Athena Intelligence</a></td><td>软件与科技（GenAI 原生）</td><td>研究与摘要</td><td><a href="https://blog.langchain.dev/customers-athena-intelligence/" target="_blank" rel="noopener noreferrer">Case study, 2024</a></td></tr>
+<tr><td><a href="https://www.blackrock.com/" target="_blank" rel="noopener noreferrer">BlackRock</a></td><td>金融服务</td><td>领域专项任务 Copilot</td><td><a href="https://youtu.be/oyqeCHFM5U4?feature=shared" target="_blank" rel="noopener noreferrer">Interrupt talk, 2025</a></td></tr>
+<tr><td><a href="https://www.captide.co/" target="_blank" rel="noopener noreferrer">Captide</a></td><td>软件与科技（GenAI 原生）</td><td>数据抽取</td><td><a href="https://blog.langchain.dev/how-captide-is-redefining-equity-research-with-agentic-workflows-built-on-langgraph-and-langsmith/" target="_blank" rel="noopener noreferrer">Case study, 2025</a></td></tr>
+<tr><td><a href="https://www.cisco.com/site/us/en/services/modern-data-center/index.html?CCID=cc005911&amp;amp;DTID=eivtotr001480&amp;amp;OID=srwsas032775" target="_blank" rel="noopener noreferrer">Cisco CX</a></td><td>软件与科技</td><td>客户支持</td><td><a href="https://youtu.be/gPhyPRtIMn0?feature=shared" target="_blank" rel="noopener noreferrer">Interrupt Talk, 2025</a></td></tr>
+<tr><td><a href="https://outshift.cisco.com/" target="_blank" rel="noopener noreferrer">Cisco Outshift</a></td><td>软件与科技</td><td>DevOps</td><td><a href="https://www.youtube.com/watch?v=htcb-vGR_x0" target="_blank" rel="noopener noreferrer">Video story, 2025</a>; <a href="https://blog.langchain.com/cisco-outshift/" target="_blank" rel="noopener noreferrer">Case study, 2025</a>; <a href="https://outshift.cisco.com/blog/build-react-agent-application-for-devops-tasks-using-rest-apis" target="_blank" rel="noopener noreferrer">Blog post, 2025</a></td></tr>
+<tr><td><a href="https://www.cisco.com/c/en/us/support/index.html" target="_blank" rel="noopener noreferrer">Cisco TAC</a></td><td>软件与科技</td><td>客户支持</td><td><a href="https://youtu.be/EAj0HBDGqaE?feature=shared" target="_blank" rel="noopener noreferrer">Video story, 2025</a></td></tr>
+<tr><td><a href="https://www.cityofhope.org/" target="_blank" rel="noopener noreferrer">City of Hope</a></td><td>非营利组织</td><td>领域专项任务 Copilot</td><td><a href="https://youtu.be/9ABwtK2gIZU?feature=shared" target="_blank" rel="noopener noreferrer">Video story, 2025</a></td></tr>
+<tr><td><a href="https://www.chrobinson.com/en-us/" target="_blank" rel="noopener noreferrer">C.H. Robinson</a></td><td>物流</td><td>自动化</td><td><a href="https://blog.langchain.dev/customers-chrobinson/" target="_blank" rel="noopener noreferrer">Case study, 2025</a></td></tr>
+<tr><td><a href="https://www.definely.com/" target="_blank" rel="noopener noreferrer">Definely</a></td><td>法律</td><td>领域专项任务 Copilot</td><td><a href="https://blog.langchain.com/customers-definely/" target="_blank" rel="noopener noreferrer">Case study, 2025</a></td></tr>
+<tr><td><a href="https://docentpro.com/" target="_blank" rel="noopener noreferrer">Docent Pro</a></td><td>旅游</td><td>GenAI 嵌入式产品体验</td><td><a href="https://blog.langchain.com/customers-docentpro/" target="_blank" rel="noopener noreferrer">Case study, 2025</a></td></tr>
+<tr><td><a href="https://www.elastic.co/" target="_blank" rel="noopener noreferrer">Elastic</a></td><td>软件与科技</td><td>领域专项任务 Copilot</td><td><a href="https://www.elastic.co/blog/elastic-security-generative-ai-features" target="_blank" rel="noopener noreferrer">Blog post, 2025</a></td></tr>
+<tr><td><a href="https://exa.ai/" target="_blank" rel="noopener noreferrer">Exa</a></td><td>软件与科技（GenAI 原生）</td><td>搜索</td><td><a href="https://blog.langchain.com/exa/" target="_blank" rel="noopener noreferrer">Case study, 2025</a></td></tr>
+<tr><td><a href="https://about.gitlab.com/" target="_blank" rel="noopener noreferrer">GitLab</a></td><td>软件与科技</td><td>代码生成</td><td><a href="https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/duo_workflow/" target="_blank" rel="noopener noreferrer">Duo workflow docs</a></td></tr>
+<tr><td><a href="https://harmonic.ai/" target="_blank" rel="noopener noreferrer">Harmonic</a></td><td>软件与科技</td><td>搜索</td><td><a href="https://blog.langchain.com/customers-harmonic/" target="_blank" rel="noopener noreferrer">Case study, 2025</a></td></tr>
+<tr><td><a href="https://inconvo.ai/?ref=blog.langchain.dev" target="_blank" rel="noopener noreferrer">Inconvo</a></td><td>软件与科技</td><td>代码生成</td><td><a href="https://blog.langchain.dev/customers-inconvo/" target="_blank" rel="noopener noreferrer">Case study, 2025</a></td></tr>
+<tr><td><a href="https://infor.com/" target="_blank" rel="noopener noreferrer">Infor</a></td><td>软件与科技</td><td>GenAI 嵌入式产品体验；客户支持；Copilot</td><td><a href="https://blog.langchain.dev/customers-infor/" target="_blank" rel="noopener noreferrer">Case study, 2025</a></td></tr>
+<tr><td><a href="https://www.jpmorganchase.com/" target="_blank" rel="noopener noreferrer">J.P. Morgan</a></td><td>金融服务</td><td>领域专项任务 Copilot</td><td><a href="https://youtu.be/yMalr0jiOAc?feature=shared" target="_blank" rel="noopener noreferrer">Interrupt talk, 2025</a></td></tr>
+<tr><td><a href="https://www.klarna.com/" target="_blank" rel="noopener noreferrer">Klarna</a></td><td>金融科技</td><td>领域专项任务 Copilot</td><td><a href="https://blog.langchain.dev/customers-klarna/" target="_blank" rel="noopener noreferrer">Case study, 2025</a></td></tr>
+<tr><td><a href="https://www.komodohealth.com/" target="_blank" rel="noopener noreferrer">Komodo Health</a></td><td>医疗健康</td><td>领域专项任务 Copilot</td><td><a href="https://www.komodohealth.com/perspectives/new-gen-ai-assistant-empowers-the-enterprise/" target="_blank" rel="noopener noreferrer">Blog post</a></td></tr>
+<tr><td><a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">LinkedIn</a></td><td>社交媒体</td><td>代码生成；搜索与发现</td><td><a href="https://youtu.be/NmblVxyBhi8?feature=shared" target="_blank" rel="noopener noreferrer">Interrupt talk, 2025</a>; <a href="https://www.linkedin.com/blog/engineering/ai/practical-text-to-sql-for-data-analytics" target="_blank" rel="noopener noreferrer">Blog post, 2025</a>; <a href="https://www.linkedin.com/blog/engineering/generative-ai/behind-the-platform-the-journey-to-create-the-linkedin-genai-application-tech-stack" target="_blank" rel="noopener noreferrer">Blog post, 2024</a></td></tr>
+<tr><td><a href="https://gominimal.ai/" target="_blank" rel="noopener noreferrer">Minimal</a></td><td>电子商务</td><td>客户支持</td><td><a href="https://blog.langchain.dev/how-minimal-built-a-multi-agent-customer-support-system-with-langgraph-langsmith/" target="_blank" rel="noopener noreferrer">Case study, 2025</a></td></tr>
+<tr><td><a href="https://www.moderntreasury.com/" target="_blank" rel="noopener noreferrer">Modern Treasury</a></td><td>金融科技</td><td>GenAI 嵌入式产品体验</td><td><a href="https://youtu.be/AwAiffXqaCU?feature=shared" target="_blank" rel="noopener noreferrer">Video story, 2025</a></td></tr>
+<tr><td><a href="https://monday.com/" target="_blank" rel="noopener noreferrer">Monday</a></td><td>软件与科技</td><td>GenAI 嵌入式产品体验</td><td><a href="https://blog.langchain.dev/how-minimal-built-a-multi-agent-customer-support-system-with-langgraph-langsmith/" target="_blank" rel="noopener noreferrer">Interrupt talk, 2025</a></td></tr>
+<tr><td><a href="https://www.morningstar.com/" target="_blank" rel="noopener noreferrer">Morningstar</a></td><td>金融服务</td><td>研究与摘要</td><td><a href="https://youtu.be/6LidoFXCJPs?feature=shared" target="_blank" rel="noopener noreferrer">Video story, 2025</a></td></tr>
+<tr><td><a href="https://www.openrecovery.com/" target="_blank" rel="noopener noreferrer">OpenRecovery</a></td><td>医疗健康</td><td>领域专项任务 Copilot</td><td><a href="https://blog.langchain.dev/customers-openrecovery/" target="_blank" rel="noopener noreferrer">Case study, 2024</a></td></tr>
+<tr><td><a href="https://www.pigment.com/" target="_blank" rel="noopener noreferrer">Pigment</a></td><td>金融科技</td><td>GenAI 嵌入式产品体验</td><td><a href="https://youtu.be/5JVSO2KYOmE?feature=shared" target="_blank" rel="noopener noreferrer">Video story, 2025</a></td></tr>
+<tr><td><a href="https://www.prosper.com/" target="_blank" rel="noopener noreferrer">Prosper</a></td><td>金融科技</td><td>客户支持</td><td><a href="https://youtu.be/9RFNOYtkwsc?feature=shared" target="_blank" rel="noopener noreferrer">Video story, 2025</a></td></tr>
+<tr><td><a href="https://www.qodo.ai/" target="_blank" rel="noopener noreferrer">Qodo</a></td><td>软件与科技（GenAI 原生）</td><td>代码生成</td><td><a href="https://www.qodo.ai/blog/why-we-chose-langgraph-to-build-our-coding-agent/" target="_blank" rel="noopener noreferrer">Blog post, 2025</a></td></tr>
+<tr><td><a href="https://www.rakuten.com/" target="_blank" rel="noopener noreferrer">Rakuten</a></td><td>电商 / 金融科技</td><td>领域专项任务 Copilot</td><td><a href="https://youtu.be/gD1LIjCkuA8?feature=shared" target="_blank" rel="noopener noreferrer">Video story, 2025</a>; <a href="https://rakuten.today/blog/from-ai-hype-to-real-world-tools-rakuten-teams-up-with-langchain.html" target="_blank" rel="noopener noreferrer">Blog post, 2025</a></td></tr>
+<tr><td><a href="https://replit.com/" target="_blank" rel="noopener noreferrer">Replit</a></td><td>软件与科技</td><td>代码生成</td><td><a href="https://blog.langchain.dev/customers-replit/" target="_blank" rel="noopener noreferrer">Blog post, 2024</a>; <a href="https://www.langchain.com/breakoutagents/replit" target="_blank" rel="noopener noreferrer">Breakout agent story, 2024</a>; <a href="https://www.youtube.com/watch?v=ViykMqljjxU" target="_blank" rel="noopener noreferrer">Fireside chat video, 2024</a></td></tr>
+<tr><td><a href="https://www.rexera.com/" target="_blank" rel="noopener noreferrer">Rexera</a></td><td>房地产（GenAI 原生）</td><td>领域专项任务 Copilot</td><td><a href="https://blog.langchain.dev/customers-rexera/" target="_blank" rel="noopener noreferrer">Case study, 2024</a></td></tr>
+<tr><td><a href="https://www.tamm.abudhabi/" target="_blank" rel="noopener noreferrer">Abu Dhabi Government</a></td><td>政府</td><td>搜索</td><td><a href="https://blog.langchain.com/customers-abu-dhabi-government/" target="_blank" rel="noopener noreferrer">Case study, 2025</a></td></tr>
+<tr><td><a href="https://www.tradestack.uk/" target="_blank" rel="noopener noreferrer">Tradestack</a></td><td>软件与科技（GenAI 原生）</td><td>领域专项任务 Copilot</td><td><a href="https://blog.langchain.dev/customers-tradestack/" target="_blank" rel="noopener noreferrer">Case study, 2024</a></td></tr>
+<tr><td><a href="https://www.uber.com/" target="_blank" rel="noopener noreferrer">Uber</a></td><td>交通运输</td><td>开发者效率；代码生成</td><td><a href="https://youtu.be/Bugs0dVcNI8?feature=shared" target="_blank" rel="noopener noreferrer">Interrupt talk, 2025</a>; <a href="https://dpe.org/sessions/ty-smith-adam-huda/this-year-in-ubers-ai-driven-developer-productivity-revolution/" target="_blank" rel="noopener noreferrer">Presentation, 2024</a>; <a href="https://www.youtube.com/watch?v=8rkA5vWUE4Y" target="_blank" rel="noopener noreferrer">Video, 2024</a></td></tr>
+<tr><td><a href="https://www.unifygtm.com/" target="_blank" rel="noopener noreferrer">Unify</a></td><td>软件与科技（GenAI 原生）</td><td>领域专项任务 Copilot</td><td><a href="https://youtu.be/pKk-LfhujwI?feature=shared" target="_blank" rel="noopener noreferrer">Interrupt talk, 2025</a>; <a href="https://blog.langchain.dev/unify-launches-agents-for-account-qualification-using-langgraph-and-langsmith/" target="_blank" rel="noopener noreferrer">Blog post, 2024</a></td></tr>
+<tr><td><a href="https://www.vizientinc.com/" target="_blank" rel="noopener noreferrer">Vizient</a></td><td>医疗健康</td><td>领域专项任务 Copilot</td><td><a href="https://www.youtube.com/watch?v=vrjJ6NuyTWA" target="_blank" rel="noopener noreferrer">Video story, 2025</a>; <a href="https://www.langchain.com/blog/customers-vizient" target="_blank" rel="noopener noreferrer">Case study, 2025</a></td></tr>
+<tr><td><a href="https://www.vodafone.com/" target="_blank" rel="noopener noreferrer">Vodafone</a></td><td>电信</td><td>代码生成；内部搜索</td><td><a href="https://blog.langchain.dev/customers-vodafone/" target="_blank" rel="noopener noreferrer">Case study, 2025</a></td></tr>
+<tr><td><a href="https://www.webtoons.com/en/" target="_blank" rel="noopener noreferrer">WebToon</a></td><td>媒体与娱乐</td><td>数据抽取</td><td><a href="https://blog.langchain.com/customers-webtoon/" target="_blank" rel="noopener noreferrer">Case study, 2025</a></td></tr>
+<tr><td><a href="https://www.11x.ai/" target="_blank" rel="noopener noreferrer">11x</a></td><td>软件与科技（GenAI 原生）</td><td>研究与外联</td><td><a href="https://youtu.be/fegwPmaAPQk?feature=shared" target="_blank" rel="noopener noreferrer">Interrupt talk, 2025</a></td></tr>
+</tbody></table></div></article>
+<div class="pager"><a class="pager-link" href="agentic-rag.html"><span>← 上一篇</span><strong>agentic-rag</strong></a><a class="pager-link next" href="choosing-apis.html"><span>下一篇 →</span><strong>choosing-apis</strong></a></div>
+</main>
+
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

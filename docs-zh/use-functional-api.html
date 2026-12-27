@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>函数式 API 概览 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a class="active" href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>函数式 API 概览</span></div>
+<article><h1 id="函数式-api-概览">函数式 API 概览</h1>
+<div class="callout callout-note"><div class="callout-body">用 entrypoint 与 task 包装其他框架，以接入 LangSmith Agent Server。涵盖检查点、恢复规则与常见陷阱。</div></div>
+<p><strong>函数式 API</strong> 用普通函数包装 LangGraph 的运行时能力（<a href="persistence.html">持久化</a>、<a href="add-memory.html">记忆</a>、<a href="interrupts.html">human-in-the-loop</a> 和 <a href="streaming.html">流式输出</a>）。如果你已有代码，或正在使用其他框架，希望 <a href="https://docs.langchain.com/langsmith/deploy-other-frameworks.md" target="_blank" rel="noopener noreferrer">deploy it on LangSmith</a> 而不必把该智能体重写为图，就使用它。构建新智能体时优先选择 <a href="graph-api.html">图 API</a>。</p>
+<p>本页是 entrypoint、task、检查点与恢复规则的概念参考。关于包装与部署的操作指南见 <a href="https://docs.langchain.com/langsmith/deploy-other-frameworks.md" target="_blank" rel="noopener noreferrer">Deploy other frameworks</a>。</p>
+<p>函数式 API 使用两个基本构件：</p>
+<ul>
+<li><strong><code>@entrypoint</code></strong>：把函数标记为工作流起点，负责管理执行、中断与检查点保存。</li>
+<li><strong><code>@task</code></strong>：标记一个离散的工作单元（例如一次 API 调用）。任务返回一个类似 future 的对象，可用 <code>.result()</code> 等待或解析。</li>
+</ul>
+<h2 id="何时使用函数式-api">何时使用函数式 API</h2>
+<div class="table-wrap"><table><thead><tr><th>构建内容</th><th>应使用</th></tr></thead><tbody>
+<tr><td>新建 LangGraph 智能体与工作流</td><td><a href="graph-api.html">图 API</a></td></tr>
+<tr><td>其他框架中已有的智能体（Claude Agent SDK、Strands、CrewAI、AutoGen 等）想部署到 LangSmith Agent Server</td><td>通过 <a href="https://docs.langchain.com/langsmith/deploy-other-frameworks.md" target="_blank" rel="noopener noreferrer">Deploy other frameworks</a> 使用函数式 API</td></tr>
+</tbody></table></div>
+<p>与图 API 相比，函数式 API 使用普通语言控制流（<code>if</code> / <code>else</code>、循环和函数调用），值的作用域限定在 entrypoint 与任务内而非共享 <a href="graph-api.html#state">状态</a> 模式，任务结果保存在 entrypoint 检查点上而非每个 <a href="graph-api.html#super-steps">super-step</a> 之后，且没有静态图可视化。</p>
+<h2 id="entrypoint入口点">Entrypoint（入口点）</h2>
+<p><code>@entrypoint</code> 装饰器把一个函数变成工作流，负责管理长时间运行的工作与 <a href="interrupts.html">interrupts</a>。</p>
+<h3 id="定义">定义</h3>
+<p>需要持久化或人在回路时传入 <a href="persistence.html">检查点保存器</a>。在配置中用 <code>thread_id</code> 标识每次运行。线程（thread）是一次对话或工作流运行的持久身份。</p>
+<p><strong>entrypoint</strong> 是用 <code>@entrypoint</code> 装饰的函数。</p>
+<p>该函数<strong>必须接受一个位置参数</strong>作为工作流输入。要传入多个值，可用字典（或类似结构）作为该参数。</p>
+<p>装饰函数会生成一个工作流对象（<a href="pregel.html#langgraph.pregel.Pregel.stream"><code>Pregel</code></a> 实例），调用 <code>invoke</code> 或 <code>ainvoke</code> 即可运行。</p>
+<div class="tab-label">同步</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.func import entrypoint
+
+checkpointer = InMemorySaver()
+
+
+@entrypoint(checkpointer=checkpointer)
+def my_workflow(name: str) -&gt; str:
+return f&quot;Hello, {name}&quot;
+
+
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;1&quot;}}
+my_workflow.invoke(&quot;Alice&quot;, config)  # &quot;Hello, Alice&quot;</code></pre></div>
+<div class="tab-label">异步</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import asyncio
+
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.func import entrypoint
+
+checkpointer = InMemorySaver()
+
+
+@entrypoint(checkpointer=checkpointer)
+async def my_workflow(name: str) -&gt; str:
+return f&quot;Hello, {name}&quot;
+
+
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;1&quot;}}
+asyncio.run(my_workflow.ainvoke(&quot;Alice&quot;, config))  # &quot;Hello, Alice&quot;</code></pre></div>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div>
+<div class="callout-body"><strong>序列化</strong><br>配置了检查点保存器时，entrypoint 的<strong>输入</strong>与<strong>输出</strong>必须可 JSON 序列化。见 <a href="#序列化">Serialization</a>。</div>
+</div>
+<h3 id="运行与恢复">运行与恢复</h3>
+<p>调用 <code>invoke</code> 或 <code>ainvoke</code> 获取最终结果；流式输出见 <a href="streaming.html">流式输出</a>。</p>
+<p>在 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 之后，通过 <a href="https://reference.langchain.com/python/langgraph/types/Command" target="_blank" rel="noopener noreferrer"><code>Command</code></a> 传入恢复值来继续。相关做法见 <a href="interrupts.html">中断</a>。</p>
+<p>出错后，用 <code>None</code> 恢复同一个 <code>thread_id</code>。</p>
+<h3 id="短期记忆">短期记忆</h3>
+<p>当 <code>entrypoint</code> 配有 <code>checkpointer</code> 时，同一 <strong>thread id</strong> 上的连续调用会把状态存入 <a href="checkpointers.html#checkpoints">checkpoints</a>。</p>
+<p>添加一个仅关键字参数 <code>previous</code>，LangGraph 会把它设为该线程上次保存的值，首次运行时为 <code>None</code>。要为下一次运行保存不同的值，请使用 <a href="https://reference.langchain.com/python/langgraph/func/entrypoint/final" target="_blank" rel="noopener noreferrer"><code>entrypoint.final</code></a>。</p>
+<h3 id="可注入参数">可注入参数</h3>
+<p>在添加 <a href="add-memory.html">记忆</a> 或 <a href="streaming.html">custom streaming</a> 之前可先跳过本节。</p>
+<p>声明 <code>entrypoint</code> 时，可以请求 LangGraph 在运行时注入额外参数：</p>
+<div class="table-wrap"><table><thead><tr><th>参数</th><th>说明</th></tr></thead><tbody>
+<tr><td><strong>previous</strong></td><td>同一线程上一次调用的返回值（需要检查点保存器）。见 <a href="#短期记忆">短期记忆</a>。</td></tr>
+<tr><td><strong>config</strong></td><td>包含运行时配置值的 <a href="https://reference.langchain.com/python/langchain-core/runnables/config/RunnableConfig" target="_blank" rel="noopener noreferrer"><code>RunnableConfig</code></a> 对象。</td></tr>
+<tr><td><strong>store</strong></td><td>用于 <a href="add-memory.html">长期记忆</a> 的 <a href="https://reference.langchain.com/python/langchain-core/stores/BaseStore" target="_blank" rel="noopener noreferrer"><code>BaseStore</code></a> 实例，也可通过 <code>runtime.store</code> 获取。</td></tr>
+<tr><td><strong>writer</strong></td><td>用于自定义流式输出的 <code>StreamWriter</code>，也可通过 <code>runtime.stream_writer</code> 获取。见 <a href="streaming.html">流式输出</a>。</td></tr>
+<tr><td><strong>runtime</strong></td><td>当前运行的 <a href="https://reference.langchain.com/python/langgraph/runtime/Runtime" target="_blank" rel="noopener noreferrer"><code>Runtime</code></a> 对象，包含上下文、store 与 writer。</td></tr>
+</tbody></table></div>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div>
+<div class="callout-body">声明可注入参数时请使用正确的名称与类型注解。</div>
+</div>
+<details class="accordion" open><summary>请求可注入参数</summary>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import Any
+
+from langchain_core.runnables import RunnableConfig
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.func import entrypoint
+from langgraph.runtime import Runtime
+from langgraph.store.memory import InMemoryStore
+
+checkpointer = InMemorySaver()
+store = InMemoryStore()
+
+
+@entrypoint(
+checkpointer=checkpointer,
+store=store,
+)
+def my_workflow(
+some_input: dict,  # The input (for example, passed via `invoke`)
+*,
+previous: Any = None,  # Short-term memory from the previous invocation
+config: RunnableConfig,  # Run-time configuration
+runtime: Runtime,  # Context, store, and writer for the current run
+) -&gt; dict:
+memory_store = runtime.store
+writer = runtime.stream_writer
+return {
+&quot;previous&quot;: previous,
+&quot;some_input&quot;: some_input,
+&quot;has_store&quot;: memory_store is not None,
+&quot;has_writer&quot;: writer is not None,
+&quot;thread_id&quot;: config[&quot;configurable&quot;][&quot;thread_id&quot;],
+}</code></pre></div>
+</details>
+<h2 id="task任务">Task（任务）</h2>
+<p><strong>task</strong> 是一个离散的工作单元（例如一次 API 调用或数据处理步骤），有两个关键特性：</p>
+<ul>
+<li><strong>并发执行</strong>：调用任务会立即启动，entrypoint 仅在等待结果时阻塞，因此独立任务可以重叠执行。</li>
+<li><strong>检查点保存</strong>：任务结果会被保存，以便恢复时还原。见 <a href="persistence.html">持久化</a>。</li>
+</ul>
+<h3 id="定义-1">定义</h3>
+<p>用 <code>@task</code> 装饰器定义任务：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.func import task
+
+
+@task
+def slow_computation(input_value: int) -&gt; int:
+    # Long-running or side-effecting work
+    return input_value * 2</code></pre></div>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div>
+<div class="callout-body"><strong>序列化</strong>：任务<strong>输出</strong>必须可 JSON 序列化，才能支持检查点保存。</div>
+</div>
+<h3 id="执行">执行</h3>
+<p>只能从 <strong>entrypoint</strong>、另一个 <strong>task</strong> 或 <a href="graph-api.html#nodes">Graph API node</a> 中调用任务，不要在工作流之外的应用代码里调用。</p>
+<p>调用任务会立即返回一个 future，用 <code>.result()</code>（同步）或 <code>await</code>（异步）解析结果。</p>
+<div class="tab-label">同步</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.func import entrypoint, task
+
+checkpointer = InMemorySaver()
+
+
+@task
+def slow_computation(input_value: int) -&gt; int:
+return input_value * 2
+
+
+@entrypoint(checkpointer=checkpointer)
+def my_workflow(some_input: int) -&gt; int:
+future = slow_computation(some_input)
+return future.result()</code></pre></div>
+<div class="tab-label">异步</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.func import entrypoint, task
+
+checkpointer = InMemorySaver()
+
+
+@task
+async def slow_computation(input_value: int) -&gt; int:
+return input_value * 2
+
+
+@entrypoint(checkpointer=checkpointer)
+async def my_workflow(some_input: int) -&gt; int:
+return await slow_computation(some_input)</code></pre></div>
+<h3 id="何时使用任务">何时使用任务</h3>
+<p>以下场景应使用 <strong>task</strong>：</p>
+<ul>
+<li><strong>检查点保存</strong>：保存长时间运行的结果，恢复时无需重新计算。</li>
+<li><strong>人在回路</strong>：把暂停后不应重做的工作（例如 LLM 调用）包进任务，在 <a href="interrupts.html">中断</a> 中断后恢复会还原结果。随机性处理见 <a href="#确定性">确定性</a>。</li>
+<li><strong>并行执行</strong>：并发运行相互独立的 I/O 密集型工作。</li>
+<li><strong>可观测性</strong>：在 <a href="observability.html">LangSmith</a> 中追踪离散步骤。</li>
+<li><strong>重试</strong>：对离散工作单元应用重试策略。见 <a href="fault-tolerance.html">容错</a>。</li>
+</ul>
+<h2 id="恢复与检查点保存">恢复与检查点保存</h2>
+<p>恢复重放依赖序列化、确定性与幂等性。</p>
+<h3 id="序列化">序列化</h3>
+<p>配置检查点保存器时适用两条规则：</p>
+<ol>
+<li><code>entrypoint</code> 的输入与输出必须可 JSON 序列化。</li>
+<li><code>task</code> 的输出必须可 JSON 序列化。</li>
+</ol>
+<p>请使用字典、列表、字符串、数字、布尔值等 Python 基本类型。</p>
+<p>序列化使任务结果与中间值能够被还原，从而支持人在回路、容错和并行执行。配置了检查点保存器时，不可序列化的值会在运行时报错。</p>
+<h3 id="确定性">确定性</h3>
+<p>恢复<strong>不是</strong>从执行停止的那一行继续，而是回到检查点边界，向前<strong>重放</strong>直到再次遇到暂停。</p>
+<p>对函数式 API，重放从 <strong>entrypoint</strong> 开头开始。LangGraph 从检查点保存器还原已完成的 <a href="#task任务"><strong>task</strong></a> 与 <a href="use-subgraphs.html"><strong>subgraph</strong></a> 的结果，而不是重新计算，从而在多次暂停之间保持步骤顺序，即使输出耗时很长或不具确定性。</p>
+<p>在<strong>人在回路</strong>场景中，应把非确定性工作（例如随机值）和副作用（例如写文件、调 API）放在 <a href="#task任务"><strong>tasks</strong></a> 中。</p>
+<p>不同运行可以产生不同结果；恢复<strong>某个特定</strong>线程时，应重放相同持久化的 <strong>task</strong> 与 <strong>subgraph</strong> 结果。</p>
+<p>准则：</p>
+<ul>
+<li><strong>避免重复工作</strong>：给 entrypoint 中的每个副作用配一个独立的 <strong>task</strong>，这样恢复时会还原输出而非重新执行。</li>
+<li><strong>封装非确定性操作</strong>：把尝试之间会变化的值（随机数、墙钟时间）放进 <strong>task</strong>。</li>
+<li><strong>使用幂等操作</strong>：关于部分失败与重试见 <a href="#幂等性">Idempotency</a>。</li>
+</ul>
+<h3 id="幂等性">幂等性</h3>
+<p>幂等性指多次运行同一操作与运行一次效果相同。把 API 调用和其他写入放进 <strong>task</strong>，并设计这些任务以便再次运行时仍然安全。</p>
+<p>恢复时，LangGraph 会还原已完成的 <strong>task</strong> 结果；已开始但未完成的任务可能再次运行，因此请使用幂等键，或在写入前检查已有结果。</p>
+<h2 id="暂停等待人工审核">暂停等待人工审核</h2>
+<p>这个工作流撰写一篇文章并 <a href="interrupts.html">interrupts</a> 等待人工审核：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import time
+
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.func import entrypoint, task
+from langgraph.types import interrupt
+
+
+@task
+def write_essay(topic: str) -&gt; str:
+    &quot;&quot;&quot;Write an essay about the given topic.&quot;&quot;&quot;
+    time.sleep(1)  # Placeholder for a long-running task.
+    return f&quot;An essay about topic: {topic}&quot;
+
+
+@entrypoint(checkpointer=InMemorySaver())
+def workflow(topic: str) -&gt; dict:
+    &quot;&quot;&quot;Write an essay and pause for review.&quot;&quot;&quot;
+    essay = write_essay(topic).result()
+    is_approved = interrupt({
+        # Any JSON-serializable payload. Surfaces as an Interrupt when streaming.
+        &quot;essay&quot;: essay,
+        &quot;action&quot;: &quot;Please approve/reject the essay&quot;,
+    })
+
+    return {
+        &quot;essay&quot;: essay,
+        &quot;is_approved&quot;: is_approved,
+    }</code></pre></div>
+<p>用 <code>"cat"</code> 之类的主题调用。运行会写完文章，然后在 <code>interrupt</code> 暂停，暂停可以无限期持续。恢复从 entrypoint 开头开始。</p>
+<p><code>write_essay</code> 任务的结果会被还原，不会重新计算。</p>
+<p>关于流式输出、恢复与工具调用审核见 <a href="interrupts.html">中断</a>。</p>
+<h2 id="常见陷阱">常见陷阱</h2>
+<h3 id="处理副作用">处理副作用</h3>
+<p>把副作用（写文件、发邮件）放在任务中，这样恢复时不会再次执行。</p>
+<div class="tab-label">错误做法</div>
+<div class="callout callout-note"><div class="callout-body">文件写入发生在 entrypoint 中，因此恢复时会执行第二次。</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.func import entrypoint
+from langgraph.types import interrupt
+
+checkpointer = InMemorySaver()
+
+@entrypoint(checkpointer=checkpointer)
+def my_workflow(inputs: dict) -&gt; int:
+# Runs again on resume.
+with open(&quot;output.txt&quot;, &quot;w&quot;) as f:  # [!code highlight]
+f.write(&quot;Side effect executed&quot;)  # [!code highlight]
+value = interrupt(&quot;question&quot;)
+return value</code></pre></div>
+<div class="tab-label">正确做法</div>
+<div class="callout callout-note"><div class="callout-body">副作用位于任务中，恢复时会还原已保存检查点的结果。</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.func import entrypoint, task
+from langgraph.types import interrupt
+
+checkpointer = InMemorySaver()
+
+@task  # [!code highlight]
+def write_to_file() -&gt; None:  # [!code highlight]
+with open(&quot;output.txt&quot;, &quot;w&quot;) as f:
+f.write(&quot;Side effect executed&quot;)
+
+@entrypoint(checkpointer=checkpointer)
+def my_workflow(inputs: dict) -&gt; int:
+write_to_file().result()
+value = interrupt(&quot;question&quot;)
+return value</code></pre></div>
+<h3 id="非确定性控制流">非确定性控制流</h3>
+<p>把时间和随机性封装在任务中，使恢复时返回相同的值。</p>
+<ul>
+<li>在 task 中：取随机数（5）→ 中断 → 恢复 →（仍返回 5）→ ...</li>
+<li>不在 task 中：取随机数（5）→ 中断 → 恢复 → 得到新随机数（7）→ ...</li>
+</ul>
+<p>存在多个 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 调用时，LangGraph <strong>按索引</strong>将恢复值与各次中断匹配。如果恢复改变了中断顺序，恢复值可能绑定到错误的中断上。见 <a href="#确定性">确定性</a>。</p>
+<div class="tab-label">错误做法</div>
+<div class="callout callout-note"><div class="callout-body">在 entrypoint 中读取时钟，可能导致恢复时走不同分支。</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import time
+
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.func import entrypoint, task
+from langgraph.types import interrupt
+
+checkpointer = InMemorySaver()
+
+@task
+def slow_task(x: int) -&gt; int:
+return x
+
+@entrypoint(checkpointer=checkpointer)
+def my_workflow(inputs: dict) -&gt; dict:
+t0 = inputs[&quot;t0&quot;]
+t1 = time.time()  # [!code highlight]
+
+delta_t = t1 - t0
+
+if delta_t &gt; 1:
+result = slow_task(1).result()
+value = interrupt(&quot;question&quot;)
+else:
+result = slow_task(2).result()
+value = interrupt(&quot;question&quot;)
+
+return {&quot;result&quot;: result, &quot;value&quot;: value}</code></pre></div>
+<div class="tab-label">正确做法</div>
+<div class="callout callout-note"><div class="callout-body">在任务中读取时钟，使恢复时还原相同时间戳与分支。</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import time
+
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.func import entrypoint, task
+from langgraph.types import interrupt
+
+checkpointer = InMemorySaver()
+
+@task
+def slow_task(x: int) -&gt; int:
+return x
+
+@task  # [!code highlight]
+def get_time() -&gt; float:  # [!code highlight]
+return time.time()
+
+@entrypoint(checkpointer=checkpointer)
+def my_workflow(inputs: dict) -&gt; dict:
+t0 = inputs[&quot;t0&quot;]
+t1 = get_time().result()  # [!code highlight]
+
+delta_t = t1 - t0
+
+if delta_t &gt; 1:
+result = slow_task(1).result()
+value = interrupt(&quot;question&quot;)
+else:
+result = slow_task(2).result()
+value = interrupt(&quot;question&quot;)
+
+return {&quot;result&quot;: result, &quot;value&quot;: value}</code></pre></div>
+<h2 id="了解更多">了解更多</h2>
+<ul>
+<li><a href="https://docs.langchain.com/langsmith/deploy-other-frameworks.md" target="_blank" rel="noopener noreferrer">Deploy other frameworks</a></li>
+<li><a href="graph-api.html">Graph API overview</a></li>
+<li><a href="interrupts.html">中断</a></li>
+<li><a href="streaming.html">流式输出</a></li>
+<li><a href="fault-tolerance.html">容错</a></li>
+<li><a href="add-memory.html">记忆</a></li>
+</ul></article>
+<div class="pager"><a class="pager-link" href="thinking-in-langgraph.html"><span>← 上一篇</span><strong>thinking-in-langgraph</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#何时使用函数式-api">何时使用函数式 API</a></li><li class="toc-l2"><a href="#entrypoint入口点">Entrypoint（入口点）</a></li><li class="toc-l3"><a href="#定义">定义</a></li><li class="toc-l3"><a href="#运行与恢复">运行与恢复</a></li><li class="toc-l3"><a href="#短期记忆">短期记忆</a></li><li class="toc-l3"><a href="#可注入参数">可注入参数</a></li><li class="toc-l2"><a href="#task任务">Task（任务）</a></li><li class="toc-l3"><a href="#定义-1">定义</a></li><li class="toc-l3"><a href="#执行">执行</a></li><li class="toc-l3"><a href="#何时使用任务">何时使用任务</a></li><li class="toc-l2"><a href="#恢复与检查点保存">恢复与检查点保存</a></li><li class="toc-l3"><a href="#序列化">序列化</a></li><li class="toc-l3"><a href="#确定性">确定性</a></li><li class="toc-l3"><a href="#幂等性">幂等性</a></li><li class="toc-l2"><a href="#暂停等待人工审核">暂停等待人工审核</a></li><li class="toc-l2"><a href="#常见陷阱">常见陷阱</a></li><li class="toc-l3"><a href="#处理副作用">处理副作用</a></li><li class="toc-l3"><a href="#非确定性控制流">非确定性控制流</a></li><li class="toc-l2"><a href="#了解更多">了解更多</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

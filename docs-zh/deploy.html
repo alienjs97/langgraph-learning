@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>部署 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a class="active" href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>部署</span></div>
+<article><h1 id="部署">部署</h1>
+<div class="callout callout-note"><div class="callout-body">使用 LangSmith Cloud 将 LangGraph 智能体部署到生产环境。</div></div>
+<p>当准备将 LangGraph 智能体部署到生产环境时，请选择适合你技术栈的托管模式。<strong><a href="https://docs.langchain.com/langsmith/deploy-to-cloud.md" target="_blank" rel="noopener noreferrer">LangSmith Cloud</a></strong> 为有状态、长时间运行的智能体提供 全托管基础设施，支持持久化状态与后台执行。</p>
+<div class="callout callout-tip"><div class="callout-title">TIP</div>
+<div class="callout-body">除 Cloud 外，LangSmith 还提供多种部署选项，包括 <a href="https://docs.langchain.com/langsmith/hybrid.md" target="_blank" rel="noopener noreferrer">hybrid</a>、<a href="https://docs.langchain.com/langsmith/deploy-standalone-server.md" target="_blank" rel="noopener noreferrer">standalone servers</a> 和 <a href="https://docs.langchain.com/langsmith/deploy-with-control-plane.md" target="_blank" rel="noopener noreferrer">self-hosted with control plane</a>。更多信息见 <a href="https://docs.langchain.com/langsmith/deploy-overview.md" target="_blank" rel="noopener noreferrer">Deploy agents</a>。</div>
+</div>
+<h2 id="langsmith-cloud">LangSmith Cloud</h2>
+<p>本节介绍如何从 GitHub 仓库将智能体部署到 LangSmith Cloud。LangSmith 会处理基础设施、扩缩容和运维事务。</p>
+<h3 id="前置条件">前置条件</h3>
+<p>开始之前，请确保具备以下条件：</p>
+<ul>
+<li>一个 <a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub account</a></li>
+<li>一个 <a href="https://smith.langchain.com?utm_source=docs&amp;amp;utm_medium=cta&amp;amp;utm_campaign=langsmith-signup&amp;amp;utm_content=oss-langgraph-deploy" target="_blank" rel="noopener noreferrer">LangSmith account</a>（可免费注册）</li>
+</ul>
+<h3 id="部署你的智能体">部署你的智能体</h3>
+<h4 id="1-在-github-上创建仓库">1. 在 GitHub 上创建仓库</h4>
+<p>要将应用部署到 LangSmith，应用代码必须位于 GitHub 仓库中，公有仓库和私有仓库均支持。在本快速入门中，请先按照 <a href="studio.html#set-up-local-agent-server">local server setup guide</a> 确保应用符合 LangGraph 规范，然后将代码推送到仓库。</p>
+<h4 id="2-部署到-langsmith">2. 部署到 LangSmith</h4>
+<p><strong>1. 进入 Agent Servers</strong></p>
+<p>登录 <a href="https://smith.langchain.com?utm_source=docs&amp;amp;utm_medium=cta&amp;amp;utm_campaign=langsmith-signup&amp;amp;utm_content=oss-langgraph-deploy" target="_blank" rel="noopener noreferrer">LangSmith</a>，在左侧边栏选择 <strong>Agent Servers</strong>。</p>
+<p><strong>2. 创建 Agent Server</strong></p>
+<p>点击 <strong>+ Agent Server</strong> 按钮，在弹出的面板中填写必填字段。</p>
+<p><strong>3. 关联仓库</strong></p>
+<p>如果你是首次使用，或要添加此前未连接过的私有仓库，请点击 <strong>Add new account</strong> 按钮，按提示连接 GitHub 账号。</p>
+<p><strong>4. 部署仓库</strong></p>
+<p>选择应用所在仓库，点击 <strong>Submit</strong> 开始部署。整个过程大约需要 15 分钟，可在 <strong>Agent Server details</strong> 视图中查看状态。</p>
+<h4 id="3-在-studio-中测试应用">3. 在 Studio 中测试应用</h4>
+<p>部署完成后：</p>
+<ol>
+<li>选择刚创建的 Agent Server 查看详情。</li>
+<li>点击右上角的 <strong>Studio</strong> 按钮，Studio 将打开并显示你的图。</li>
+</ol>
+<h4 id="4-获取-agent-server-的-api-url">4. 获取 Agent Server 的 API URL</h4>
+<p>在 LangSmith 的 <strong>Agent Server details</strong> 视图中找到 <strong>URL</strong> 一行，点击 <strong>Copy Agent Server URL</strong> 将地址复制到剪贴板。</p>
+<h4 id="5-测试-api">5. 测试 API</h4>
+<p>现在可以测试 API：</p>
+<div class="tab-label">Python</div>
+<div class="callout callout-note"><div class="callout-body">1. 安装 LangGraph SDK：</div></div>
+<div class="code-wrap"><div class="code-head"><span>shell</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-shell">pip install langgraph-sdk</code></pre></div>
+<div class="callout callout-note"><div class="callout-body">2. 向智能体发送消息：</div></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph_sdk import get_sync_client # or get_client for async
+
+client = get_sync_client(url=&quot;your-deployment-url&quot;, api_key=&quot;your-langsmith-api-key&quot;)
+
+for chunk in client.runs.stream(
+None,    # Threadless run
+&quot;agent&quot;, # Name of agent. Defined in langgraph.json.
+input={
+&quot;messages&quot;: [{
+&quot;role&quot;: &quot;human&quot;,
+&quot;content&quot;: &quot;What is LangGraph?&quot;,
+}],
+},
+stream_mode=&quot;updates&quot;,
+):
+print(f&quot;Receiving new event of type: {chunk.event}...&quot;)
+print(chunk.data)
+print(&quot;\n\n&quot;)</code></pre></div>
+<div class="tab-label">Rest API</div>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">curl -s --request POST \
+--url &lt;DEPLOYMENT_URL&gt;/runs/stream \
+--header &#x27;Content-Type: application/json&#x27; \
+--header &quot;X-Api-Key: &lt;LANGSMITH API KEY&gt; \
+--data &quot;{
+\&quot;assistant_id\&quot;: \&quot;agent\&quot;, `# Name of agent. Defined in langgraph.json.`
+\&quot;input\&quot;: {
+\&quot;messages\&quot;: [
+{
+\&quot;role\&quot;: \&quot;human\&quot;,
+\&quot;content\&quot;: \&quot;What is LangGraph?\&quot;
+}
+]
+},
+\&quot;stream_mode\&quot;: \&quot;updates\&quot;
+}&quot;</code></pre></div></article>
+<div class="pager"><a class="pager-link" href="ui.html"><span>← 上一篇</span><strong>Build a chat UI</strong></a><a class="pager-link next" href="observability.html"><span>下一篇 →</span><strong>LangSmith Observability</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#langsmith-cloud">LangSmith Cloud</a></li><li class="toc-l3"><a href="#前置条件">前置条件</a></li><li class="toc-l3"><a href="#部署你的智能体">部署你的智能体</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

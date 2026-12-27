@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中断（Interrupts） · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a class="active" href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>中断（Interrupts）</span></div>
+<article><h1 id="中断interrupts">中断（Interrupts）</h1>
+<p>中断让你可以把图执行暂停在特定位置，等待外部输入后再继续，从而实现需要外部输入才能推进的人在回路模式。触发中断时，LangGraph 通过 <a href="persistence.html">持久化</a> 层保存图状态，并无限期等待你恢复执行。</p>
+<p>中断的工作方式是在图节点中任意位置调用 <code>interrupt()</code> 函数，该函数接受任意可 JSON 序列化的值并呈现给调用方。准备继续时，用 <code>Command</code> 重新调用图来恢复执行，该值会成为节点内 <code>interrupt()</code> 调用的返回值。</p>
+<p>与静态断点（在特定节点前或后暂停）不同，中断是<strong>动态</strong>的：可放在代码任意位置，并可根据应用逻辑条件触发。</p>
+<ul>
+<li><strong>检查点保存位置</strong>：检查点保存器写入精确的图状态，便于之后恢复，即使处于错误状态也能恢复。</li>
+<li><strong><code>thread_id</code> 是你的游标</strong>：设置 <code>config={"configurable": {"thread_id": ...}}</code> 告诉检查点保存器要加载哪份状态。</li>
+<li><strong>中断载荷通过 <code>chunk["interrupts"]</code> 呈现</strong>：使用 <code>version="v2"</code> 流式输出时，传给 <code>interrupt()</code> 的值会出现在 <code>values</code> 流片段的 <code>interrupts</code> 字段中，让你知道图在等待什么。</li>
+</ul>
+<p>所选的 <code>thread_id</code> 实际上就是持久游标：复用它可恢复同一检查点，使用新值则会以空状态开启全新线程。</p>
+<h2 id="用-interrupt-暂停">用 <code>interrupt</code> 暂停</h2>
+<p><a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 函数暂停图执行并向调用方返回一个值。在节点内调用 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 时，LangGraph 保存当前图状态并等待你带输入恢复执行。</p>
+<p>使用 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 需要：</p>
+<ol>
+<li>用于持久化图状态的<strong>检查点保存器</strong>（生产环境使用持久化保存器）</li>
+<li>配置中的<strong>线程 ID</strong>，让运行时知道从哪份状态恢复</li>
+<li>在要暂停的位置调用 <code>interrupt()</code>（载荷必须可 JSON 序列化）</li>
+</ol>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.types import interrupt
+
+def approval_node(state: State):
+    # Pause and ask for approval
+    approved = interrupt(&quot;Do you approve this action?&quot;)
+
+    # When you resume, Command(resume=...) returns that value here
+    return {&quot;approved&quot;: approved}</code></pre></div>
+<p>调用 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 时发生的事情：</p>
+<ol>
+<li><strong>图执行被挂起</strong>在调用 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 的确切位置</li>
+</ol>
+<ol>
+<li><strong>状态被保存</strong>到检查点保存器以便日后恢复；生产环境应使用持久化保存器（如数据库支持）</li>
+</ol>
+<ol>
+<li>使用 <code>version="v2"</code> 时，值通过 <code>result.interrupts</code> 返回给调用方（或使用默认 v1 invoke API 时在 <code>__interrupt__</code> 下返回），可以是任意可 JSON 序列化的值（字符串、对象、数组等）</li>
+</ol>
+<ol>
+<li><strong>图无限期等待</strong>，直到你带响应恢复执行</li>
+</ol>
+<ol>
+<li>恢复时<strong>响应被传回节点</strong>，成为 <code>interrupt()</code> 调用的返回值</li>
+</ol>
+<h2 id="恢复中断">恢复中断</h2>
+<p>中断暂停执行后，重新调用图并传入包含恢复值的 <code>Command</code> 即可恢复。恢复值会传回 <code>interrupt</code> 调用，让节点带着外部输入继续执行。</p>
+<p>使用 <code>version="v2"</code> 时，<code>graph.invoke(...)</code> 返回一个 <a href="https://reference.langchain.com/python/langgraph/types/GraphOutput" target="_blank" rel="noopener noreferrer"><code>GraphOutput</code></a>，其 <code>interrupts</code> 字段保存传给 <code>interrupt()</code> 的载荷，<code>value</code> 字段保存图状态。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.types import Command
+
+# Initial run - hits the interrupt and pauses
+# thread_id is the persistent pointer (stores a stable ID in production)
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;thread-1&quot;}}
+result = graph.invoke({&quot;input&quot;: &quot;data&quot;}, config=config, version=&quot;v2&quot;)
+
+# result is a GraphOutput with .value and .interrupts
+# .interrupts contains the payloads passed to interrupt()
+print(result.interrupts)
+# &gt; (Interrupt(value=&#x27;Do you approve this action?&#x27;),)
+
+# Resume with the human&#x27;s response
+# The resume payload becomes the return value of interrupt() inside the node
+resumed = graph.invoke(Command(resume=True), config=config, version=&quot;v2&quot;)</code></pre></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="https://smith.langchain.com/public/e1f77a37-1042-40af-95df-74229da16161/r" target="_blank" rel="noopener noreferrer">View example trace</a><br>打开本示例的公开 LangSmith 运行记录。</div></div>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">不使用 <code>version="v2"</code> 时，<code>graph.invoke(...)</code> 会在 <code>result["__interrupt__"]</code> 下呈现中断。</div>
+</div>
+<p><strong>恢复要点：</strong></p>
+<ul>
+<li>恢复时<strong>必须使用与中断发生时相同的线程 ID</strong></li>
+<li>传给 <code>Command(resume=...)</code> 的值成为 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 调用的返回值</li>
+<li>恢复时节点从调用 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 所在节点的<strong>开头</strong>重新开始，因此 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 之前的代码会再次执行</li>
+<li>可传入任意可 JSON 序列化的值作为恢复值；若指定了带类型的 <code>response_schema</code>，则需通过其校验</li>
+</ul>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div>
+<div class="callout-body"><code>Command(resume=...)</code> 是<strong>唯一</strong>用作 <code>invoke()</code>/<code>stream()</code> 输入的 <code>Command</code> 模式；其他 <code>Command</code> 参数（<code>update</code>、<code>goto</code>、<code>graph</code>）是为 <a href="graph-api.html#command">returning from node functions</a> 设计的。不要传 <code>Command(update=...)</code> 作为输入来继续多轮对话，应传入普通输入字典。</div>
+</div>
+<h2 id="定义中断响应模式">定义中断响应模式</h2>
+<p><a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 的 <code>response_schema</code> 参数描述恢复图时期望的输入，客户端可用该模式渲染带类型的输入表单。</p>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">中断响应模式需要 <code>langgraph&gt;=1.2.12</code>。</div>
+</div>
+<p>可传入 Pydantic 模型类、<code>typing_extensions</code> 中的 <code>TypedDict</code> 或 dataclass 来校验恢复值。LangGraph 将类型转换为 JSON Schema 并包含在 <code>Interrupt.response_schema</code> 中，与中断的 <code>value</code> 载荷分开。该模式在返回给调用方的中断以及检查点任务中断中都可用。</p>
+<p>本例使用 LangGraph 中断测试中的审批模式：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import Any
+
+from pydantic import BaseModel
+from typing_extensions import TypedDict
+
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.graph import START, StateGraph
+from langgraph.types import Command, interrupt
+
+
+class Decision(BaseModel):
+    approved: bool
+    note: str | None = None
+
+
+class State(TypedDict):
+    answer: Any
+
+
+def node(state: State) -&gt; State:
+    answer = interrupt({&quot;question&quot;: &quot;approve?&quot;}, response_schema=Decision)
+    return {&quot;answer&quot;: answer}
+
+
+graph = (
+    StateGraph(State)
+    .add_node(&quot;node&quot;, node)
+    .add_edge(START, &quot;node&quot;)
+    .compile(checkpointer=InMemorySaver())
+)
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;1&quot;}}
+
+result = graph.invoke({&quot;answer&quot;: None}, config)
+pending = result[&quot;__interrupt__&quot;][0]
+assert pending.response_schema == Decision.model_json_schema()
+
+result = graph.invoke(Command(resume={&quot;approved&quot;: True}), config)
+assert result[&quot;answer&quot;] == Decision(approved=True)</code></pre></div>
+<p>使用带类型的模式时，<code>interrupt()</code> 返回校验后的对象：Pydantic 模型实例、<code>TypedDict</code> 对应的字典，或 dataclass 实例，适用 Pydantic 的校验与强制转换规则。输入无效会抛出 <code>pydantic.ValidationError</code>，可用相同的线程 ID 携带修正后的 <code>Command(resume=...)</code> 重试。</p>
+<p>也可传 JSON Schema 字典作为 <code>response_schema</code>：LangGraph 原样暴露该字典，但<strong>不会</strong>据此校验恢复值。省略 <code>response_schema</code> 时其值为 <code>None</code>，恢复值不经模式校验直接通过。</p>
+<p>Studio 会把中断响应模式渲染为带类型的输入字段，而不是 JSON 编辑器。该 Studio 组件预览使用含审批、备注与数值金额字段的示例数据。</p>
+<p><img src="https://mintcdn.com/langchain-5e9cc07a/u62GP5wl5NeQqwjE/images/langgraph-interrupt-response-schema.png?fit=max&amp;amp;auto=format&amp;amp;n=u62GP5wl5NeQqwjE&amp;amp;q=85&amp;amp;s=b10304786d356849862616a60b74aa3d" alt="Studio interrupt form with an approval toggle, a note field, and a numeric amount set to 125.50" loading="lazy"></p>
+<h2 id="常见模式">常见模式</h2>
+<p>中断解锁的核心能力是暂停执行、等待外部输入，适用于多种场景：</p>
+<ul>
+<li>&amp;#x20;<a href="#批准或拒绝">Approval workflows</a>：在执行关键动作（API 调用、数据库变更、金融交易）前暂停</li>
+<li>&amp;#x20;<a href="#处理多个中断">Handling multiple interrupts</a>：一次调用中恢复多个中断时，把中断 ID 与恢复值配对</li>
+<li>&amp;#x20;<a href="#审阅与编辑状态">Review and edit</a>：让人工在继续前审阅并修改 LLM 输出或工具调用</li>
+<li>&amp;#x20;<a href="#工具中的中断">Interrupting tool calls</a>：执行工具调用前暂停，以便审阅与编辑</li>
+<li>&amp;#x20;<a href="#校验人工输入">Validating human input</a>：进入下一步前暂停，校验人工输入</li>
+</ul>
+<h3 id="带人在回路hitl中断的流式输出">带人在回路（HITL）中断的流式输出</h3>
+<p>构建带人在回路工作流的交互式智能体时，可在同一循环中流式输出消息块获取实时反馈并处理中断：流式运行直到暂停，询问用户，再带恢复 <code>Command</code> 重新流式运行，重复直到运行完成且不再中断。</p>
+<p>使用 <code>"messages"</code> 与 <code>"values"</code> 流模式；若图有子图则加上 <code>subgraphs=True</code>：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain.messages import AIMessage
+from langgraph.types import Command
+
+stream_input: dict | Command = initial_input
+
+while True:
+    interrupts = ()
+    for chunk in graph.stream(
+        stream_input,
+        config=config,
+        stream_mode=[&quot;messages&quot;, &quot;values&quot;],
+        subgraphs=True,
+        version=&quot;v2&quot;,
+    ):
+        if chunk[&quot;type&quot;] == &quot;messages&quot;:
+            message, _ = chunk[&quot;data&quot;]
+            if isinstance(message, AIMessage) and message.text:
+                display_streaming_content(message.text)
+        elif chunk[&quot;type&quot;] == &quot;values&quot; and chunk[&quot;interrupts&quot;]:
+            interrupts = chunk[&quot;interrupts&quot;]
+
+    if not interrupts:
+        break
+
+    user_response = get_user_input(interrupts[0].value)
+    stream_input = Command(resume=user_response)</code></pre></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="https://smith.langchain.com/public/d9c7132e-1b79-497a-a842-a8751821a24d/r" target="_blank" rel="noopener noreferrer">View example trace</a><br>打开本示例的公开 LangSmith 运行记录。</div></div>
+<ul>
+<li><strong><code>version="v2"</code></strong>：所有块都是含 <code>type</code>、<code>ns</code>、<code>data</code> 键的 <code>StreamPart</code> 字典；<code>"values"</code> 部分还在 <code>chunk["interrupts"]</code> 上携带待处理中断。</li>
+<li><strong><code>chunk["type"]</code></strong>：按流模式（<code>"messages"</code>、<code>"values"</code> 等）收窄以获得类型推断</li>
+<li><strong><code>chunk["ns"]</code></strong>：标识来源图（根为空元组，子图有值）</li>
+<li><strong><code>subgraphs=True</code></strong>：也流式输出嵌套图的消息块；子图中触发的中断同样会到达根图的流片段</li>
+<li><strong><code>Command(resume=...)</code></strong>：用用户提供的数据恢复图执行</li>
+</ul>
+<h3 id="处理多个中断">处理多个中断</h3>
+<p>当并行分支同时中断时（例如扇出到多个各自调用 <code>interrupt()</code> 的节点），可能需要在一次调用中恢复多个中断。 一次调用恢复多个中断时，把每个中断 ID 映射到其恢复值。 这样可确保运行时把每个响应与正确的中断配对。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import Annotated, TypedDict
+import operator
+
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
+
+
+class State(TypedDict):
+    vals: Annotated[list[str], operator.add]
+
+
+def node_a(state):
+    answer = interrupt(&quot;question_a&quot;)
+    return {&quot;vals&quot;: [f&quot;a:{answer}&quot;]}
+
+
+def node_b(state):
+    answer = interrupt(&quot;question_b&quot;)
+    return {&quot;vals&quot;: [f&quot;b:{answer}&quot;]}
+
+
+graph = (
+    StateGraph(State)
+    .add_node(&quot;a&quot;, node_a)
+    .add_node(&quot;b&quot;, node_b)
+    .add_edge(START, &quot;a&quot;)
+    .add_edge(START, &quot;b&quot;)
+    .add_edge(&quot;a&quot;, END)
+    .add_edge(&quot;b&quot;, END)
+    .compile(checkpointer=InMemorySaver())
+)
+
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;1&quot;}}
+
+# Step 1: invoke with version=&quot;v2&quot; to get typed GraphOutput
+# Both parallel nodes hit interrupt() and pause
+interrupted_result = graph.invoke({&quot;vals&quot;: []}, config, version=&quot;v2&quot;)
+print(interrupted_result.interrupts)
+# &gt; (Interrupt(value=&#x27;question_a&#x27;, id=&#x27;...&#x27;), Interrupt(value=&#x27;question_b&#x27;, id=&#x27;...&#x27;))
+
+# Step 2: resume all pending interrupts at once
+resume_map = {
+    i.id: f&quot;answer for {i.value}&quot; for i in interrupted_result.interrupts
+}
+result = graph.invoke(Command(resume=resume_map), config, version=&quot;v2&quot;)
+
+print(&quot;Final state:&quot;, result.value)
+# Final state: {&#x27;vals&#x27;: [&#x27;a:answer for question_a&#x27;, &#x27;b:answer for question_b&#x27;]}</code></pre></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="https://smith.langchain.com/public/a5fcddff-2ff1-4c50-aa7f-aad857792f71/r" target="_blank" rel="noopener noreferrer">View example trace</a><br>打开本示例的公开 LangSmith 运行记录。</div></div>
+<h3 id="批准或拒绝">批准或拒绝</h3>
+<p>中断最常见的用途之一是在关键动作前暂停并请求批准，例如请人工批准 API 调用、数据库变更或其他重要决策。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import Literal
+from langgraph.types import interrupt, Command
+
+def approval_node(state: State) -&gt; Command[Literal[&quot;proceed&quot;, &quot;cancel&quot;]]:
+    # Pause execution. The payload shows up in result.interrupts (v2) or result[&quot;__interrupt__&quot;] (v1)
+    is_approved = interrupt({
+        &quot;question&quot;: &quot;Do you want to proceed with this action?&quot;,
+        &quot;details&quot;: state[&quot;action_details&quot;]
+    })
+
+    # Route based on the response
+    if is_approved:
+        return Command(goto=&quot;proceed&quot;)  # Runs after the resume payload is provided
+    else:
+        return Command(goto=&quot;cancel&quot;)</code></pre></div>
+<p>恢复图时传 <code>True</code> 表示批准，传 <code>False</code> 表示拒绝：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python"># To approve
+graph.invoke(Command(resume=True), config=config, version=&quot;v2&quot;)
+
+# To reject
+graph.invoke(Command(resume=False), config=config, version=&quot;v2&quot;)</code></pre></div>
+<details class="accordion" open><summary>完整示例</summary>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import Literal, Optional, TypedDict
+
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
+
+
+class ApprovalState(TypedDict):
+action_details: str
+status: Optional[Literal[&quot;pending&quot;, &quot;approved&quot;, &quot;rejected&quot;]]
+
+
+def approval_node(state: ApprovalState) -&gt; Command[Literal[&quot;proceed&quot;, &quot;cancel&quot;]]:
+# Expose details so the caller can render them in a UI
+decision = interrupt(
+{
+&quot;question&quot;: &quot;Approve this action?&quot;,
+&quot;details&quot;: state[&quot;action_details&quot;],
+}
+)
+
+# Route to the appropriate node after resume
+return Command(goto=&quot;proceed&quot; if decision else &quot;cancel&quot;)
+
+
+def proceed_node(state: ApprovalState):
+return {&quot;status&quot;: &quot;approved&quot;}
+
+
+def cancel_node(state: ApprovalState):
+return {&quot;status&quot;: &quot;rejected&quot;}
+
+
+builder = StateGraph(ApprovalState)
+builder.add_node(&quot;approval&quot;, approval_node)
+builder.add_node(&quot;proceed&quot;, proceed_node)
+builder.add_node(&quot;cancel&quot;, cancel_node)
+builder.add_edge(START, &quot;approval&quot;)
+builder.add_edge(&quot;proceed&quot;, END)
+builder.add_edge(&quot;cancel&quot;, END)
+
+# Use a more durable checkpointer in production
+checkpointer = InMemorySaver()
+graph = builder.compile(checkpointer=checkpointer)
+
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;approval-123&quot;}}
+initial = graph.invoke(
+{&quot;action_details&quot;: &quot;Transfer $500&quot;, &quot;status&quot;: &quot;pending&quot;},
+config=config,
+version=&quot;v2&quot;,
+)
+print(initial.interrupts)  # -&gt; (Interrupt(value={&#x27;question&#x27;: ..., &#x27;details&#x27;: ...}),)
+
+# Resume with the decision; True routes to proceed, False to cancel
+resumed = graph.invoke(Command(resume=True), config=config, version=&quot;v2&quot;)
+print(resumed.value[&quot;status&quot;])</code></pre></div>
+<div class="accordion-body">[card] <a href="https://smith.langchain.com/public/7b654d4b-c773-4183-8b00-ca0457104e9f/r" target="_blank" rel="noopener noreferrer">View example trace</a><br>打开本示例的公开 LangSmith 运行记录。</div>
+</details>
+<h3 id="审阅与编辑状态">审阅与编辑状态</h3>
+<p>有时希望让人工在继续前审阅并修改部分图状态，适用于纠正 LLM、补充缺失信息或做调整。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.types import interrupt
+
+def review_node(state: State):
+    # Pause and show the current content for review (surfaces in result.interrupts with v2)
+    edited_content = interrupt({
+        &quot;instruction&quot;: &quot;Review and edit this content&quot;,
+        &quot;content&quot;: state[&quot;generated_text&quot;]
+    })
+
+    # Update the state with the edited version
+    return {&quot;generated_text&quot;: edited_content}</code></pre></div>
+<p>恢复时提供修改后的内容：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">graph.invoke(
+    Command(resume=&quot;The edited and improved text&quot;),  # Value becomes the return from interrupt()
+    config=config,
+    version=&quot;v2&quot;,
+)</code></pre></div>
+<details class="accordion" open><summary>完整示例</summary>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import TypedDict
+
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
+
+
+class ReviewState(TypedDict):
+generated_text: str
+
+
+def review_node(state: ReviewState):
+# Ask a reviewer to edit the generated content
+updated = interrupt(
+{
+&quot;instruction&quot;: &quot;Review and edit this content&quot;,
+&quot;content&quot;: state[&quot;generated_text&quot;],
+}
+)
+return {&quot;generated_text&quot;: updated}
+
+
+builder = StateGraph(ReviewState)
+builder.add_node(&quot;review&quot;, review_node)
+builder.add_edge(START, &quot;review&quot;)
+builder.add_edge(&quot;review&quot;, END)
+
+checkpointer = MemorySaver()
+graph = builder.compile(checkpointer=checkpointer)
+
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;review-42&quot;}}
+initial = graph.invoke({&quot;generated_text&quot;: &quot;Initial draft&quot;}, config=config, version=&quot;v2&quot;)
+print(initial.interrupts)  # -&gt; (Interrupt(value={&#x27;instruction&#x27;: ..., &#x27;content&#x27;: ...}),)
+
+# Resume with the edited text from the reviewer
+final_state = graph.invoke(
+Command(resume=&quot;Improved draft after review&quot;),
+config=config,
+version=&quot;v2&quot;,
+)
+print(final_state.value[&quot;generated_text&quot;])  # -&gt; &quot;Improved draft after review&quot;</code></pre></div>
+<div class="accordion-body">[card] <a href="https://smith.langchain.com/public/d7dff951-4b3d-4945-ac71-61fa4b130f81/r" target="_blank" rel="noopener noreferrer">View example trace</a><br>打开本示例的公开 LangSmith 运行记录。</div>
+</details>
+<h3 id="工具中的中断">工具中的中断</h3>
+<p>也可以把中断直接放在工具函数内部，使工具每次被调用时自身暂停等待批准，并允许在执行前人工审阅与编辑工具调用。</p>
+<p>先定义一个使用 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 的工具：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain.tools import tool
+from langgraph.types import interrupt
+
+@tool
+def send_email(to: str, subject: str, body: str):
+    &quot;&quot;&quot;Send an email to a recipient.&quot;&quot;&quot;
+
+    # Pause before sending. The payload surfaces in result.interrupts (v2)
+    response = interrupt({
+        &quot;action&quot;: &quot;send_email&quot;,
+        &quot;to&quot;: to,
+        &quot;subject&quot;: subject,
+        &quot;body&quot;: body,
+        &quot;message&quot;: &quot;Approve sending this email?&quot;
+    })
+
+    if response.get(&quot;action&quot;) == &quot;approve&quot;:
+        # Resume value can override inputs before executing
+        final_to = response.get(&quot;to&quot;, to)
+        final_subject = response.get(&quot;subject&quot;, subject)
+        final_body = response.get(&quot;body&quot;, body)
+        return f&quot;Email sent to {final_to} with subject &#x27;{final_subject}&#x27;&quot;
+    return &quot;Email cancelled by user&quot;</code></pre></div>
+<p>这种方式适合把审批逻辑与工具本身放在一起，便于在图的不同部分复用。LLM 可自然调用该工具，工具被触发时中断会暂停执行，允许你批准、编辑或取消动作。</p>
+<details class="accordion" open><summary>完整示例</summary>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">import sqlite3
+import operator
+from typing import TypedDict, Annotated, Literal
+from langchain.tools import tool
+from langchain_anthropic import ChatAnthropic
+from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.graph import StateGraph, START, END
+from langgraph.types import Command, interrupt
+from langchain.messages import AnyMessage, SystemMessage, ToolMessage
+
+
+class AgentState(TypedDict):
+messages: Annotated[list[AnyMessage], operator.add]
+
+
+@tool
+def send_email(to: str, subject: str, body: str):
+&quot;&quot;&quot;Send an email to a recipient.&quot;&quot;&quot;
+
+# Pause before sending. The payload surfaces in result.interrupts (v2)
+response = interrupt({
+&quot;action&quot;: &quot;send_email&quot;,
+&quot;to&quot;: to,
+&quot;subject&quot;: subject,
+&quot;body&quot;: body,
+&quot;message&quot;: &quot;Approve sending this email?&quot;,
+})
+
+if response.get(&quot;action&quot;) == &quot;approve&quot;:
+final_to = response.get(&quot;to&quot;, to)
+final_subject = response.get(&quot;subject&quot;, subject)
+final_body = response.get(&quot;body&quot;, body)
+
+# Actually send the email (your implementation here)
+print(f&quot;[send_email] to={final_to} subject={final_subject} body={final_body}&quot;)
+return f&quot;Email sent to {final_to}&quot;
+
+return &quot;Email cancelled by user&quot;
+
+
+model = ChatAnthropic(model=&quot;claude-sonnet-4-6&quot;).bind_tools([send_email])
+tools_by_name = {&quot;send_email&quot;: send_email}
+
+
+def agent_node(state: AgentState):
+# LLM may decide to call the tool; interrupt pauses before sending
+result = model.invoke(state[&quot;messages&quot;])
+return {&quot;messages&quot;: [result]}
+
+def tool_node(state: AgentState):
+&quot;&quot;&quot;Performs the tool call&quot;&quot;&quot;
+result = []
+for tool_call in state[&quot;messages&quot;][-1].tool_calls:
+tool = tools_by_name[tool_call[&quot;name&quot;]]
+observation = tool.invoke(tool_call[&quot;args&quot;])
+result.append(ToolMessage(content=observation, tool_call_id=tool_call[&quot;id&quot;]))
+return {&quot;messages&quot;: result}
+
+def should_continue(state: AgentState) -&gt; Literal[&quot;tool_node&quot;, END]:
+&quot;&quot;&quot;Decide if we should continue the loop or stop based upon whether the LLM made a tool call&quot;&quot;&quot;
+messages = state[&quot;messages&quot;]
+last_message = messages[-1]
+
+if last_message.tool_calls:
+return &quot;tool_node&quot;
+return END
+
+builder = StateGraph(AgentState)
+builder.add_node(&quot;agent&quot;, agent_node)
+builder.add_node(&quot;tool_node&quot;, tool_node)
+
+builder.add_edge(START, &quot;agent&quot;)
+builder.add_conditional_edges(&quot;agent&quot;, should_continue, [&quot;tool_node&quot;, END])  # Routes to &quot;tools&quot; or END
+builder.add_edge(&quot;tool_node&quot;, &quot;agent&quot;)  # Loop back after tools
+
+checkpointer = SqliteSaver(
+sqlite3.connect(&quot;tool-approval.db&quot;, check_same_thread=False)
+)
+graph = builder.compile(checkpointer=checkpointer)
+
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;email-workflow&quot;}}
+initial = graph.invoke(
+{
+&quot;messages&quot;: [
+{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Send an email to alice@example.com about the meeting&quot;}
+]
+},
+config=config,
+version=&quot;v2&quot;,
+)
+print(initial.interrupts)  # -&gt; (Interrupt(value={&#x27;action&#x27;: &#x27;send_email&#x27;, ...}),)
+
+# Resume with approval and optionally edited arguments
+resumed = graph.invoke(
+Command(resume={&quot;action&quot;: &quot;approve&quot;, &quot;subject&quot;: &quot;Updated subject&quot;}),
+config=config,
+version=&quot;v2&quot;,
+)
+print(resumed.value[&quot;messages&quot;][-1])  # -&gt; Tool result returned by send_email</code></pre></div>
+</details>
+<h3 id="校验人工输入">校验人工输入</h3>
+<p>有时需要校验人工输入并在无效时重新提示。推荐做法是<strong>每次节点调用只调用一次 <code>interrupt()</code></strong>，把错误信息存入状态后从节点返回，再用<strong>条件边</strong>循环回该节点，直到提供有效值。</p>
+<div class="callout callout-warning"><div class="callout-title">WARNING</div>
+<div class="callout-body"><strong>避免在单个节点中使用 <code>while True</code> + <code>interrupt()</code> 循环。</strong> 每次恢复时节点都会从头重跑（见 <a href="#中断规则">Rules of interrupts</a>），一个多次调用 <code>interrupt()</code> 的循环会让每次恢复重放此前所有迭代：第一次恢复重放 1 次，第二次重放 2 次，依此类推。</div>
+</div>
+<p>正确模式：</p>
+<ol>
+<li>把重新提示的问题存入状态（如 <code>pending_question</code>）。</li>
+<li>在节点中<strong>只调用一次</strong> <code>interrupt()</code>，传入状态中的当前问题。</li>
+<li>若答案无效，返回更新后的 <code>pending_question</code>，让下一次调用重新提问。</li>
+<li>用 <code>add_conditional_edges</code> 路由回该节点，直到收集到有效值。</li>
+</ol>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import TypedDict
+
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import interrupt
+
+
+class FormState(TypedDict):
+    age: int | None
+    pending_question: str | None
+
+
+def get_age_node(state: FormState):
+    question = state.get(&quot;pending_question&quot;) or &quot;What is your age?&quot;
+    answer = interrupt(question)  # called exactly once per invocation
+    if isinstance(answer, int) and answer &gt; 0:
+        return {&quot;age&quot;: answer, &quot;pending_question&quot;: None}
+    return {&quot;pending_question&quot;: f&quot;&#x27;{answer}&#x27; is not a valid age. Please enter a positive number.&quot;}
+
+
+def route(state: FormState):
+    return END if state.get(&quot;age&quot;) is not None else &quot;collect_age&quot;
+
+
+builder = StateGraph(FormState)
+builder.add_node(&quot;collect_age&quot;, get_age_node)
+builder.add_edge(START, &quot;collect_age&quot;)
+builder.add_conditional_edges(&quot;collect_age&quot;, route)</code></pre></div>
+<p>本例中无效答案会让节点返回更新后的问题；在同一次图运行中，条件边再次调用该节点，这次调用在 <code>interrupt()</code> 处暂停。之后恢复时节点仍从头开始，因此 <code>interrupt()</code> 之前的代码会再次执行，见 <a href="#中断规则">Rules of interrupts</a>。</p>
+<details class="accordion" open><summary>完整示例</summary>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import TypedDict
+
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
+
+
+class FormState(TypedDict):
+age: int | None
+pending_question: str | None
+
+
+def get_age_node(state: FormState):
+question = state.get(&quot;pending_question&quot;) or &quot;What is your age?&quot;
+answer = interrupt(question)  # called exactly once per node invocation
+print(f&quot;I got {answer}&quot;)  # runs exactly once per resume
+if isinstance(answer, int) and answer &gt; 0:
+return {&quot;age&quot;: answer, &quot;pending_question&quot;: None}
+return {&quot;pending_question&quot;: f&quot;&#x27;{answer}&#x27; is not a valid age. Please enter a positive number.&quot;}
+
+
+def route(state: FormState):
+# Loop back to collect_age until we have a valid age
+return END if state.get(&quot;age&quot;) is not None else &quot;collect_age&quot;
+
+
+builder = StateGraph(FormState)
+builder.add_node(&quot;collect_age&quot;, get_age_node)
+builder.add_edge(START, &quot;collect_age&quot;)
+builder.add_conditional_edges(&quot;collect_age&quot;, route)
+
+checkpointer = InMemorySaver()
+graph = builder.compile(checkpointer=checkpointer)
+
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;form-1&quot;}}
+first = graph.invoke({&quot;age&quot;: None, &quot;pending_question&quot;: None}, config=config, version=&quot;v2&quot;)
+print(first.interrupts)  # -&gt; (Interrupt(value=&#x27;What is your age?&#x27;, ...),)
+
+# Provide invalid data; the node re-prompts via the conditional edge
+retry = graph.invoke(Command(resume=&quot;thirty&quot;), config=config, version=&quot;v2&quot;)
+print(retry.interrupts)  # -&gt; (Interrupt(value=&quot;&#x27;thirty&#x27; is not a valid age...&quot;, ...),)
+
+# Provide valid data; route() returns END and the graph finishes
+final = graph.invoke(Command(resume=30), config=config, version=&quot;v2&quot;)
+print(final.value[&quot;age&quot;])  # -&gt; 30</code></pre></div>
+</details>
+<h2 id="中断规则">中断规则</h2>
+<p>在节点内调用 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 时，LangGraph 通过抛出特殊异常来挂起执行，通知运行时暂停；该异常沿调用栈向上传播并被运行时捕获，进而通知图保存当前状态并等待外部输入。</p>
+<p>恢复执行（提供所需输入）时，运行时会从节点开头重启整个节点，而不是从调用 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 的那一行继续，这意味着 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 之前的代码都会再次执行。因此使用中断时需遵循以下重要规则。</p>
+<h3 id="不要用-tryexcept-包裹-interrupt-调用">不要用 try/except 包裹 <code>interrupt</code> 调用</h3>
+<p><a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 之所以能在调用点暂停执行，是通过抛出特殊异常。如果用 try/except 包裹 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 调用，就会捕获该异常，中断便无法传回图。</p>
+<ul>
+<li>✅ 把 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 调用与易出错代码分开</li>
+<li>✅ 在 try/except 中使用具体异常类型</li>
+</ul>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">def node_a(state: State):
+    # ✅ Good: interrupting first, then handling
+    # error conditions separately
+    interrupt(&quot;What&#x27;s your name?&quot;)
+    try:
+        fetch_data()  # This can fail
+    except Exception as e:
+        print(e)
+    return state</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">def node_a(state: State):
+    # ✅ Good: catching specific exception types
+    # will not catch the interrupt exception
+    try:
+        name = interrupt(&quot;What&#x27;s your name?&quot;)
+        fetch_data()  # This can fail
+    except NetworkException as e:
+        print(e)
+    return state</code></pre></div>
+<ul>
+<li>🔴 不要用宽泛的 try/except 包裹 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 调用</li>
+</ul>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">def node_a(state: State):
+    # ❌ Bad: wrapping interrupt in bare try/except
+    # will catch the interrupt exception
+    try:
+        interrupt(&quot;What&#x27;s your name?&quot;)
+    except Exception as e:
+        print(e)
+    return state</code></pre></div>
+<h3 id="不要改变节点内-interrupt-调用的顺序">不要改变节点内 <code>interrupt</code> 调用的顺序</h3>
+<p>单个节点中使用多个中断很常见，但若不谨慎处理可能导致意外行为。</p>
+<p>节点包含多个中断调用时，LangGraph 会为执行该节点的任务维护一份恢复值列表。每次恢复都从节点开头开始，遇到每个中断时，LangGraph 检查任务恢复列表中是否有匹配值。匹配<strong>严格按索引进行</strong>，因此节点内中断调用的顺序非常重要。</p>
+<ul>
+<li>✅ 保持各次节点执行中 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 调用的一致性</li>
+</ul>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">def node_a(state: State):
+    # ✅ Good: interrupt calls happen in the same order every time
+    name = interrupt(&quot;What&#x27;s your name?&quot;)
+    age = interrupt(&quot;What&#x27;s your age?&quot;)
+    city = interrupt(&quot;What&#x27;s your city?&quot;)
+
+    return {
+        &quot;name&quot;: name,
+        &quot;age&quot;: age,
+        &quot;city&quot;: city
+    }</code></pre></div>
+<ul>
+<li>🔴 不要在节点内有条件地跳过 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 调用</li>
+<li>🔴 不要用跨执行不确定的逻辑循环调用 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a>（包括 <code>while True</code> 校验循环），应改用条件边（见 <a href="#校验人工输入">Validating human input</a>）</li>
+</ul>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">def node_a(state: State):
+    # ❌ Bad: conditionally skipping interrupts changes the order
+    name = interrupt(&quot;What&#x27;s your name?&quot;)
+
+    # On first run, this might skip the interrupt
+    # On resume, it might not skip it - causing index mismatch
+    if state.get(&quot;needs_age&quot;):
+        age = interrupt(&quot;What&#x27;s your age?&quot;)
+
+    city = interrupt(&quot;What&#x27;s your city?&quot;)
+
+    return {&quot;name&quot;: name, &quot;city&quot;: city}</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">def node_a(state: State):
+    # ❌ Bad: looping based on non-deterministic data
+    # The number of interrupts changes between executions
+    results = []
+    for item in state.get(&quot;dynamic_list&quot;, []):  # List might change between runs
+        result = interrupt(f&quot;Approve {item}?&quot;)
+        results.append(result)
+
+    return {&quot;results&quot;: results}</code></pre></div>
+<h3 id="不要在-interrupt-调用中返回复杂值">不要在 <code>interrupt</code> 调用中返回复杂值</h3>
+<p>根据所用检查点保存器的不同，复杂值可能无法序列化（例如函数无法序列化）。为使图适应任何部署，最佳实践是只使用能够合理序列化的值。</p>
+<ul>
+<li>✅ 向 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 传递简单、可 JSON 序列化的类型</li>
+<li>✅ 传递含简单值的字典/对象</li>
+</ul>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">def node_a(state: State):
+    # ✅ Good: passing simple types that are serializable
+    name = interrupt(&quot;What&#x27;s your name?&quot;)
+    count = interrupt(42)
+    approved = interrupt(True)
+
+    return {&quot;name&quot;: name, &quot;count&quot;: count, &quot;approved&quot;: approved}</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">def node_a(state: State):
+    # ✅ Good: passing dictionaries with simple values
+    response = interrupt({
+        &quot;question&quot;: &quot;Enter user details&quot;,
+        &quot;fields&quot;: [&quot;name&quot;, &quot;email&quot;, &quot;age&quot;],
+        &quot;current_values&quot;: state.get(&quot;user&quot;, {})
+    })
+
+    return {&quot;user&quot;: response}</code></pre></div>
+<ul>
+<li>🔴 不要向 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 传递函数、类实例或其他复杂对象</li>
+</ul>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">def validate_input(value):
+    return len(value) &gt; 0
+
+def node_a(state: State):
+    # ❌ Bad: passing a function to interrupt
+    # The function cannot be serialized
+    response = interrupt({
+        &quot;question&quot;: &quot;What&#x27;s your name?&quot;,
+        &quot;validator&quot;: validate_input  # This will fail
+    })
+    return {&quot;name&quot;: response}</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">class DataProcessor:
+    def __init__(self, config):
+        self.config = config
+
+def node_a(state: State):
+    processor = DataProcessor({&quot;mode&quot;: &quot;strict&quot;})
+
+    # ❌ Bad: passing a class instance to interrupt
+    # The instance cannot be serialized
+    response = interrupt({
+        &quot;question&quot;: &quot;Enter data to process&quot;,
+        &quot;processor&quot;: processor  # This will fail
+    })
+    return {&quot;result&quot;: response}</code></pre></div>
+<h3 id="interrupt-之前调用的副作用必须幂等"><code>interrupt</code> 之前调用的副作用必须幂等</h3>
+<p>由于中断通过重跑其所在节点来工作，<a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 之前执行的副作用应当（最好）幂等。幂等指同一操作可多次执行，而结果不超过首次执行的影响。</p>
+<p>例如节点中可能有更新记录的 API 调用；若在该调用之后调用 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a>，恢复时节点会多次重跑，可能覆盖初始更新或产生重复记录。</p>
+<ul>
+<li>✅ 在 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 之前使用幂等操作</li>
+<li>✅ 把副作用放在 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 调用之后</li>
+<li>✅ 尽可能把副作用拆到独立节点</li>
+<li>✅ 长时间中断后，在执行变更性副作用前重新读取外部状态（价格、库存、策略），不要假设暂停前的世界仍然有效</li>
+</ul>
+<p>在下面的批准后执行示例中，副作用仅在批准成功时运行；若节点在提交副作用后、完成前失败，重试节点仍可能重复该副作用，请使用幂等操作或在外部系统去重写入。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">def node_a(state: State):
+    # ✅ Good: using upsert operation which is idempotent
+    # Running this multiple times will have the same result
+    db.upsert_user(
+        user_id=state[&quot;user_id&quot;],
+        status=&quot;pending_approval&quot;
+    )
+
+    approved = interrupt(&quot;Approve this change?&quot;)
+
+    return {&quot;approved&quot;: approved}</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">def node_a(state: State):
+    # ✅ Good: placing side effect after the interrupt
+    # Approval gates this side effect; retries still need idempotency
+    approved = interrupt(&quot;Approve this change?&quot;)
+
+    if approved:
+        db.create_audit_log(
+            user_id=state[&quot;user_id&quot;],
+            action=&quot;approved&quot;
+        )
+
+    return {&quot;approved&quot;: approved}</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">def approval_node(state: State):
+    # ✅ Good: only handling the interrupt in this node
+    approved = interrupt(&quot;Approve this change?&quot;)
+
+    return {&quot;approved&quot;: approved}
+
+def notification_node(state: State):
+    # ✅ Good: side effect happens in a separate node
+    # Approval gates this side effect; retries still need idempotency
+    if (state.approved):
+        send_notification(
+            user_id=state[&quot;user_id&quot;],
+            status=&quot;approved&quot;
+        )
+
+    return state</code></pre></div>
+<ul>
+<li>🔴 不要在 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 之前执行非幂等操作</li>
+<li>🔴 不要未检查存在性就创建新记录</li>
+</ul>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">def node_a(state: State):
+    # ❌ Bad: creating a new record before interrupt
+    # This will create duplicate records on each resume
+    audit_id = db.create_audit_log({
+        &quot;user_id&quot;: state[&quot;user_id&quot;],
+        &quot;action&quot;: &quot;pending_approval&quot;,
+        &quot;timestamp&quot;: datetime.now()
+    })
+
+    approved = interrupt(&quot;Approve this change?&quot;)
+
+    return {&quot;approved&quot;: approved, &quot;audit_id&quot;: audit_id}</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">def node_a(state: State):
+    # ❌ Bad: appending to a list before interrupt
+    # This will add duplicate entries on each resume
+    db.append_to_history(state[&quot;user_id&quot;], &quot;approval_requested&quot;)
+
+    approved = interrupt(&quot;Approve this change?&quot;)
+
+    return {&quot;approved&quot;: approved}</code></pre></div>
+<h3 id="当审批在图外部进行时">当审批在图外部进行时</h3>
+<p>某些工作流使用外部系统负责审批与作业执行。此时应把恢复值视为「操作员已返回」的确认，而非审批决定本身。</p>
+<ul>
+<li>在一个节点中提交受治理作业，并在单独的中断前保存其标识符检查点。</li>
+<li>恢复时查看该作业在外部系统中的状态；若仍在等待审批，再次调用 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a>，而不是提交新作业。</li>
+<li>若暂停期间权限可能变化，执行获批动作前确认权限仍然有效；若撤销必须立即生效，请在副作用提交处强制检查。</li>
+<li>若请求内容发生变化，提交新的受治理作业，而不是通过恢复载荷改写原作业。</li>
+</ul>
+<h2 id="与作为函数使用的子图配合">与作为函数使用的子图配合</h2>
+<p>在节点内调用子图且触发 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 时，父图会从调用子图、触发中断的那个<strong>节点开头</strong>恢复；同样，<strong>子图</strong>也会从调用 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 的节点开头恢复。</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">def node_in_parent_graph(state: State):
+    some_code()  # &lt;-- This will re-execute when resumed
+    # Invoke a subgraph as a function.
+    # The subgraph contains an `interrupt` call.
+    subgraph_result = subgraph.invoke(some_input)
+    # ...
+
+def node_in_subgraph(state: State):
+    some_other_code()  # &lt;-- This will also re-execute when resumed
+    result = interrupt(&quot;What&#x27;s your name?&quot;)
+    # ...</code></pre></div>
+<h2 id="用中断调试">用中断调试</h2>
+<p>调试与测试图时，可用静态中断作为断点，逐节点单步执行。静态中断在节点执行前或后的指定点触发，可在编译图时通过 <code>interrupt_before</code> 与 <code>interrupt_after</code> 设置。</p>
+<div class="callout callout-note"><div class="callout-title">NOTE</div>
+<div class="callout-body">静态中断<strong>不推荐</strong>用于人在回路工作流，请使用 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 函数。</div>
+</div>
+<div class="tab-label">编译时</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">graph = builder.compile(
+interrupt_before=[&quot;node_a&quot;],  # [!code highlight]
+interrupt_after=[&quot;node_b&quot;, &quot;node_c&quot;],  # [!code highlight]
+checkpointer=checkpointer,
+)
+
+# Pass a thread ID to the graph
+config = {
+&quot;configurable&quot;: {
+&quot;thread_id&quot;: &quot;some_thread&quot;
+}
+}
+
+# Run the graph until the breakpoint
+graph.invoke(inputs, config=config)  # [!code highlight]
+
+# Resume the graph
+graph.invoke(None, config=config)  # [!code highlight]</code></pre></div>
+<div class="callout callout-note"><div class="callout-body">1. 断点在 <code>compile</code> 时设置。<br>2. <code>interrupt_before</code> 指定执行前要暂停的节点。<br>3. <code>interrupt_after</code> 指定执行后要暂停的节点。<br>4. 启用断点需要检查点保存器。<br>5. 图运行至命中第一个断点。<br>6. 传入 <code>None</code> 作为输入恢复图，运行至下一个断点。</div></div>
+<div class="tab-label">运行时</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">config = {
+&quot;configurable&quot;: {
+&quot;thread_id&quot;: &quot;some_thread&quot;
+}
+}
+
+# Run the graph until the breakpoint
+graph.invoke(
+inputs,
+interrupt_before=[&quot;node_a&quot;],  # [!code highlight]
+interrupt_after=[&quot;node_b&quot;, &quot;node_c&quot;],  # [!code highlight]
+config=config,
+)
+
+# Resume the graph. Pass the same interrupt settings again.
+graph.invoke(
+None,
+interrupt_before=[&quot;node_a&quot;],  # [!code highlight]
+interrupt_after=[&quot;node_b&quot;, &quot;node_c&quot;],  # [!code highlight]
+config=config,
+)</code></pre></div>
+<div class="callout callout-note"><div class="callout-body">1. 在每次 <code>invoke</code> 调用中传入 <code>interrupt_before</code> 与 <code>interrupt_after</code>，这些是运行时设置，不会跨调用持久。<br>2. <code>interrupt_before</code> 指定执行前要暂停的节点。<br>3. <code>interrupt_after</code> 指定执行后要暂停的节点。<br>4. 图运行至命中第一个断点。<br>5. 传入 <code>None</code> 作为输入并附带相同中断设置来恢复，图运行至下一个断点；若恢复时省略中断设置，则不再带这些断点继续执行。</div></div>
+<div class="callout callout-tip"><div class="callout-title">TIP</div>
+<div class="callout-body">要调试中断，可使用 <a href="observability.html">LangSmith</a>。</div>
+</div>
+<h3 id="使用-langsmith-studio">使用 LangSmith Studio</h3>
+<p>可在 <a href="studio.html">LangSmith Studio</a> 的界面中先为图设置静态中断再运行，也可在执行的任意时刻查看图状态。</p>
+<p><img src="https://mintcdn.com/langchain-5e9cc07a/dL5Sn6Cmy9pwtY0V/oss/images/static-interrupt.png?fit=max&amp;amp;auto=format&amp;amp;n=dL5Sn6Cmy9pwtY0V&amp;amp;q=85&amp;amp;s=5aa4e7cea2ab147cef5b4e210dd6c4a1" alt="image" loading="lazy"></p></article>
+<div class="pager"><a class="pager-link" href="streaming.html"><span>← 上一篇</span><strong>Streaming</strong></a><a class="pager-link next" href="use-time-travel.html"><span>下一篇 →</span><strong>Time travel</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#用-interrupt-暂停">用 <code>interrupt</code> 暂停</a></li><li class="toc-l2"><a href="#恢复中断">恢复中断</a></li><li class="toc-l2"><a href="#定义中断响应模式">定义中断响应模式</a></li><li class="toc-l2"><a href="#常见模式">常见模式</a></li><li class="toc-l3"><a href="#带人在回路hitl中断的流式输出">带人在回路（HITL）中断的流式输出</a></li><li class="toc-l3"><a href="#处理多个中断">处理多个中断</a></li><li class="toc-l3"><a href="#批准或拒绝">批准或拒绝</a></li><li class="toc-l3"><a href="#审阅与编辑状态">审阅与编辑状态</a></li><li class="toc-l3"><a href="#工具中的中断">工具中的中断</a></li><li class="toc-l3"><a href="#校验人工输入">校验人工输入</a></li><li class="toc-l2"><a href="#中断规则">中断规则</a></li><li class="toc-l3"><a href="#不要用-tryexcept-包裹-interrupt-调用">不要用 try/except 包裹 <code>interrupt</code> 调用</a></li><li class="toc-l3"><a href="#不要改变节点内-interrupt-调用的顺序">不要改变节点内 <code>interrupt</code> 调用的顺序</a></li><li class="toc-l3"><a href="#不要在-interrupt-调用中返回复杂值">不要在 <code>interrupt</code> 调用中返回复杂值</a></li><li class="toc-l3"><a href="#interrupt-之前调用的副作用必须幂等"><code>interrupt</code> 之前调用的副作用必须幂等</a></li><li class="toc-l3"><a href="#当审批在图外部进行时">当审批在图外部进行时</a></li><li class="toc-l2"><a href="#与作为函数使用的子图配合">与作为函数使用的子图配合</a></li><li class="toc-l2"><a href="#用中断调试">用中断调试</a></li><li class="toc-l3"><a href="#使用-langsmith-studio">使用 LangSmith Studio</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

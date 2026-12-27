@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>向后兼容性 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a class="active" href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>向后兼容性</span></div>
+<article><h1 id="向后兼容性">向后兼容性</h1>
+<div class="callout callout-note"><div class="callout-body">在不中断运行中任务的前提下，更新生产环境中的 LangGraph 图代码。</div></div>
+<p>生产环境中的软件总要变化：新需求、缺陷修复和重构最终都会落到你的图代码里。由于 LangGraph 会用最新部署的图，去处理已有线程 <a href="persistence.html">persisted</a> 的状态，你发布的每一次变更，对已有检查点而言实际上都是一次向后兼容的 API 变更。</p>
+<p>与把一次运行固定在启动代码版本上的工作流引擎不同，LangGraph 会把最新图立即应用到<em>所有</em>线程，包括新线程和从检查点恢复的线程。这很方便：缺陷修复能直接作用于进行中的对话与智能体，无需额外操作。但这也意味着你必须考虑每项变更如何与基于旧代码启动的运行交互。</p>
+<p>需要留意的兼容性问题大致有三类，按遇到概率排序：</p>
+<ol>
+<li><a href="#技术兼容性">Technical compatibility</a>：最常见，新代码必须仍能加载并执行既有 State。</li>
+<li><a href="#业务兼容性">Business compatibility</a>：较少见，即使代码变了，已有运行仍应沿用旧业务逻辑。</li>
+<li><a href="#非确定性">Non-determinism</a>：仅适用于 <a href="functional-api.html">函数式 API</a>。</li>
+</ol>
+<div class="callout callout-tip"><div class="callout-title">TIP</div>
+<div class="callout-body">关于运行时默认支持哪些图拓扑与状态变更的简要总结，见 <a href="graph-api.html#graph-migrations">Graph migrations</a>。本页其余部分介绍当变更超出支持范围时可采用的做法。</div>
+</div>
+<h2 id="技术兼容性">技术兼容性</h2>
+<p>技术兼容性相当于微服务中的破坏性 API 变更。这里的「API」指图代码与 <a href="checkpointers.html#checkpointer-libraries">检查点保存器</a> 为已有线程持久化的数据之间的契约。线程恢复时，LangGraph 会反序列化已保存状态，按名称分派给节点，并期望节点返回符合状态模式的值。</p>
+<p>常见的技术性破坏：</p>
+<ul>
+<li><strong>重命名或删除节点</strong>，而线程正暂停在该节点或即将进入该节点（例如停在 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a>，或由已保存检查点的条件边仍路由到旧名称）。恢复时 LangGraph 按保存的名称找不到节点，运行失败。恢复的起点是执行停止所在节点的开头，因此缺失节点就无从恢复。</li>
+<li><strong>重命名或删除 State 键</strong>，而较旧的检查点仍包含该键，或下游节点仍在读取它。</li>
+<li><strong>收紧 State 字段</strong>，例如把 <code>Optional</code> 字段设为必填、收窄类型，或新增无默认值的必填字段。已有检查点将无法满足新模式。</li>
+</ul>
+<p>边拓扑本身<em>不会</em>持久化到检查点中。在仍然存在的节点之间增删改或重路由边，对进行中的线程是安全的。按 <a href="graph-api.html#graph-migrations">Graph migrations</a> 的总结，唯一可能破坏中断线程的拓扑变更是重命名或删除节点。</p>
+<h3 id="推荐模式">推荐模式</h3>
+<ul>
+<li>以 <code>NotRequired</code>（或 <code>Optional[...] = None</code>）方式新增状态字段，使旧检查点仍能通过校验。</li>
+</ul>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">  from typing import NotRequired
+  from typing_extensions import TypedDict
+
+  class State(TypedDict):
+      messages: list
+      summary: NotRequired[str]  # [!code ++]</code></pre></div>
+<ul>
+<li>把删除视为弃用。即使没有节点再读取该字段，也至少保留一个排空周期，让已有检查点继续能够加载。</li>
+</ul>
+<ul>
+<li>通过「先增后删」完成重命名：新旧字段或节点并存，在弃用窗口内双写或同时路由，确认没有进行中的线程依赖旧对象后再移除。</li>
+</ul>
+<ul>
+<li>让节点函数容忍未知键：<code>TypedDict</code> 在运行时忽略多余键，因此旧代码版本遗留的状态不会报错，除非节点显式读取了缺失的键。</li>
+</ul>
+<ul>
+<li>全量发布前，用 <a href="use-time-travel.html">time travel</a> 和 <a href="https://reference.langchain.com/python/langgraph/graphs/#langgraph.graph.state.CompiledStateGraph.get_state" target="_blank" rel="noopener noreferrer"><code>graph.get_state</code></a> 在预发布环境中用新代码抽查已有线程。</li>
+</ul>
+<h3 id="检测进行中的线程">检测进行中的线程</h3>
+<p>在删除节点、重命名 State 键或做其他旧线程无法容忍的变更之前，你需要确认是否仍有线程停留在即将下线的代码版本上。LangGraph 本身不维护线程状态的搜索索引，因此答案取决于图的运行位置。</p>
+<p><strong>如果你 <a href="https://docs.langchain.com/langsmith/deploy-overview.md" target="_blank" rel="noopener noreferrer">deploy to LangSmith</a></strong>：使用 Agent Server 的线程搜索按状态过滤，<code>status</code> 字段支持 <code>idle</code>、<code>busy</code>、<code>interrupted</code> 和 <code>error</code>，可批量查询 <code>interrupted</code> 或 <code>busy</code> 线程，并可用元数据过滤进一步缩小范围，见 <a href="https://docs.langchain.com/langsmith/use-threads.md#filter-by-thread-status" target="_blank" rel="noopener noreferrer">Filter by thread status</a> 与 <a href="https://docs.langchain.com/langsmith/use-threads.md#list-threads" target="_blank" rel="noopener noreferrer">List threads</a>。</p>
+<p><strong>任何运行 LangGraph 的环境</strong>：使用 <a href="observability.html">LangSmith tracing</a> 监控生产环境中哪些节点正在被进入和退出，这是判断某节点或状态字段是否仍可达的最可靠信号。</p>
+<p><strong>当你已经知道 <code>thread_id</code></strong>：直接检查该线程：</p>
+<ul>
+<li><a href="https://reference.langchain.com/python/langgraph/graphs/#langgraph.graph.state.CompiledStateGraph.get_state" target="_blank" rel="noopener noreferrer"><code>graph.get_state(config)</code></a> 返回最新检查点，包括线程暂停在哪个节点以及待处理的中断。</li>
+<li><a href="https://reference.langchain.com/python/langgraph/graphs/#langgraph.graph.state.CompiledStateGraph.get_state_history" target="_blank" rel="noopener noreferrer"><code>graph.get_state_history(config)</code></a> 返回该线程按时间排序的完整检查点列表。</li>
+</ul>
+<p>拿不准时，保留已弃用的节点或字段，直到 Agent Server 线程列表与追踪记录都显示其上不再有任何活动。</p>
+<h2 id="业务兼容性">业务兼容性</h2>
+<p>有时变更在技术上是有效的（所有既有检查点仍能加载、所有节点仍能解析），但新图的<em>语义</em>与旧图不同。新行为对新线程是正确的，你也不希望将其追溯应用到按旧逻辑启动的线程上。</p>
+<p>例如，假设你的图运行 <code>intake → triage → respond</code>，现在决定在 <code>triage</code> 与 <code>respond</code> 之间插入一个新的 <code>policy_check</code> 步骤：</p>
+<ul>
+<li>已经走过 <code>triage</code> 的线程应直接前往 <code>respond</code>（旧流程）。</li>
+<li>新线程应走完整的新流程。</li>
+</ul>
+<p>推荐模式是在线程启动时把相应的<em>行为版本</em>记录到状态中，再用 <a href="graph-api.html#conditional-edges">conditional edge</a> 按该版本分支：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import NotRequired
+from typing_extensions import TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+
+class State(TypedDict):
+    request: str
+    flow_version: NotRequired[int]
+    response: NotRequired[str]
+
+
+def intake(state: State) -&gt; dict:
+    # Stamp new threads with the current flow version. Existing threads
+    # that resume past `intake` keep whatever value was already saved.
+    return {&quot;flow_version&quot;: state.get(&quot;flow_version&quot;, 2)}
+
+
+def triage(state: State) -&gt; dict: ...
+def policy_check(state: State) -&gt; dict: ...
+def respond(state: State) -&gt; dict: ...
+
+
+def after_triage(state: State) -&gt; str:
+    if state.get(&quot;flow_version&quot;, 1) &gt;= 2:
+        return &quot;policy_check&quot;
+    return &quot;respond&quot;
+
+
+builder = StateGraph(State)
+builder.add_node(&quot;intake&quot;, intake)
+builder.add_node(&quot;triage&quot;, triage)
+builder.add_node(&quot;policy_check&quot;, policy_check)
+builder.add_node(&quot;respond&quot;, respond)
+builder.add_edge(START, &quot;intake&quot;)
+builder.add_edge(&quot;intake&quot;, &quot;triage&quot;)
+builder.add_conditional_edges(&quot;triage&quot;, after_triage, [&quot;policy_check&quot;, &quot;respond&quot;])
+builder.add_edge(&quot;policy_check&quot;, &quot;respond&quot;)
+builder.add_edge(&quot;respond&quot;, END)
+
+graph = builder.compile()</code></pre></div>
+<p>在 <code>triage</code> 之后恢复的旧线程会从已保存状态读取 <code>flow_version</code>（或回退到 v1 默认值）并跳过 <code>policy_check</code>；新线程从 <code>intake</code> 开始，被打上 <code>flow_version=2</code> 标记并走新路径。所有 v1 线程完成后，即可移除版本标记与条件边。</p>
+<p>此模式只有在<em>线程启动时</em>设置版本才有效，且必须早于任何需要版本化的分支；设置得太晚，已有线程在需要时就没有这个值。</p>
+<h2 id="非确定性">非确定性</h2>
+<p>此类问题仅适用于 <a href="functional-api.html">函数式 API</a>，以及 <a href="graph-api.html">图 API</a> <strong>节点</strong>内部的 <a href="functional-api.html#task"><strong>tasks</strong></a> 或 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 调用。普通图 API <strong>节点</strong>在恢复时会 <a href="graph-api.html#re-execution-and-idempotency">re-run from the start of the node function</a>，只需把副作用设计成幂等，除非你在该<strong>节点</strong>中使用了 <strong>tasks</strong> 或 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a>，否则无需保持任务调用顺序。</p>
+<p>函数式 API 的 <strong>entrypoint</strong> 会编译为单个 <strong>node</strong>，运行恢复时从头重放 entrypoint 主体，并用缓存的 <a href="https://reference.langchain.com/python/langgraph/func/task" target="_blank" rel="noopener noreferrer"><code>@task</code></a> 结果跳过已完成的工作。两类变更会破坏这一模型：</p>
+<ul>
+<li><strong>在恢复点之前增删改或重排 <code>@task</code> 调用或 <a href="https://reference.langchain.com/python/langgraph/types/interrupt" target="_blank" rel="noopener noreferrer"><code>interrupt</code></a> 调用</strong>。LangGraph 按调用在重放中的位置匹配缓存结果与恢复值，位置偏移可能导致把错误的缓存值用于不同的调用。</li>
+<li><strong>在 <code>@task</code> 之外引入非确定性操作</strong>，例如 <code>time.time()</code>、<code>random.random()</code> 或直接写在 entrypoint 主体里的网络调用。重放时这些操作会产生与首次运行不同的值，从而改变控制流。</li>
+</ul>
+<p>含示例的深入讨论见函数式 API 指南中的 <a href="functional-api.html#determinism">确定性</a> 与 <a href="functional-api.html#common-pitfalls">Common pitfalls</a>。</p>
+<p>如果需要对已有进行中运行的 <code>@entrypoint</code> 做较大代码变更，最稳妥的做法是：</p>
+<ul>
+<li>等进行中的运行全部排空后再部署变更。</li>
+<li>把任何新逻辑包装在新的 <code>@task</code> 中，使其结果独立保存检查点。</li>
+<li>在 <code>langgraph.json</code> 中以新图名注册新 entrypoint 来承载新行为，并把新线程路由过去。</li>
+</ul></article>
+<div class="pager"><a class="pager-link" href="test.html"><span>← 上一篇</span><strong>Test</strong></a><a class="pager-link next" href="studio.html"><span>下一篇 →</span><strong>LangSmith Studio</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#技术兼容性">技术兼容性</a></li><li class="toc-l3"><a href="#推荐模式">推荐模式</a></li><li class="toc-l3"><a href="#检测进行中的线程">检测进行中的线程</a></li><li class="toc-l2"><a href="#业务兼容性">业务兼容性</a></li><li class="toc-l2"><a href="#非确定性">非确定性</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

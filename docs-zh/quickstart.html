@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>快速入门 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a class="active" href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>快速入门</span></div>
+<article><h1 id="快速入门">快速入门</h1>
+<p>本快速入门演示如何用 LangGraph 图 API 构建一个计算器智能体。</p>
+<p>已有智能体并想部署？见 <a href="https://docs.langchain.com/langsmith/agent-server.md" target="_blank" rel="noopener noreferrer">LangSmith Agent Server</a>。</p>
+<div class="callout callout-tip"><div class="callout-title">TIP</div>
+<div class="callout-body"><strong>使用 AI 编码助手？</strong><br>* 安装 <a href="https://docs.langchain.com/use-these-docs.md" target="_blank" rel="noopener noreferrer">LangChain Docs MCP servers</a>，让你的智能体能够访问最新的 LangChain 文档与示例。<br>连接 LangChain 文档 MCP 服务器<br>将这两个 LangChain 文档 MCP 服务器连接到我的编码智能体，以便它查询最新的 LangChain、LangGraph 和 LangSmith 文档与 API 参考。<br>要添加的服务器：<br>* <code>docs-langchain</code>: <a href="https://docs.langchain.com/mcp" target="_blank" rel="noopener noreferrer">https://docs.langchain.com/mcp</a><br>* <code>reference-langchain</code>: <a href="https://reference.langchain.com/mcp" target="_blank" rel="noopener noreferrer">https://reference.langchain.com/mcp</a><br>检测我正在使用的智能体或编辑器（Claude Code、Cursor、Codex CLI、Claude Desktop、Deep Agents Code、VS Code、Antigravity 或其他兼容 MCP 的客户端），并使用 <a href="https://docs.langchain.com/use-these-docs.md" target="_blank" rel="noopener noreferrer">https://docs.langchain.com/use-these-docs.md</a> 中对应的配置：<br>* Claude Code：为每个服务器运行 <code>claude mcp add --transport http</code>（默认项目级；仅当我要求全局访问时才使用 <code>--scope user</code>）。<br>* Codex CLI：对每个服务器 URL 运行 <code>codex mcp add</code>。<br>* Cursor、Deep Agents Code、VS Code 或 Antigravity：按该页面针对我客户端给出的字段名，把两项配置合并进 MCP 设置 JSON。<br>* Claude Desktop：在 Settings &gt; Connectors 下添加这两个 URL。<br>不要编造其他 MCP URL。配置完成后，确认两个服务器都已列出且可访问。<br>* 安装 <a href="https://github.com/langchain-ai/langchain-skills" target="_blank" rel="noopener noreferrer">LangChain Skills</a>，提升智能体在 LangChain 生态任务上的表现。<br>安装 LangChain Skills<br>为我的编码智能体安装 LangChain Skills，使其在 LangChain、LangGraph、Deep Agents 以及 LangSmith 追踪与评估任务上表现更好。<br>检测我正在使用的编码智能体，然后从 <a href="https://github.com/langchain-ai/langchain-skills" target="_blank" rel="noopener noreferrer">https://github.com/langchain-ai/langchain-skills</a> 安装。<br>优先使用插件，它把技能与 LangChain 文档及 API 参考 MCP 服务器打包在一起：<br>* Claude Code：运行 <code>claude plugin install langchain-skills --marketplace langchain-ai/langchain-skills</code>。在早于 v2.1.292 的 Claude Code 版本上，运行 <code>/plugin marketplace add langchain-ai/langchain-skills</code>，然后在会话中运行 <code>/plugin install langchain-skills@langchain-skills</code>。<br>* Codex：运行 <code>codex plugin marketplace add langchain-ai/langchain-skills</code>，然后运行 <code>codex plugin add langchain-skills@langchain-skills</code>。<br>* Deep Agents Code：运行 <code>dcode plugin marketplace add langchain-ai/langchain-skills</code>，然后运行 <code>dcode plugin install langchain-skills@langchain-skills</code>。<br>对于其他支持 Agent Skills 的智能体，只安装技能：</div>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">npx skills add langchain-ai/langchain-skills --skill &#x27;*&#x27; --yes</code></pre></div>
+<div class="callout-body">如果我要全局安装，请加上 <code>--global</code>。若我已从已弃用的 <code>langsmith-skills</code> 仓库安装过技能，请先按该仓库 README 中的迁移步骤移除它们。<br>不要编造其他技能包名或安装 URL。安装完成后告诉我启动新的智能体会话，再确认技能可用。</div>
+</div>
+<h2 id="前置条件">前置条件</h2>
+<p>开始之前，请确保已拥有某个模型提供方（例如 Gemini、Anthropic、OpenAI）的 API 密钥。 所有可用提供方见 <a href="https://docs.langchain.com/oss/python/integrations/chat.md" target="_blank" rel="noopener noreferrer">chat model integrations</a>。</p>
+<p>如果使用 <a href="https://docs.langchain.com/langsmith/llm-gateway.md" target="_blank" rel="noopener noreferrer">LangSmith Gateway</a>，可以 <a href="https://docs.langchain.com/langsmith/llm-gateway-quickstart.md" target="_blank" rel="noopener noreferrer">bring your own provider keys</a> 或使用 <a href="https://docs.langchain.com/langsmith/llm-gateway-credits.md" target="_blank" rel="noopener noreferrer">Gateway Credits</a> 在无提供方密钥的情况下访问模型。</p>
+<h2 id="环境设置">环境设置</h2>
+<p>安装 <code>langgraph</code>、<code>langchain</code> 和 <code>langchain-anthropic</code>：</p>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">pip install -U langgraph langchain langchain-anthropic</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">uv add langgraph langchain langchain-anthropic</code></pre></div>
+<p>本例使用 Anthropic。在 shell 或 <code>.env</code> 文件中设置 API 密钥：</p>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">export ANTHROPIC_API_KEY=&quot;your-api-key&quot;</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">ANTHROPIC_API_KEY=your-api-key</code></pre></div>
+<p>要使用其他提供方，请参阅 <a href="https://docs.langchain.com/oss/python/integrations/chat.md" target="_blank" rel="noopener noreferrer">chat model integrations</a> 并相应调整下一步中的模型初始化。</p>
+<h2 id="构建智能体">构建智能体</h2>
+<p>模型可以调用工具，随后智能体再次调用模型，直到返回最终答案。</p>
+<p>创建一个文件，把下面每一步的代码依次追加到前一步之后。</p>
+<p>概念说明见 <a href="graph-api.html">Graph API overview</a>。</p>
+<p>构建 LangGraph 图 API 计算器快速入门</p>
+<p>按照 LangGraph 快速入门，在当前工作目录中使用图 API 构建一个 LangGraph 计算器智能体。</p>
+<h2 id="第-1-步阅读指南">第 1 步：阅读指南</h2>
+<p>检测本项目使用 Python 还是 TypeScript/JavaScript，获取并遵循对应页面，以其为包名、模型字符串和代码的权威来源：</p>
+<ul>
+<li>Python：<a href="quickstart.html">https://docs.langchain.com/oss/python/langgraph/quickstart.md</a></li>
+<li>TypeScript：<a href="quickstart.html">https://docs.langchain.com/oss/javascript/langgraph/quickstart.md</a></li>
+</ul>
+<h2 id="第-2-步安装依赖">第 2 步：安装依赖</h2>
+<p>使用本项目已有的包管理器安装本快速入门所需的包。</p>
+<h2 id="第-3-步配置模型凭据">第 3 步：配置模型凭据</h2>
+<p>本快速入门默认使用 Anthropic。检查是否已设置 <code>ANTHROPIC_API_KEY</code>；若未设置，请让用户创建密钥并在 shell 或 <code>.env</code> 文件中设置，然后停止并等待确认。不要编造、硬编码或提交 API 密钥。</p>
+<h2 id="第-4-步实现计算器智能体">第 4 步：实现计算器智能体</h2>
+<p>按指南定义工具与模型，再定义图 API 的状态、节点、边和编译后的图。</p>
+<h2 id="第-5-步可选-langsmith-追踪">第 5 步：可选 LangSmith 追踪</h2>
+<p>询问用户是否需要追踪。若需要，请让用户自行设置 <code>LANGSMITH_TRACING=true</code> 与 <code>LANGSMITH_API_KEY</code>，不要编造 LangSmith 密钥。</p>
+<h2 id="第-6-步运行智能体">第 6 步：运行智能体</h2>
+<p>用指南中的示例算术查询调用智能体并打印最终结果。</p>
+<h2 id="规则">规则</h2>
+<ul>
+<li>严格限定在本快速入门范围内。除非用户要求，不要添加部署、评估或无关框架。</li>
+<li>优先采用所获取指南中的结构，不要自行发明其他智能体模式。</li>
+<li>遇到密钥、提供方选择或项目约定不明确时，请询问而不要猜测。</li>
+</ul>
+<h2 id="1-定义工具与模型">1. 定义工具与模型</h2>
+<p>本例使用 Claude Sonnet 模型，并定义加法、乘法和除法工具。</p>
+<p>为智能体创建一个文件（<code>agent.py</code> 或 <code>agent.ts</code>），添加以下内容：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain.tools import tool
+from langchain.chat_models import init_chat_model
+
+model = init_chat_model(
+    &quot;claude-sonnet-4-6&quot;,
+    temperature=0
+)
+
+# Define tools
+@tool
+def multiply(a: int, b: int) -&gt; int:
+    &quot;&quot;&quot;Multiply `a` and `b`.
+
+    Args:
+        a: First int
+        b: Second int
+    &quot;&quot;&quot;
+    return a * b
+
+@tool
+def add(a: int, b: int) -&gt; int:
+    &quot;&quot;&quot;Adds `a` and `b`.
+
+    Args:
+        a: First int
+        b: Second int
+    &quot;&quot;&quot;
+    return a + b
+
+@tool
+def divide(a: int, b: int) -&gt; float:
+    &quot;&quot;&quot;Divide `a` and `b`.
+
+    Args:
+        a: First int
+        b: Second int
+    &quot;&quot;&quot;
+    return a / b
+
+# Augment the LLM with tools
+tools = [add, multiply, divide]
+tools_by_name = {tool.name: tool for tool in tools}
+model_with_tools = model.bind_tools(tools)</code></pre></div>
+<h2 id="2-定义状态">2. 定义状态</h2>
+<p>图的状态存放消息以及 LLM 调用次数。</p>
+<p>在工具与模型代码下方添加：</p>
+<div class="callout callout-tip"><div class="callout-title">TIP</div>
+<div class="callout-body">LangGraph 中的状态会在智能体整个执行过程中持续存在。<br>带有 <code>operator.add</code> 的 <code>Annotated</code> 类型会把新消息追加到列表，而不是替换列表。</div>
+</div>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain.messages import AnyMessage
+from typing_extensions import TypedDict, Annotated
+import operator
+
+class MessagesState(TypedDict):
+    messages: Annotated[list[AnyMessage], operator.add]
+    llm_calls: int</code></pre></div>
+<h2 id="3-定义模型节点">3. 定义模型节点</h2>
+<p>模型节点调用 LLM，并决定是否调用工具。</p>
+<p>在状态模式下方添加：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain.messages import SystemMessage
+
+def llm_call(state: dict):
+    &quot;&quot;&quot;LLM decides whether to call a tool or not&quot;&quot;&quot;
+
+    return {
+        &quot;messages&quot;: [
+            model_with_tools.invoke(
+                [
+                    SystemMessage(
+                        content=&quot;You are a helpful assistant tasked with performing arithmetic on a set of inputs.&quot;
+                    )
+                ]
+                + state[&quot;messages&quot;]
+            )
+        ],
+        &quot;llm_calls&quot;: state.get(&#x27;llm_calls&#x27;, 0) + 1
+    }</code></pre></div>
+<h2 id="4-定义工具节点">4. 定义工具节点</h2>
+<p>工具节点调用工具并返回结果。</p>
+<p>在模型节点下方添加：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain.messages import ToolMessage
+
+def tool_node(state: dict):
+    &quot;&quot;&quot;Performs the tool call&quot;&quot;&quot;
+
+    result = []
+    for tool_call in state[&quot;messages&quot;][-1].tool_calls:
+        tool = tools_by_name[tool_call[&quot;name&quot;]]
+        observation = tool.invoke(tool_call[&quot;args&quot;])
+        result.append(ToolMessage(content=observation, tool_call_id=tool_call[&quot;id&quot;]))
+    return {&quot;messages&quot;: result}</code></pre></div>
+<h2 id="5-定义结束逻辑">5. 定义结束逻辑</h2>
+<p>条件边函数根据 LLM 是否发起了工具调用，路由到工具节点或结束。</p>
+<p>在工具节点下方添加：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from typing import Literal
+from langgraph.graph import StateGraph, START, END
+
+def should_continue(state: MessagesState) -&gt; Literal[&quot;tool_node&quot;, END]:
+    &quot;&quot;&quot;Decide if we should continue the loop or stop based upon whether the LLM made a tool call&quot;&quot;&quot;
+
+    messages = state[&quot;messages&quot;]
+    last_message = messages[-1]
+
+    # If the LLM makes a tool call, then perform an action
+    if last_message.tool_calls:
+        return &quot;tool_node&quot;
+
+    # Otherwise, we stop (reply to the user)
+    return END</code></pre></div>
+<h2 id="6-构建并编译智能体">6. 构建并编译智能体</h2>
+<p>在路由函数下方添加。用 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph" target="_blank" rel="noopener noreferrer"><code>StateGraph</code></a> 构建图，用 <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph/compile" target="_blank" rel="noopener noreferrer"><code>compile</code></a> 编译：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python"># Build workflow
+agent_builder = StateGraph(MessagesState)
+
+# Add nodes
+agent_builder.add_node(&quot;llm_call&quot;, llm_call)
+agent_builder.add_node(&quot;tool_node&quot;, tool_node)
+
+# Add edges to connect nodes
+agent_builder.add_edge(START, &quot;llm_call&quot;)
+agent_builder.add_conditional_edges(
+    &quot;llm_call&quot;,
+    should_continue,
+    [&quot;tool_node&quot;, END]
+)
+agent_builder.add_edge(&quot;tool_node&quot;, &quot;llm_call&quot;)
+
+# Compile the agent
+agent = agent_builder.compile()</code></pre></div>
+<h2 id="7-配置-langsmith-追踪">7. 配置 LangSmith 追踪</h2>
+<p><a href="https://smith.langchain.com?utm_source=docs&amp;amp;utm_medium=cta&amp;amp;utm_campaign=langsmith-signup&amp;amp;utm_content=oss-langgraph-quickstart" target="_blank" rel="noopener noreferrer">LangSmith</a> 会在智能体运行时展示工具调用与模型响应。</p>
+<p>此步骤可选。在 <a href="https://smith.langchain.com?utm_source=docs&amp;amp;utm_medium=cta&amp;amp;utm_campaign=langsmith-signup&amp;amp;utm_content=oss-langgraph-quickstart" target="_blank" rel="noopener noreferrer">smith.langchain.com</a> 注册、创建 API 密钥，并在运行智能体前于 shell 中设置这些环境变量：</p>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">export LANGSMITH_TRACING=true
+export LANGSMITH_API_KEY=&quot;your-langsmith-api-key&quot;</code></pre></div>
+<h2 id="8-运行智能体">8. 运行智能体</h2>
+<p>在编译后的图下方添加：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langchain.messages import HumanMessage
+
+messages = [HumanMessage(content=&quot;Add 3 and 4.&quot;)]
+messages = agent.invoke({&quot;messages&quot;: messages})
+for m in messages[&quot;messages&quot;]:
+    m.pretty_print()</code></pre></div>
+<p>运行该文件：</p>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">python agent.py</code></pre></div>
+<p>你应该会看到人类消息、对 <code>add</code> 的工具调用、工具结果 <code>7</code>，以及最终助手回复。具体措辞因模型而异，但工具结果是 <code>7</code>。</p>
+<p>要核对自己的文件，可与完整示例对比：</p>
+<details class="accordion" open><summary>完整代码示例</summary>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python"># Step 2: Define tools and model
+
+from langchain.tools import tool
+from langchain.chat_models import init_chat_model
+
+
+model = init_chat_model(
+&quot;claude-sonnet-4-6&quot;,
+temperature=0
+)
+
+
+# Define tools
+@tool
+def multiply(a: int, b: int) -&gt; int:
+&quot;&quot;&quot;Multiply `a` and `b`.
+
+Args:
+a: First int
+b: Second int
+&quot;&quot;&quot;
+return a * b
+
+
+@tool
+def add(a: int, b: int) -&gt; int:
+&quot;&quot;&quot;Adds `a` and `b`.
+
+Args:
+a: First int
+b: Second int
+&quot;&quot;&quot;
+return a + b
+
+
+@tool
+def divide(a: int, b: int) -&gt; float:
+&quot;&quot;&quot;Divide `a` and `b`.
+
+Args:
+a: First int
+b: Second int
+&quot;&quot;&quot;
+return a / b
+
+
+# Augment the LLM with tools
+tools = [add, multiply, divide]
+tools_by_name = {tool.name: tool for tool in tools}
+model_with_tools = model.bind_tools(tools)
+
+# Step 3: Define state
+
+from langchain.messages import AnyMessage
+from typing_extensions import TypedDict, Annotated
+import operator
+
+
+class MessagesState(TypedDict):
+messages: Annotated[list[AnyMessage], operator.add]
+llm_calls: int
+
+# Step 4: Define model node
+from langchain.messages import SystemMessage
+
+
+def llm_call(state: MessagesState):
+&quot;&quot;&quot;LLM decides whether to call a tool or not&quot;&quot;&quot;
+
+return {
+&quot;messages&quot;: [
+model_with_tools.invoke(
+[
+SystemMessage(
+content=&quot;You are a helpful assistant tasked with performing arithmetic on a set of inputs.&quot;
+)
+]
++ state[&quot;messages&quot;]
+)
+],
+&quot;llm_calls&quot;: state.get(&#x27;llm_calls&#x27;, 0) + 1
+}
+
+
+# Step 5: Define tool node
+
+from langchain.messages import ToolMessage
+
+
+def tool_node(state: MessagesState):
+&quot;&quot;&quot;Performs the tool call&quot;&quot;&quot;
+
+result = []
+for tool_call in state[&quot;messages&quot;][-1].tool_calls:
+tool = tools_by_name[tool_call[&quot;name&quot;]]
+observation = tool.invoke(tool_call[&quot;args&quot;])
+result.append(ToolMessage(content=observation, tool_call_id=tool_call[&quot;id&quot;]))
+return {&quot;messages&quot;: result}
+
+# Step 6: Define end logic
+
+from typing import Literal
+from langgraph.graph import StateGraph, START, END
+
+
+# Conditional edge function to route to the tool node or end based upon whether the LLM made a tool call
+def should_continue(state: MessagesState) -&gt; Literal[&quot;tool_node&quot;, END]:
+&quot;&quot;&quot;Decide if we should continue the loop or stop based upon whether the LLM made a tool call&quot;&quot;&quot;
+
+messages = state[&quot;messages&quot;]
+last_message = messages[-1]
+
+# If the LLM makes a tool call, then perform an action
+if last_message.tool_calls:
+return &quot;tool_node&quot;
+
+# Otherwise, we stop (reply to the user)
+return END
+
+# Step 7: Build and compile the agent
+
+# Build workflow
+agent_builder = StateGraph(MessagesState)
+
+# Add nodes
+agent_builder.add_node(&quot;llm_call&quot;, llm_call)
+agent_builder.add_node(&quot;tool_node&quot;, tool_node)
+
+# Add edges to connect nodes
+agent_builder.add_edge(START, &quot;llm_call&quot;)
+agent_builder.add_conditional_edges(
+&quot;llm_call&quot;,
+should_continue,
+[&quot;tool_node&quot;, END]
+)
+agent_builder.add_edge(&quot;tool_node&quot;, &quot;llm_call&quot;)
+
+# Compile the agent
+agent = agent_builder.compile()
+
+
+# Step 8: Set up LangSmith tracing (optional)
+# export LANGSMITH_TRACING=true
+# export LANGSMITH_API_KEY=&quot;your-langsmith-api-key&quot;
+
+# Step 9: Run the agent
+from langchain.messages import HumanMessage
+messages = [HumanMessage(content=&quot;Add 3 and 4.&quot;)]
+messages = agent.invoke({&quot;messages&quot;: messages})
+for m in messages[&quot;messages&quot;]:
+m.pretty_print()</code></pre></div>
+<div class="accordion-body">[card] <a href="https://smith.langchain.com/public/8d85def4-7ae3-4a13-bdc0-e3972aedabcd/r" target="_blank" rel="noopener noreferrer">View example trace</a><br>打开本示例的公开 LangSmith 运行记录。</div>
+</details>
+<h2 id="下一步">下一步</h2>
+<p>现在你已有可运行的计算器智能体，可继续学习以下主题：</p>
+<ul>
+<li><strong>使用图 API 构建</strong>：<a href="use-graph-api.html">Build checklist for the Graph API</a> 与 <a href="thinking-in-graph-api.html">Thinking in the Graph API</a>。</li>
+<li><strong>添加持久化</strong>：使用 <a href="persistence.html">检查点保存器</a>，让运行可以跨会话暂停与恢复。</li>
+<li><strong>添加人在回路</strong>：用 <a href="interrupts.html">interrupts</a> 暂停以获取审批或修改。</li>
+<li><strong>流式输出结果</strong>：按 <a href="streaming.html">流式输出</a> 流式获取 token 与状态更新。</li>
+<li><strong>深入学习</strong>：<a href="workflows-agents.html">工作流与智能体</a>。</li>
+<li><strong>部署</strong>：使用 <a href="https://docs.langchain.com/langsmith/agent-server.md" target="_blank" rel="noopener noreferrer">LangSmith Agent Server</a> 托管智能体。</li>
+<li><strong>评估</strong>：使用 <a href="https://docs.langchain.com/langsmith/evaluation-quickstart.md" target="_blank" rel="noopener noreferrer">LangSmith evaluation</a> 测试行为。</li>
+</ul></article>
+<div class="pager"><a class="pager-link next" href="changelog.html"><span>下一篇 →</span><strong>Changelog</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#前置条件">前置条件</a></li><li class="toc-l2"><a href="#环境设置">环境设置</a></li><li class="toc-l2"><a href="#构建智能体">构建智能体</a></li><li class="toc-l2"><a href="#第-1-步阅读指南">第 1 步：阅读指南</a></li><li class="toc-l2"><a href="#第-2-步安装依赖">第 2 步：安装依赖</a></li><li class="toc-l2"><a href="#第-3-步配置模型凭据">第 3 步：配置模型凭据</a></li><li class="toc-l2"><a href="#第-4-步实现计算器智能体">第 4 步：实现计算器智能体</a></li><li class="toc-l2"><a href="#第-5-步可选-langsmith-追踪">第 5 步：可选 LangSmith 追踪</a></li><li class="toc-l2"><a href="#第-6-步运行智能体">第 6 步：运行智能体</a></li><li class="toc-l2"><a href="#规则">规则</a></li><li class="toc-l2"><a href="#1-定义工具与模型">1. 定义工具与模型</a></li><li class="toc-l2"><a href="#2-定义状态">2. 定义状态</a></li><li class="toc-l2"><a href="#3-定义模型节点">3. 定义模型节点</a></li><li class="toc-l2"><a href="#4-定义工具节点">4. 定义工具节点</a></li><li class="toc-l2"><a href="#5-定义结束逻辑">5. 定义结束逻辑</a></li><li class="toc-l2"><a href="#6-构建并编译智能体">6. 构建并编译智能体</a></li><li class="toc-l2"><a href="#7-配置-langsmith-追踪">7. 配置 LangSmith 追踪</a></li><li class="toc-l2"><a href="#8-运行智能体">8. 运行智能体</a></li><li class="toc-l2"><a href="#下一步">下一步</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

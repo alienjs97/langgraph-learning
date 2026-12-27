@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INVALID_CHAT_HISTORY（无效的聊天历史） · LangGraph 中文文档</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="../index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="../quickstart.html">Quickstart</a></li>
+<li><a href="../changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="../persistence.html">Persistence</a></li>
+<li><a href="../checkpointers.html">Checkpointers</a></li>
+<li><a href="../stores.html">Stores</a></li>
+<li><a href="../fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="../streaming.html">Streaming</a></li>
+<li><a href="../interrupts.html">Interrupts</a></li>
+<li><a href="../use-time-travel.html">Time travel</a></li>
+<li><a href="../add-memory.html">Memory</a></li>
+<li><a href="../use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="../workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="../thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="../use-graph-api.html">Build checklist</a></li>
+<li><a href="../graph-api.html">Graph API</a></li>
+<li><a href="../graph-api-state.html">Define and update state</a></li>
+<li><a href="../graph-api-control-flow.html">Control flow</a></li>
+<li><a href="../graph-api-send-command.html">Send and Command</a></li>
+<li><a href="../graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="../graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="../local-server.html">Local server</a></li>
+<li><a href="../application-structure.html">Application structure</a></li>
+<li><a href="../test.html">Test</a></li>
+<li><a href="../backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="../studio.html">LangSmith Studio</a></li>
+<li><a href="../ui.html">Build a chat UI</a></li>
+<li><a href="../deploy.html">Deployment</a></li>
+<li><a href="../observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="../frontend/overview.html">Overview</a></li>
+<li><a href="../frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="../frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="../functional-api.html">Functional API</a></li>
+<li><a href="../pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="../agentic-rag.html">agentic-rag</a></li>
+<li><a href="../case-studies.html">case-studies</a></li>
+<li><a href="../choosing-apis.html">choosing-apis</a></li>
+<li><a href="../errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a class="active" href="../errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="../errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="../errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="../errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="../errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="../event-streaming.html">event-streaming</a></li>
+<li><a href="../install.html">install</a></li>
+<li><a href="../overview.html">overview</a></li>
+<li><a href="../sql-agent.html">sql-agent</a></li>
+<li><a href="../thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="../use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="../index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="../index.html">首页</a> / <span>INVALID_CHAT_HISTORY（无效的聊天历史）</span></div>
+<article><h1 id="invalid_chat_history无效的聊天历史">INVALID_CHAT_HISTORY（无效的聊天历史）</h1>
+<p>当预构建的 <a href="https://reference.langchain.com/python/langchain/agents/factory/create_agent" target="_blank" rel="noopener noreferrer"><code>create_agent</code></a> 中的 <code>call_model</code> 图节点收到格式错误的消息列表时，会抛出此错误。具体来说，当存在 <code>AIMessages</code> 且带有 <code>tool_calls</code>（LLM 请求调用工具），却没有对应的 <a href="https://reference.langchain.com/python/langchain-core/messages/tool/ToolMessage" target="_blank" rel="noopener noreferrer"><code>ToolMessage</code></a>（要返回给 LLM 的工具调用结果）时，就属于格式错误。</p>
+<p>出现此错误可能有以下几种原因：</p>
+<ol>
+<li>调用图时手动传入了格式错误的消息列表，例如 <code>graph.invoke({'messages': [AIMessage(..., tool_calls=[...])]})</code></li>
+<li>图在收到 <code>tools</code> 节点的更新（即 <a href="https://reference.langchain.com/python/langchain-core/messages/tool/ToolMessage" target="_blank" rel="noopener noreferrer"><code>ToolMessage</code></a> 列表）之前就被中断了，</li>
+</ol>
+<p>而你在恢复调用时传入的输入不是 None 也不是 ToolMessage， 例如 <code>graph.invoke({'messages': [HumanMessage(...)]}, config)</code>。 这种中断可能由以下方式之一触发：</p>
+<ul>
+<li>你在 <code>create_agent</code> 中手动设置了 <code>interrupt_before = ['tools']</code></li>
+<li>某个工具抛出错误，且 <code>"tools"</code>（<a href="https://reference.langchain.com/python/langgraph/agents/#langgraph.prebuilt.tool_node.ToolNode" target="_blank" rel="noopener noreferrer"><code>ToolNode</code></a>）未处理该错误</li>
+</ul>
+<h2 id="排查方法">排查方法</h2>
+<p>可通过以下方式之一解决：</p>
+<ol>
+<li>不要用格式错误的消息列表调用图</li>
+<li>如果发生了中断（手动中断或出错导致），可以：</li>
+</ol>
+<ul>
+<li>提供与现有工具调用匹配的 <a href="https://reference.langchain.com/python/langchain-core/messages/tool/ToolMessage" target="_blank" rel="noopener noreferrer"><code>ToolMessage</code></a> 对象，并调用 <code>graph.invoke({'messages': [ToolMessage(...)]})</code>。</li>
+</ul>
+<p><strong>注意</strong>：这会把消息追加到历史记录中，并从 START 节点开始运行图。</p>
+<ul>
+<li>手动更新状态并从中断处恢复图：</li>
+</ul>
+<ol>
+<li>用 <code>graph.get_state(config)</code> 从图状态中获取最近的消息列表</li>
+<li>修改消息列表：从 AIMessage 中删除未得到答复的工具调用，</li>
+</ol>
+<p>或添加与未答复工具调用相匹配的 <a href="https://reference.langchain.com/python/langchain-core/messages/tool/ToolMessage" target="_blank" rel="noopener noreferrer"><code>ToolMessage</code></a> 对象（其 <code>tool_call_ids</code> 需对应）3. 用修改后的消息列表调用 <code>graph.update_state(config, {'messages': ...})</code> 4. 恢复图，例如调用 <code>graph.invoke(None, config)</code></p></article>
+<div class="pager"><a class="pager-link" href="../errors/GRAPH_RECURSION_LIMIT.html"><span>← 上一篇</span><strong>errors/GRAPH_RECURSION_LIMIT</strong></a><a class="pager-link next" href="../errors/INVALID_CONCURRENT_GRAPH_UPDATE.html"><span>下一篇 →</span><strong>errors/INVALID_CONCURRENT_GRAPH_UPDATE</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#排查方法">排查方法</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LangGraph 概览 · LangGraph 中文文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="文档目录">
+<div class="sidebar-brand"><a href="index.html">LangGraph 中文文档</a><span class="brand-sub">官方文档翻译版</span></div>
+<div class="nav-group"><div class="nav-group-title">快速开始</div><ul>
+<li><a href="quickstart.html">Quickstart</a></li>
+<li><a href="changelog.html">Changelog</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">核心能力</div><ul>
+<li><a href="persistence.html">Persistence</a></li>
+<li><a href="checkpointers.html">Checkpointers</a></li>
+<li><a href="stores.html">Stores</a></li>
+<li><a href="fault-tolerance.html">Fault tolerance</a></li>
+<li><a href="streaming.html">Streaming</a></li>
+<li><a href="interrupts.html">Interrupts</a></li>
+<li><a href="use-time-travel.html">Time travel</a></li>
+<li><a href="add-memory.html">Memory</a></li>
+<li><a href="use-subgraphs.html">Subgraphs</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">模式与实践</div><ul>
+<li><a href="workflows-agents.html">Workflows + agents</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">使用 Graph API 构建</div><ul>
+<li><a href="thinking-in-graph-api.html">Thinking in the Graph API</a></li>
+<li><a href="use-graph-api.html">Build checklist</a></li>
+<li><a href="graph-api.html">Graph API</a></li>
+<li><a href="graph-api-state.html">Define and update state</a></li>
+<li><a href="graph-api-control-flow.html">Control flow</a></li>
+<li><a href="graph-api-send-command.html">Send and Command</a></li>
+<li><a href="graph-api-nodes.html">Configure nodes</a></li>
+<li><a href="graph-api-visualize.html">Visualize your graph</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">部署</div><ul>
+<li><a href="local-server.html">Local server</a></li>
+<li><a href="application-structure.html">Application structure</a></li>
+<li><a href="test.html">Test</a></li>
+<li><a href="backward-compatibility.html">Backward compatibility</a></li>
+<li><a href="studio.html">LangSmith Studio</a></li>
+<li><a href="ui.html">Build a chat UI</a></li>
+<li><a href="deploy.html">Deployment</a></li>
+<li><a href="observability.html">LangSmith Observability</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">前端</div><ul>
+<li><a href="frontend/overview.html">Overview</a></li>
+<li><a href="frontend/graph-execution.html">Graph execution</a></li>
+<li><a href="frontend/custom-stream-channels.html">Custom stream channels</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">高级主题</div><ul>
+<li><a href="functional-api.html">Functional API</a></li>
+<li><a href="pregel.html">Runtime</a></li>
+</ul></div>
+<div class="nav-group"><div class="nav-group-title">更多参考与错误码</div><ul>
+<li><a href="agentic-rag.html">agentic-rag</a></li>
+<li><a href="case-studies.html">case-studies</a></li>
+<li><a href="choosing-apis.html">choosing-apis</a></li>
+<li><a href="errors/GRAPH_RECURSION_LIMIT.html">errors/GRAPH_RECURSION_LIMIT</a></li>
+<li><a href="errors/INVALID_CHAT_HISTORY.html">errors/INVALID_CHAT_HISTORY</a></li>
+<li><a href="errors/INVALID_CONCURRENT_GRAPH_UPDATE.html">errors/INVALID_CONCURRENT_GRAPH_UPDATE</a></li>
+<li><a href="errors/INVALID_GRAPH_NODE_RETURN_VALUE.html">errors/INVALID_GRAPH_NODE_RETURN_VALUE</a></li>
+<li><a href="errors/MISSING_CHECKPOINTER.html">errors/MISSING_CHECKPOINTER</a></li>
+<li><a href="errors/MULTIPLE_SUBGRAPHS.html">errors/MULTIPLE_SUBGRAPHS</a></li>
+<li><a href="event-streaming.html">event-streaming</a></li>
+<li><a href="install.html">install</a></li>
+<li><a class="active" href="overview.html">overview</a></li>
+<li><a href="sql-agent.html">sql-agent</a></li>
+<li><a href="thinking-in-langgraph.html">thinking-in-langgraph</a></li>
+<li><a href="use-functional-api.html">use-functional-api</a></li>
+</ul></div>
+</nav>
+<div class="main-col">
+<header class="topbar">
+<button class="menu-btn" id="menu-btn" type="button" aria-label="打开目录">☰</button>
+<div class="search-box"><input id="search-input" type="search" placeholder="搜索文档（按 / 聚焦）" autocomplete="off"><div id="search-results" class="search-results"></div></div>
+<a class="topbar-link" href="index.html">首页</a>
+</header>
+<div class="content-row">
+<main class="content">
+<div class="breadcrumb"><a href="index.html">首页</a> / <span>LangGraph 概览</span></div>
+<article><h1 id="langgraph-概览">LangGraph 概览</h1>
+<div class="callout callout-note"><div class="callout-body">面向长时间运行、有状态智能体的底层编排框架与运行时</div></div>
+<p>LangGraph 是一个面向长时间运行、有状态智能体的底层编排框架与运行时。你可以将工作流定义为由共享状态、节点和边组成的图，并能在同一张图中混合确定性步骤与由大语言模型驱动的步骤。</p>
+<p>LangGraph 专注于编排能力，例如 <a href="persistence.html">durable execution</a>、<a href="streaming.html">流式输出</a> 和 <a href="interrupts.html">human-in-the-loop</a>。它不规定提示词，也不强制限定智能体架构。</p>
+<p>开始之前，建议先了解智能体所依赖的基础构件，尤其是 <a href="https://docs.langchain.com/oss/python/langchain/models.md" target="_blank" rel="noopener noreferrer">models</a> 和 <a href="https://docs.langchain.com/oss/python/langchain/tools.md" target="_blank" rel="noopener noreferrer">tools</a>。文档示例常用 <a href="overview.html">LangChain</a> 来完成这些集成，但 LangGraph 本身并不依赖 LangChain。</p>
+<p>如果你希望先了解更高层级的智能体循环，可以使用 <a href="overview.html">Deep Agents</a> 或 LangChain 的 <a href="https://docs.langchain.com/oss/python/langchain/agents.md" target="_blank" rel="noopener noreferrer">agents</a>。当你需要对状态和控制流进行显式控制时，就使用 LangGraph。</p>
+<p><strong>LangChain 各产品如何配合</strong></p>
+<ul>
+<li><a href="overview.html">Deep Agents</a> 是一个 <a href="https://docs.langchain.com/oss/python/concepts/products.md#agent-harnesses-like-the-deep-agents-sdk" target="_blank" rel="noopener noreferrer">agent harness</a>：在 LangGraph 之上提供规划、子智能体、文件系统工具和上下文管理。</li>
+<li><a href="overview.html">LangChain</a> 是智能体框架：提供模型、工具和智能体循环的抽象与集成。</li>
+<li><a href="overview.html">LangGraph</a> 是编排运行时：提供持久化执行、流式输出、人在回路与持久化能力。</li>
+<li><a href="observability.html">LangSmith</a> 是跨框架进行链路追踪、评估、提示词管理与部署的平台。</li>
+<li><a href="https://docs.langchain.com/langsmith/engine.md" target="_blank" rel="noopener noreferrer">LangSmith Engine</a> 可检测 LangGraph 智能体追踪记录中的问题并给出修复建议。你可以在 Engine 标签页直接基于建议修复创建拉取请求。</li>
+<li><a href="https://docs.langchain.com/langsmith/fleet/index.md" target="_blank" rel="noopener noreferrer">LangSmith Fleet</a> 是无代码智能体构建工具，用于模板、集成和常规自动化。</li>
+</ul>
+<p>关于开源技术栈的对比，请参阅 <a href="https://docs.langchain.com/oss/python/concepts/products.md" target="_blank" rel="noopener noreferrer">Frameworks, runtimes, and harnesses</a>。</p>
+<div class="callout callout-tip"><div class="callout-title">TIP</div>
+<div class="callout-body"><a href="https://github.com/langchain-ai/langchain-skills/tree/main/skills/langchain-build-agent" target="_blank" rel="noopener noreferrer"><code>langchain-build-agent</code></a> 技能可帮助你的编码智能体在 Deep Agents、LangGraph 和 LangChain 之间做出选择，并使用它们当前的 API。安装方法见 <a href="https://docs.langchain.com/langsmith/skills.md" target="_blank" rel="noopener noreferrer">LangSmith skills</a>。</div>
+</div>
+<h2 id="安装">安装</h2>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">pip install -U langgraph</code></pre></div>
+<div class="code-wrap"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-bash">uv add langgraph</code></pre></div>
+<p>创建一个最小图：</p>
+<div class="code-wrap"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制</button></div><pre><code class="language-python">from langgraph.graph import StateGraph, MessagesState, START, END
+
+def mock_llm(state: MessagesState):
+    return {&quot;messages&quot;: [{&quot;role&quot;: &quot;ai&quot;, &quot;content&quot;: &quot;hello world&quot;}]}
+
+graph = StateGraph(MessagesState)
+graph.add_node(mock_llm)
+graph.add_edge(START, &quot;mock_llm&quot;)
+graph.add_edge(&quot;mock_llm&quot;, END)
+graph = graph.compile()
+
+graph.invoke({&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;hi!&quot;}]})</code></pre></div>
+<p>完整的计算器智能体示例，请参阅 <a href="quickstart.html">LangGraph quickstart</a>。</p>
+<h2 id="核心能力">核心能力</h2>
+<p>LangGraph 为有状态、长时间运行的工作流提供运行时原语。它不抽象提示词，也不强制固定智能体架构。</p>
+<ul>
+<li><strong>确定性步骤与智能体步骤</strong>：在同一张图中组合手写节点与模型驱动节点。</li>
+<li><a href="persistence.html"><strong>Persistence</strong></a>：对状态做检查点保存，在失败或暂停后恢复执行。</li>
+<li><a href="interrupts.html"><strong>Human-in-the-loop</strong></a>：暂停执行、查看或编辑状态，然后继续运行。</li>
+<li><a href="https://docs.langchain.com/oss/python/concepts/memory.md" target="_blank" rel="noopener noreferrer"><strong>Memory</strong></a>：短期线程状态以及跨会话的长期记忆。</li>
+<li><a href="streaming.html"><strong>Streaming</strong></a>：在图运行时流式输出 token、状态更新及其他事件。</li>
+</ul>
+<h2 id="集成部署与可观测性">集成、部署与可观测性</h2>
+<p>LangGraph 可以独立使用。不过，你也可以将其与其他 LangChain 产品搭配：</p>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="overview.html">LangChain</a><br>基于 LangGraph 构建的集成与智能体抽象。</div></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="https://docs.langchain.com/langsmith/deploy-overview.md" target="_blank" rel="noopener noreferrer">LangSmith Agent Server</a><br>部署并扩展有状态智能体，在 Studio 中进行可视化原型设计。</div></div>
+<div class="callout callout-note"><div class="callout-body">[card] <a href="observability.html">LangSmith 可观测性</a><br>追踪请求、评估输出并监控部署。</div></div>
+<h2 id="另见">另见</h2>
+<ul>
+<li><a href="quickstart.html">LangGraph quickstart</a></li>
+<li><a href="graph-api.html">Graph API overview</a></li>
+<li><a href="https://docs.langchain.com/oss/python/concepts/products.md" target="_blank" rel="noopener noreferrer">Frameworks, runtimes, and harnesses</a></li>
+<li><a href="https://docs.langchain.com/langsmith/deploy-other-frameworks.md" target="_blank" rel="noopener noreferrer">Incorporate existing code and other frameworks</a>（将非 LangGraph 智能体包装为 LangSmith Agent Server 可部署的服务）</li>
+</ul></article>
+<div class="pager"><a class="pager-link" href="install.html"><span>← 上一篇</span><strong>install</strong></a><a class="pager-link next" href="sql-agent.html"><span>下一篇 →</span><strong>sql-agent</strong></a></div>
+</main>
+<aside class="toc"><div class="toc-title">本页目录</div><ul><li class="toc-l2"><a href="#安装">安装</a></li><li class="toc-l2"><a href="#核心能力">核心能力</a></li><li class="toc-l2"><a href="#集成部署与可观测性">集成、部署与可观测性</a></li><li class="toc-l2"><a href="#另见">另见</a></li></ul></aside>
+</div>
+</div>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>
